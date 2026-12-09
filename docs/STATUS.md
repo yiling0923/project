@@ -294,3 +294,8 @@ DB_PASSWORD=
 ## Assign To = project members only; one "Actions" button（2026-12-09）✅
 - Add Task and Edit Task: Assigned To lists only the people added to the project as members (Project Team › Manage). The task's PIC is still the PIC of the assignee's department (first PIC if none matches). With no members, Add Task says to add members first.
 - Project header: the pause / flag / template / archive icon buttons are one "Actions" menu next to Edit Project.
+
+## One drop-down for the whole system; Assign To = project members; task view（2026-12-09）✅
+- Every plain <select> (about 70) is shown as the same button + list as the people drop-down (`resources/js/pms.js`, "One drop-down for the whole system"). The real select stays hidden, so wire:model keeps working. Lists with more than 7 choices get a Search box; Up / Down / Enter / Esc work.
+- Assign To: the project's members = people added through Manage plus anyone who already has a task in the project (the same people as the Members line in Project Team). One person can have many tasks.
+- Task view: details are one panel with light values instead of separate boxes.

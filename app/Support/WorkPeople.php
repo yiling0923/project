@@ -48,10 +48,11 @@ class WorkPeople
         return self::option($u)['group'] === 'Leadership';
     }
 
-    /** Who a task can be given to (user 2026-12-09): only the people added to this project as members (+ $keepIds, e.g. the person who has the task now). */
+    /** Who a task can be given to (user 2026-12-09): the project's members: added through Manage, or already working on a task here (+ $keepIds, e.g. the person who has the task now). */
     public static function projectMemberOptions(\App\Models\Project $p, array $keepIds = []): Collection
     {
-        $ids = $p->members()->where('role', 'member')->pluck('user_id')->merge($keepIds)->map(fn ($i) => (int) $i)->unique()->all();
+        // the same people the Project Team card lists under Members: added members, and anyone who already has a task here (one person can have many tasks)
+        $ids = $p->members()->where('role', 'member')->pluck('user_id')->merge($p->tasks()->pluck('assignee_id'))->merge($keepIds)->map(fn ($i) => (int) $i)->unique()->all();
 
         return self::workers()->filter(fn ($u) => in_array($u->id, $ids, true))->map(fn ($u) => self::option($u))->values();
     }

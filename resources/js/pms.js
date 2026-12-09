@@ -510,3 +510,110 @@ document.addEventListener('click', e => {
         if (r) r.style.display = 'none';
     }
 }, true);
+
+/* ---------- One drop-down for the whole system (user 2026-12-09) ----------
+   Every plain <select> is shown as the same button + list as <x-pick> (.cs-b / .cs-p). The real <select> stays in the page, hidden,
+   so wire:model / x-model keep working: picking an item sets its value and fires input + change. Livewire's morph removes our
+   extras, so the scan runs again after every change to the page. */
+(() => {
+    let panel = null, owner = null, stop = null;
+    const closePanel = () => { panel?.remove(); panel = null; owner?.btn.setAttribute('aria-expanded', 'false'); owner = null; stop?.(); stop = null; };
+    const labelOf = sel => { const o = sel.options[sel.selectedIndex]; return o ? o.textContent.trim() : ''; };
+    const paint = sel => {
+        const b = sel.nextElementSibling;
+        if (!b || !b.hasAttribute('data-sxb')) return;
+        const t = b.querySelector('.cs-t'), v = labelOf(sel);
+        if (t.textContent !== v) t.textContent = v;
+        if (b.disabled !== sel.disabled) b.disabled = sel.disabled;
+    };
+    const open = (sel, btn) => {
+        closePanel();
+        const items = [...sel.querySelectorAll('option')].map(o => ({ o, g: o.parentElement.tagName === 'OPTGROUP' ? o.parentElement.label : '' }));
+        const searchable = items.length > 7;
+        const p = document.createElement('div');
+        p.className = 'cs-p'; p.setAttribute('role', 'listbox'); p.tabIndex = -1;
+        p.innerHTML = (searchable ? '<div class="cs-q"><input type="text" placeholder="Search..." aria-label="Search"></div>' : '') + '<div class="cs-list"></div>';
+        const list = p.querySelector('.cs-list');
+        let act = Math.max(0, sel.selectedIndex), q = '';
+        const vis = () => items.filter(i => !q || (i.o.textContent + ' ' + i.g).toLowerCase().includes(q));
+        const draw = () => {
+            list.textContent = '';
+            let lastG = null;
+            vis().forEach((i, n) => {
+                if (i.g && i.g !== lastG) { const g = document.createElement('div'); g.className = 'cs-g'; g.textContent = i.g; list.appendChild(g); }
+                lastG = i.g;
+                const el = document.createElement('div');
+                const on = i.o.index === sel.selectedIndex;
+                el.className = 'cs-o' + (n === act ? ' act' : '') + (on ? ' on' : '');
+                el.setAttribute('role', 'option'); el.dataset.n = n;
+                el.innerHTML = '<span class="cs-tx"><b></b></span>' + (on ? '<svg class="cs-k" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>' : '');
+                el.querySelector('b').textContent = i.o.textContent.trim();
+                if (i.o.disabled) el.style.opacity = '.45';
+                list.appendChild(el);
+            });
+            if (!list.children.length) list.innerHTML = '<div class="cs-e">Nothing found</div>';
+        };
+        const choose = n => {
+            const i = vis()[n];
+            if (!i || i.o.disabled) return;
+            closePanel();
+            if (sel.selectedIndex !== i.o.index) { sel.selectedIndex = i.o.index; sel.dispatchEvent(new Event('input', { bubbles: true })); sel.dispatchEvent(new Event('change', { bubbles: true })); }
+            paint(sel); btn.focus({ preventScroll: true });
+        };
+        const keep = () => { const a = list.querySelector('.act'); if (!a) return; if (a.offsetTop < list.scrollTop) list.scrollTop = a.offsetTop; else if (a.offsetTop + a.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = a.offsetTop + a.offsetHeight - list.clientHeight; };
+        draw();
+        document.body.appendChild(p);
+        const r = btn.getBoundingClientRect(), w = Math.max(r.width, 180), h = p.offsetHeight, below = innerHeight - r.bottom;
+        const up = below < Math.min(h, 300) + 16 && r.top > below;
+        p.style.width = w + 'px'; p.style.left = Math.max(8, Math.min(r.left, innerWidth - w - 8)) + 'px';
+        if (up) p.style.bottom = (innerHeight - r.top + 6) + 'px'; else p.style.top = (r.bottom + 6) + 'px';
+        btn.setAttribute('aria-expanded', 'true'); owner = { btn };
+        (p.querySelector('input') || p).focus({ preventScroll: true });
+        keep();
+        p.addEventListener('mousedown', e => { if (e.target.tagName !== 'INPUT') e.preventDefault(); });
+        list.addEventListener('click', e => { const el = e.target.closest('.cs-o'); if (el) choose(+el.dataset.n); });
+        list.addEventListener('mousemove', e => { const el = e.target.closest('.cs-o'); if (el && +el.dataset.n !== act) { list.querySelector('.act')?.classList.remove('act'); act = +el.dataset.n; el.classList.add('act'); } });
+        p.querySelector('input')?.addEventListener('input', e => { q = e.target.value.trim().toLowerCase(); act = 0; draw(); });
+        p.addEventListener('keydown', e => {
+            const n = vis().length;
+            if (e.key === 'ArrowDown') { e.preventDefault(); act = Math.min(n - 1, act + 1); draw(); keep(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); act = Math.max(0, act - 1); draw(); keep(); }
+            else if (e.key === 'Enter') { e.preventDefault(); choose(act); }
+            else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePanel(); btn.focus(); }
+            else if (e.key === 'Tab') closePanel();
+        });
+        const out = e => { if (!p.contains(e.target) && !btn.contains(e.target)) closePanel(); };
+        const t0 = Date.now();   // scrolls caused by opening (focus, click scroll-into-view) must not close it again
+        const scr = e => { if (Date.now() - t0 > 300 && !p.contains(e.target)) closePanel(); };
+        document.addEventListener('mousedown', out, true); window.addEventListener('scroll', scr, true); window.addEventListener('resize', closePanel);
+        panel = p;
+        stop = () => { document.removeEventListener('mousedown', out, true); window.removeEventListener('scroll', scr, true); window.removeEventListener('resize', closePanel); };
+    };
+    const enhance = sel => {
+        const old = sel.nextElementSibling;
+        if (old?.hasAttribute('data-sxb')) old.remove();
+        sel.setAttribute('data-sx', '');
+        const b = document.createElement('button');
+        b.type = 'button'; b.setAttribute('data-sxb', ''); b.setAttribute('aria-haspopup', 'listbox'); b.setAttribute('aria-expanded', 'false');
+        b.className = 'cs-b ' + sel.className.replace(/\binput\b/, '').trim();
+        if (sel.id) { b.id = sel.id + '-sx'; }
+        const lab = sel.getAttribute('aria-label'); if (lab) b.setAttribute('aria-label', lab);
+        b.innerHTML = '<span class="cs-t"></span><svg class="cs-c" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+        b.addEventListener('click', () => (owner?.btn === b ? closePanel() : open(sel, b)));
+        b.addEventListener('keydown', e => { if (e.key === 'ArrowDown') { e.preventDefault(); open(sel, b); } });
+        sel.after(b);
+        paint(sel);
+    };
+    let queued = false;
+    const scan = () => {
+        queued = false;
+        document.querySelectorAll('select:not([multiple]):not([data-sx])').forEach(enhance);
+        document.querySelectorAll('select[data-sx]').forEach(s => { if (!s.nextElementSibling?.hasAttribute('data-sxb')) enhance(s); else paint(s); });
+    };
+    const queue = () => { if (!queued) { queued = true; queueMicrotask(scan); } };
+    new MutationObserver(queue).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-sx', 'disabled', 'selected'] });
+    document.addEventListener('DOMContentLoaded', scan);
+    document.addEventListener('livewire:init', () => Livewire.hook('morphed', queue));
+    document.addEventListener('livewire:navigated', scan);
+    scan();
+})();
