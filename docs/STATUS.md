@@ -290,3 +290,7 @@ DB_PASSWORD=
 - Base text 14px (was 15), inputs 38px (was 44), buttons 36px / small 30px, labels and chips a little smaller.
 - Task view tiles: values are normal weight (not bold), smaller tiles and progress number.
 - Drop-down choices: name and position on one line, so the list is much shorter.
+
+## Assign To = project members only; one "Actions" button（2026-12-09）✅
+- Add Task and Edit Task: Assigned To lists only the people added to the project as members (Project Team › Manage). The task's PIC is still the PIC of the assignee's department (first PIC if none matches). With no members, Add Task says to add members first.
+- Project header: the pause / flag / template / archive icon buttons are one "Actions" menu next to Edit Project.

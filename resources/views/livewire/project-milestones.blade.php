@@ -141,9 +141,11 @@
                 @php $pics = $this->picOptions(); @endphp
                 @if ($pics->isEmpty())
                     <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>This project has no PIC yet. Add one in People &amp; roles first.</span></div></div>
+                @elseif ($this->peopleOptions()->isEmpty())
+                    <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>No members yet. Add people in Project Team › Manage first.</span></div></div>
                 @else
                     <div class="full">
-                        @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Assign to', 'req' => true, 'options' => $this->peopleOptions(), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'No one chosen yet', 'help' => 'People of the PICs\' departments. The PIC of their department reviews the work. Each person gets their own copy of the task.'])
+                        @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Assign to', 'req' => true, 'options' => $this->peopleOptions(), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'No one chosen yet', 'help' => 'Members of this project. The PIC of their department reviews the work. Each person gets their own copy of the task.'])
                     </div>
                 @endif
             </div>

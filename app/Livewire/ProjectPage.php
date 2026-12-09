@@ -454,7 +454,6 @@ class ProjectPage extends Component
         $p = $this->project;
         $a = $this->access;
         $btn = fn ($act, $icon, $label, $cls = 'sec') => '<button type="button" class="btn '.$cls.'" onclick="Livewire.dispatch(\'project-act\', { act: \''.$act.'\' })">'.Icon::svg($icon).$label.'</button>';
-        $ib = fn ($act, $icon, $tip, $tone = 'bd') => '<button type="button" class="icon-btn '.$tone.'" data-tip="'.e($tip).'" aria-label="'.e($tip).'" onclick="Livewire.dispatch(\'project-act\', { act: \''.$act.'\' })">'.Icon::svg($icon).'</button>';
         if ($p->isShelved()) {
             return ($a->canStatus($p) ? $btn('restore', 'archive-restore', 'Restore from the Archive') : '').($a->canDelete($p) ? $btn('delete', 'trash-2', 'Delete permanently', 'danger-o') : '');
         }
@@ -469,25 +468,31 @@ class ProjectPage extends Component
         if ($a->canEdit($p) && ! $p->isClosed()) {
             $b[] = $btn('edit', 'pencil', 'Edit project');
         }
+        // the small icon buttons are one "Actions" menu (user 2026-12-09)
+        $more = [];
         if ($a->canStatus($p)) {
             if ($p->status === 'active') {
-                $b[] = $ib('hold', 'pause', 'Put on hold');
+                $more[] = ['hold', 'pause', 'Put on hold', 'Pause it for a while'];
             }
             if ($p->status === 'paused') {
-                $b[] = $ib('restart', 'play', 'Restart project');
+                $more[] = ['restart', 'play', 'Restart project', 'Back to active'];
             }
             if ($p->status === 'completed') {
-                $b[] = $ib('reopen', 'rotate-ccw', 'Reopen project');
+                $more[] = ['reopen', 'rotate-ccw', 'Reopen project', 'Open it again for more work'];
             }
             if (! $p->isClosed()) {
-                $b[] = $p->features_done_on ? $ib('undo', 'flag-off', 'Undo features finished', 'bd on') : $ib('feat', 'flag', 'Finish features');
+                $more[] = $p->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Record that the features are done'];
             }
         }
         if ($this->me->actionLevel('tpl') === 1 && $p->milestones->isNotEmpty()) {
-            $b[] = $ib('template', 'copy-plus', 'Save as a template');
+            $more[] = ['template', 'copy-plus', 'Save as a template', 'Reuse this plan for new projects'];
         }
         if ($a->canStatus($p)) {
-            $b[] = $ib('archive', 'archive', 'Archive', 'bd dng');
+            $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true];
+        }
+        if ($more) {
+            $b[] = '<details class="mm wl-dd" ontoggle="wlMenuPos(this)"><summary class="btn sec">'.Icon::svg('ellipsis').'Actions</summary><div class="mmenu wl-menu">'
+                .collect($more)->map(fn ($it) => '<button type="button" class="'.(! empty($it[4]) ? 'dng' : '').'" onclick="this.closest(\'details\').open=false;Livewire.dispatch(\'project-act\', { act: \''.$it[0].'\' })"><span class="mi">'.Icon::svg($it[1]).'</span><span class="mt"><b>'.e($it[2]).'</b><small>'.e($it[3]).'</small></span></button>')->implode('').'</div></details>';
         }
 
         return implode('', $b);

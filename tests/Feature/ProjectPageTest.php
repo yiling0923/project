@@ -176,12 +176,12 @@ class ProjectPageTest extends TestCase
         $dept = $pic->employee->department_id;
         $outsider = \App\Support\Org::staff()->first(fn ($u) => $u->employee->department_id && $u->employee->department_id !== $dept);
 
+        foreach (\App\Support\WorkPeople::picDeptOptions((int) $pic->id)->pluck('id') as $__u) { $p->members()->firstOrCreate(['user_id' => $__u, 'role' => 'member']); }
         // the form order: Task name, Due date, Priority, Assign to (no PIC field: the PIC follows the assignee's department)
         $c = Livewire::test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)
             ->assertSeeInOrder(['Task name', 'Due date', 'Priority', 'Assign to'])->assertDontSee('Add members');
         $pool = $c->instance()->peopleOptions()->pluck('id');
         $this->assertNotEmpty($pool);
-        $this->assertContains($pic->id, $pool->all());
         $this->assertNotContains($outsider->id, $pool->all());
 
         // someone from another department is refused by the server too
@@ -217,7 +217,8 @@ class ProjectPageTest extends TestCase
         $m = Milestone::where('name', 'Payment module')->firstOrFail();
         $this->assertDatabaseHas('activity_logs', ['project_id' => $p->id, 'action' => 'Milestone added']);
         // two people from the PIC's department (user 2026-11-25: no members needed)
-        $c->call('openTask', $m->id)->set('f.rev', (string) $p->roleIds('pic')[0]);
+        foreach (\App\Support\WorkPeople::picDeptOptions((int) $p->roleIds('pic')[0])->pluck('id') as $__u) { $p->members()->firstOrCreate(['user_id' => $__u, 'role' => 'member']); }
+        $c->call('openTask', $m->id);
         [$gary, $ivan] = $c->instance()->peopleOptions()->pluck('id')->take(2)->map(fn ($id) => \App\Models\User::find($id))->all();
 
         $c->set('f.name', 'Card payments')->call('pickAdd', 'who', (string) $gary->id)->call('pickAdd', 'who', (string) $ivan->id)

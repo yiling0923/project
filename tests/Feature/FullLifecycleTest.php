@@ -66,6 +66,7 @@ class FullLifecycleTest extends TestCase
         $p = $p->fresh(['milestones']);
         $this->assertSame(6, $p->milestones->count());
 
+foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as $__u) { $p->members()->firstOrCreate(['user_id' => $__u, 'role' => 'member']); }
         // 4. in each stage: add a task, do it, hand it in, accept it, finish the stage
         foreach ($p->milestones->sortBy('stage_index') as $m) {
             $this->actingAs($joe);

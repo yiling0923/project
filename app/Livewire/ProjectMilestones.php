@@ -393,10 +393,10 @@ class ProjectMilestones extends Component
         return $this->picOptions()->mapWithKeys(fn ($o) => [$o['id'] => WorkPeople::picDeptOptions((int) $o['id'])])->all();
     }
 
-    /** Assign to (user 2026-12-09): the people of every PIC's department in this project, "Name · Senior 1 · 3 open". The PIC of a task follows the assignee's department. */
+    /** Assign to (user 2026-12-09): only the members added to this project, "Name · Senior 1 · 3 open". The PIC of a task follows the assignee's department. */
     public function peopleOptions(): Collection
     {
-        $pool = collect($this->picPools())->flatten(1)->unique('id')->values();
+        $pool = WorkPeople::projectMemberOptions($this->project);
         $open = Task::where('status', '!=', TaskStatus::Done->value)->whereIn('assignee_id', $pool->pluck('id'))
             ->selectRaw('assignee_id, count(*) n')->groupBy('assignee_id')->pluck('n', 'assignee_id');
 
@@ -441,8 +441,8 @@ class ProjectMilestones extends Component
         }
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
         $pools = $this->picPools();
-        $valid = collect($pools)->flatten(1)->pluck('id')->all();   // the PICs' departments only (checked again here)
-        $revOf = fn (int $id) => (int) (collect($pools)->search(fn ($l) => $l->contains('id', $id)) ?: 0);
+        $valid = $this->peopleOptions()->pluck('id')->all();   // project members only (checked again here)
+        $revOf = fn (int $id) => (int) (collect($pools)->search(fn ($l) => $l->contains('id', $id)) ?: ($this->picOptions()->first()['id'] ?? 0));
         $who = array_values(array_intersect(array_map('intval', array_unique($this->f['who'] ?? [])), $valid));
         $due = (string) ($this->f['due'] ?? '');
         $pri = (string) ($this->f['pri'] ?? '');

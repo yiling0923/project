@@ -48,6 +48,14 @@ class WorkPeople
         return self::option($u)['group'] === 'Leadership';
     }
 
+    /** Who a task can be given to (user 2026-12-09): only the people added to this project as members (+ $keepIds, e.g. the person who has the task now). */
+    public static function projectMemberOptions(\App\Models\Project $p, array $keepIds = []): Collection
+    {
+        $ids = $p->members()->where('role', 'member')->pluck('user_id')->merge($keepIds)->map(fn ($i) => (int) $i)->unique()->all();
+
+        return self::workers()->filter(fn ($u) => in_array($u->id, $ids, true))->map(fn ($u) => self::option($u))->values();
+    }
+
     /** The PIC's team: people in the same group as a PIC, plus people who report to a PIC; not those in $skip, only workers. Int ids. */
     public static function picTeam(array $pics, array $skip = []): array
     {

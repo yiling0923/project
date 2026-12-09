@@ -363,7 +363,7 @@ class TaskList extends Component
     }
 
     /**
-     * Edit task › Assigned to (user 2026-12-09): the people of every PIC's department in this project, plus the person who has it now.
+     * Edit task › Assigned to (user 2026-12-09): only the members added to this project, plus the person who has it now.
      * The task's PIC follows the person (see picFor), so there is no PIC field.
      */
     #[Computed]
@@ -373,10 +373,7 @@ class TaskList extends Component
         if (! $t) {
             return collect();
         }
-        $pool = WorkPeople::taskPicOptions($t->project)->flatMap(fn ($o) => WorkPeople::picDeptOptions((int) $o['id']))->unique('id');
-        $keep = $pool->contains('id', $t->assignee_id) ? collect() : WorkPeople::picDeptOptions((int) $t->reviewer_id, [$t->assignee_id])->where('id', $t->assignee_id);
-
-        return $pool->concat($keep)->unique('id')->values();
+        return WorkPeople::projectMemberOptions($t->project, [$t->assignee_id]);
     }
 
     /** The PIC of a task follows the assignee's department: the project PIC whose department has this person; else the PIC it has now. */
@@ -711,7 +708,7 @@ class TaskList extends Component
             return 'Choose who the task is assigned to.';
         }
         if ($canAssign && ! $this->assigneeOptions->contains('id', $who->id)) {
-            return 'Assigned to must be someone in a PIC\'s department.';
+            return 'Assigned to must be a member of this project.';
         }
         $rev = $canAssign && $who->id !== $t->assignee_id ? ($this->picFor($who->id) ?? $t->reviewer) : $t->reviewer;
         $name = trim($this->f['name']);

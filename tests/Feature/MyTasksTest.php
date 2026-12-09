@@ -197,6 +197,7 @@ class MyTasksTest extends TestCase
         $dept = \App\Models\User::with('employee')->find($t->reviewer_id)->employee?->department_id;
         $outsider = \App\Support\Org::staff()->first(fn ($u) => $u->employee->department_id && $u->employee->department_id !== $dept);
 
+        foreach (\App\Support\WorkPeople::picDeptOptions((int) $t->reviewer_id)->pluck('id') as $__u) { $p->members()->firstOrCreate(['user_id' => $__u, 'role' => 'member']); }
         $c = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'edit', $t->id)
             ->assertSeeInOrder(['Task name', 'Milestone', 'Due date', 'Priority', 'Assigned to', 'PIC:']);
         $i = $c->instance();
@@ -205,7 +206,7 @@ class MyTasksTest extends TestCase
         $this->assertNotContains($outsider->id, $i->assigneeOptions->pluck('id')->all());
 
         // someone outside every PIC's department is refused
-        $c->set('f.who', (string) $outsider->id)->call('save')->assertSet('err', 'Assigned to must be someone in a PIC\'s department.');
+        $c->set('f.who', (string) $outsider->id)->call('save')->assertSet('err', 'Assigned to must be a member of this project.');
         $this->assertSame($p->tasks()->find($t->id)->assignee_id, $t->assignee_id);
     }
 
