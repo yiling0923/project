@@ -104,7 +104,7 @@
     $pageKeys = $rows->pluck('key');
     $onPage = $pageKeys->intersect($sel)->count();
     $allOn = $pageKeys->isNotEmpty() && $onPage === $pageKeys->count();
-    $cols = $canBulk ? 9 : 8;
+    $cols = $canBulk ? 10 : 9;
 @endphp
 <div>
     {{-- 1. waiting for your confirmation --}}
@@ -173,7 +173,7 @@
         <div class="scroll mcards"><table class="tbl wl mcards">
             <thead><tr>
                 @if ($canBulk)<th class="cbcol"><input type="checkbox" class="cb" @checked($allOn) data-mixed="{{ $onPage && ! $allOn ? '1' : '0' }}" aria-label="Select all on this page" wire:click="selectPage($event.target.checked)"></th>@endif
-                {!! $th('id', 'ID') !!}{!! $th('name', 'Name') !!}{!! $th('stage', 'Stage') !!}<th>Managed by</th>{!! $th('end', 'Start to end') !!}{!! $th('prog', 'Tasks') !!}<th>Links</th><th>Actions</th>
+                {!! $th('id', 'ID') !!}{!! $th('name', 'Name') !!}<th>Company</th>{!! $th('stage', 'Stage') !!}<th>Managed by</th>{!! $th('end', 'Start to end') !!}{!! $th('prog', 'Tasks') !!}<th>Links</th><th>Actions</th>
             </tr></thead>
             <tbody>
             @forelse ($rows as $r)
@@ -193,7 +193,8 @@
                 <tr class="rlink mrow {{ $isSel ? 'sel' : '' }}" tabindex="0" wire:key="wl-{{ $key }}" onclick="location.href='{{ $go }}'" onkeydown="if(event.key==='Enter'&&event.target===this)location.href='{{ $go }}'">
                     @if ($canBulk)<td class="cbcol" onclick="event.stopPropagation()"><input type="checkbox" class="cb" value="{{ $key }}" wire:model.live="sel" aria-label="Select {{ $r['name'] }}"></td>@endif
                     <td class="idcol"><span class="idtag">{{ $r['code'] }}</span></td>
-                    <td class="namecol"><div class="nm-k"><span class="kind {{ $camp ? 'camp' : '' }}">{{ $r['kind'] }}</span></div><div class="nm"><b>{{ $r['name'] }}</b>{!! $priChip($r['pri']) !!}</div>{!! $clientLine !!}@if ($warn)<div class="wc">{!! $warn !!}</div>@endif</td>
+                    <td class="namecol"><div class="nm-k"><span class="kind {{ $camp ? 'camp' : '' }}">{{ $r['kind'] }}</span></div><div class="nm"><b>{{ $r['name'] }}</b>{!! $priChip($r['pri']) !!}</div>@if ($warn)<div class="wc">{!! $warn !!}</div>@endif</td>
+                    <td class="cocol">{!! $clientLine !!}</td>
                     <td><span class="chip {{ $cc }}">{{ $cs }}</span>
                         @if ($camp)<div style="margin-top:6px"><span class="chip sm c-gray">{{ $r['done'] }} of {{ $r['total'] }} live</span></div>
                         @elseif (($x->stage === 1 && $x->isLive()) || $x->anyDeclined())<div style="margin-top:6px">{!! $confirmChips($x) !!}</div>@endif

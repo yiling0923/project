@@ -2226,3 +2226,14 @@ select[data-sx]{display:none!important}
 .tv-pr .big{font-size:16px;font-weight:600}
 .tv .wc{gap:6px}
 @media(max-width:640px){.tv-g{grid-template-columns:repeat(2,1fr)}}
+
+/* Owner 2026-12-09: smaller hover text, smaller list filters, Company column */
+#tip{font-size:11px;font-weight:500;padding:4px 8px;border-radius:5px;max-width:260px}
+.cg-row{gap:8px;padding:10px 14px}
+.search input{height:36px;font-size:13px}
+.cg-row .search input,.toolbar .search input{height:32px;font-size:12.5px}
+.search>svg.lucide{width:15px;height:15px}
+.cg-row .btn,.toolbar .btn{height:32px;font-size:12.5px}
+.cg-row .cs-b,.flt .cs-b,.toolbar .cs-b{height:32px;font-size:12.5px;padding:0 10px;min-width:120px}
+.cg-row .cs-b .cs-t,.flt .cs-b .cs-t,.toolbar .cs-b .cs-t{font-size:12.5px}
+td.cocol{font-size:12.5px}td.cocol .who-line{font-size:12.5px}

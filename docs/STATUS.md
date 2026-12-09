@@ -299,3 +299,7 @@ DB_PASSWORD=
 - Every plain <select> (about 70) is shown as the same button + list as the people drop-down (`resources/js/pms.js`, "One drop-down for the whole system"). The real select stays hidden, so wire:model keeps working. Lists with more than 7 choices get a Search box; Up / Down / Enter / Esc work.
 - Assign To: the project's members = people added through Manage plus anyone who already has a task in the project (the same people as the Members line in Project Team). One person can have many tasks.
 - Task view: details are one panel with light values instead of separate boxes.
+
+## Company column, smaller hover text and filters（2026-12-09）✅
+- Projects & Campaigns table: a "Company" column after Name (the client moved out from under the name; "+N more" for campaigns with several).
+- Hover tips are smaller (11px, normal weight). The list toolbar (search, filters, Export) is 32px high with 12.5px text; other search boxes 36px.
