@@ -233,14 +233,6 @@ class TaskList extends Component
 
     public function updated(string $prop): void
     {
-        if ($prop === 'f.rev' && $this->modal === 'edit') {
-            unset($this->assigneeOptions);
-            if (! $this->assigneeOptions->contains('id', (int) ($this->f['who'] ?? 0))) {
-                $this->f['who'] = '';
-            }
-
-            return;
-        }
         if (in_array($prop, ['q', 'fStatus', 'fWho', 'size'], true)) {
             $this->page = 1;
         }
@@ -335,7 +327,7 @@ class TaskList extends Component
         }
         $this->f = match ($modal) {
             'edit' => ['name' => $t->name, 'mid' => (string) $t->milestone_id, 'who' => (string) $t->assignee_id, 'due' => $t->due_date->toDateString(),
-                'pri' => $t->priority->value, 'rev' => (string) $t->reviewer_id, 'reason' => ''],
+                'pri' => $t->priority->value, 'reason' => ''],
             'update' => ['pct' => $t->prog(), 'note' => ''],
             'submit' => ['note' => '', 'links' => ''],
             'return' => ['cat' => '', 'reason' => ''],
@@ -371,8 +363,8 @@ class TaskList extends Component
     }
 
     /**
-     * Edit task › Assigned to: the people of the chosen PIC's department (user 2026-11-25). The person who has it now
-     * stays in the list while the PIC is not changed.
+     * Edit task › Assigned to (user 2026-12-09): the people of every PIC's department in this project, plus the person who has it now.
+     * The task's PIC follows the person (see picFor), so there is no PIC field.
      */
     #[Computed]
     public function assigneeOptions(): Collection
@@ -381,9 +373,26 @@ class TaskList extends Component
         if (! $t) {
             return collect();
         }
-        $rev = (int) ($this->f['rev'] ?? $t->reviewer_id);
+        $pool = WorkPeople::taskPicOptions($t->project)->flatMap(fn ($o) => WorkPeople::picDeptOptions((int) $o['id']))->unique('id');
+        $keep = $pool->contains('id', $t->assignee_id) ? collect() : WorkPeople::picDeptOptions((int) $t->reviewer_id, [$t->assignee_id])->where('id', $t->assignee_id);
 
-        return WorkPeople::picDeptOptions($rev, $rev === $t->reviewer_id ? [$t->assignee_id] : []);
+        return $pool->concat($keep)->unique('id')->values();
+    }
+
+    /** The PIC of a task follows the assignee's department: the project PIC whose department has this person; else the PIC it has now. */
+    public function picFor(int $whoId): ?User
+    {
+        $t = $this->task;
+        if (! $t) {
+            return null;
+        }
+        foreach (WorkPeople::taskPicOptions($t->project) as $o) {
+            if (WorkPeople::picDeptOptions((int) $o['id'])->contains('id', $whoId)) {
+                return User::find($o['id']);
+            }
+        }
+
+        return $t->reviewer;
     }
 
     /** Bulk Reassign: only people in the PIC's department of every selected task. */
@@ -674,7 +683,7 @@ class TaskList extends Component
 
     protected function doEdit(Task $t): array|string
     {
-        if ($e = $this->need(['name' => 'Task name', 'mid' => 'Milestone', 'due' => 'Due date', 'pri' => 'Priority', 'rev' => 'PIC'])) {
+        if ($e = $this->need(['name' => 'Task name', 'mid' => 'Milestone', 'due' => 'Due date', 'pri' => 'Priority'])) {
             return $e;
         }
         $p = $t->project;
@@ -693,21 +702,18 @@ class TaskList extends Component
             return 'The task cannot be due after its milestone ('.$m2->due_date->format('d/m/y').').';
         }
         $pri = Priority::tryFrom($this->f['pri']);
-        $rev = User::find((int) $this->f['rev']);
-        if (! $pri || ! $rev) {
-            return 'Choose a priority and a PIC.';
-        }
-        if (! $this->picOptions->contains('id', $rev->id)) {
-            return 'Pick the PIC from the list (one of this project\'s PICs).';
+        if (! $pri) {
+            return 'Choose a priority.';
         }
         $canAssign = $this->rules->canManage($t) || $p->isDesigner($this->me);
         $who = $canAssign ? User::find((int) $this->f['who']) : $t->assignee;
         if (! $who) {
             return 'Choose who the task is assigned to.';
         }
-        if (($canAssign || $rev->id !== $t->reviewer_id) && ! $this->assigneeOptions->contains('id', $who->id)) {
-            return 'Assigned to must be someone in the PIC\'s department.';
+        if ($canAssign && ! $this->assigneeOptions->contains('id', $who->id)) {
+            return 'Assigned to must be someone in a PIC\'s department.';
         }
+        $rev = $canAssign && $who->id !== $t->assignee_id ? ($this->picFor($who->id) ?? $t->reviewer) : $t->reviewer;
         $name = trim($this->f['name']);
 
         $ch = [];

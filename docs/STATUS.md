@@ -282,3 +282,6 @@ DB_PASSWORD=
 
 ## Smaller drop-down list（2026-12-09）✅
 - The list that opens under "Add a person…" / PIC pickers is smaller: tighter panel, 12px names, 10.5px sub-lines and group titles, 30px search box.
+
+## Edit Task: no PIC field（2026-12-09）✅
+- Edit Task no longer asks for the PIC. Assigned To lists the people of every PIC's department in the project (plus the current assignee); the PIC shown under it, and saved, is the PIC of that person's department. Same rule as Add Task.

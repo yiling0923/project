@@ -198,15 +198,14 @@ class MyTasksTest extends TestCase
         $outsider = \App\Support\Org::staff()->first(fn ($u) => $u->employee->department_id && $u->employee->department_id !== $dept);
 
         $c = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'edit', $t->id)
-            ->assertSeeInOrder(['Task name', 'Milestone', 'PIC', 'Due date', 'Priority', 'Assigned to']);
+            ->assertSeeInOrder(['Task name', 'Milestone', 'Due date', 'Priority', 'Assigned to', 'PIC:']);
         $i = $c->instance();
-        $this->assertTrue($i->picOptions->pluck('id')->every(fn ($id) => in_array($id, $p->roleIds('pic'), true) || $id === $t->reviewer_id));
-        $this->assertTrue($i->assigneeOptions->every(fn ($o) => $o['id'] === $t->assignee_id
-            || \App\Models\User::with('employee')->find($o['id'])->employee->department_id === $dept));
+        // no PIC field: the PIC follows the assignee's department
+        $this->assertSame($t->reviewer_id, $i->picFor($t->assignee_id)?->id);
+        $this->assertNotContains($outsider->id, $i->assigneeOptions->pluck('id')->all());
 
-        // not a PIC of this project → refused; someone from another department → refused
-        $c->set('f.reason', 'Move it')->set('f.rev', (string) $outsider->id)->call('save')->assertSet('err', 'Pick the PIC from the list (one of this project\'s PICs).');
-        $c->set('f.rev', (string) $t->reviewer_id)->set('f.who', (string) $outsider->id)->call('save')->assertSet('err', 'Assigned to must be someone in the PIC\'s department.');
+        // someone outside every PIC's department is refused
+        $c->set('f.who', (string) $outsider->id)->call('save')->assertSet('err', 'Assigned to must be someone in a PIC\'s department.');
         $this->assertSame($p->tasks()->find($t->id)->assignee_id, $t->assignee_id);
     }
 

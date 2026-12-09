@@ -151,18 +151,15 @@
                 <div class="fgrid">
                     <div class="full"><label for="f-name">Task name <b class="req">*</b></label><input class="input" id="f-name" wire:model="f.name"></div>
                     <div class="full"><label for="f-mid">Milestone <b class="req">*</b></label><select class="input" id="f-mid" wire:model.live="f.mid">@foreach ($t->project->milestones as $m)<option value="{{ $m->id }}">{{ $m->name }} · due {{ $m->due_date->format('d/m/y') }}</option>@endforeach</select></div>
-                    {{-- PIC (was "Reviewer"): Assigned to follows the PIC's department (user 2026-11-25) --}}
-                    <div class="full"><label for="f-rev">PIC <b class="req">*</b></label><x-pick id="f-rev" :options="$this->picOptions" model="f.rev" :live="true" />
-                        <div class="xs muted" style="margin-top:4px">One of this project's PICs. They review the work.</div></div>
                     @php $em = $t->project->milestones->firstWhere('id', (int) ($f['mid'] ?? 0)) ?? $t->milestone; @endphp
                     <div><label for="f-due">Due date <b class="req">*</b></label><input class="input" id="f-due" type="date" @if ($em) max="{{ $em->due_date->toDateString() }}" @endif wire:model="f.due">
                         @if ($em)<div class="xs muted" style="margin-top:4px">No later than the milestone ({{ $em->due_date->format('d/m/y') }}).</div>@endif</div>
                     <div><label for="f-pri">Priority <b class="req">*</b></label><select class="input" id="f-pri" wire:model="f.pri">@foreach (\App\Enums\Priority::cases() as $p)<option value="{{ $p->value }}">{{ $p->label() }}</option>@endforeach</select></div>
                     @if ($canAssign)
-                        <div class="full"><label for="f-who">Assigned to <b class="req">*</b></label><x-pick id="f-who" :options="$this->assigneeOptions" model="f.who" wire:key="f-who-{{ $f['rev'] ?? '' }}" />
-                            <div class="xs muted" style="margin-top:4px">People of the PIC's department.</div></div>
+                        <div class="full"><label for="f-who">Assigned to <b class="req">*</b></label><x-pick id="f-who" :options="$this->assigneeOptions" model="f.who" :live="true" />
+                            <div class="xs muted" style="margin-top:4px">PIC: <b>{{ $this->picFor((int) ($f['who'] ?? 0))?->name ?? '—' }}</b> (follows the person's department)</div></div>
                     @else
-                        <div class="note full"><x-ic name="info" /><span>Assigned to {{ $t->assignee->name }}. If you change the PIC, they must be in the new PIC's department. Only the Project Manager, PIC or designer can assign people.</span></div>
+                        <div class="note full"><x-ic name="info" /><span>Assigned to {{ $t->assignee->name }} · PIC {{ $t->reviewer->name }}. Only the Project Manager, PIC or designer can assign people.</span></div>
                     @endif
                     <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason"></textarea></div>
                 </div>
