@@ -18,7 +18,7 @@
         <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="pp-title" wire:submit="saveMembers" novalidate>
             <div class="modal-h"><span class="modal-ico"><x-ic name="users" /></span><div style="flex:1;min-width:0"><h3 id="pp-title" style="padding-top:0">Project members</h3><div class="small muted">{{ $p->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="fgrid">
-                <div class="note full"><x-ic name="info" /><span>@if (! empty($f['fromRoles']))Step 2 of 2 · The new PIC's team is ticked for you. Remove anyone who is not needed, then Save.@else Add people who will work on this project. People who already have a task here stay in the list.@endif</span></div>
+                <div class="note full"><x-ic name="info" /><span>@if (! empty($f['fromRoles']))Step 2 of 2 · Choose who from the new PIC's team works on this project (optional), then Save.@else Add people who will work on this project. People who already have a task here stay in the list.@endif</span></div>
                 @include('livewire.partials.people-pick', ['field' => 'members', 'label' => 'Members', 'options' => $this->memberOptions(), 'value' => $f['members'] ?? [], 'add' => 'Add a person…', 'empty' => 'Nobody yet'])
             </div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif

@@ -222,7 +222,7 @@ class ProjectPage extends Component
         $team = array_values(array_diff(WorkPeople::picTeam($R['pics'], $skip), $p->roleIds('member')));
         if ($team && array_diff($R['pics'], $old['pic'])) {
             $this->popupDone('People & roles saved');
-            $keep = collect($p->roleIds('member'))->merge($p->tasks->pluck('assignee_id'))->merge($team)->unique()->map(fn ($i) => (string) $i)->values()->all();
+            $keep = collect($p->roleIds('member'))->merge($p->tasks->pluck('assignee_id'))->unique()->map(fn ($i) => (string) $i)->values()->all();
             $this->openPopup('members', ['p'.$this->pid], ['members' => $keep, 'fromRoles' => 1]);
 
             return;

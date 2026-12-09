@@ -69,7 +69,7 @@ class FullLifecycleTest extends TestCase
         // 4. in each stage: add a task, do it, hand it in, accept it, finish the stage
         foreach ($p->milestones->sortBy('stage_index') as $m) {
             $this->actingAs($joe);
-            $t = Livewire::test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)->set('f.rev', (string) $gan->id);
+            $t = Livewire::test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id);
             // somebody other than the PIC: nobody accepts their own work
             $worker = User::findOrFail($t->instance()->peopleOptions()->first(fn ($o) => (int) $o['id'] !== $gan->id)['id']);
             $t->set('f.name', 'Work '.$m->name)->call('pickAdd', 'who', (string) $worker->id)->set('f.due', $m->due_date->toDateString())->call('saveTask')->assertSet('modal', null);

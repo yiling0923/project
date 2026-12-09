@@ -137,23 +137,14 @@
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-plus" /></span><div style="flex:1;min-width:0"><h3 id="ms-title" style="padding-top:0">Add a task</h3><div class="small muted">{{ $p->name }} · {{ $m?->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="fgrid">
                 <div class="full"><label for="t-n">Task name {!! $req !!}</label><input class="input" id="t-n" maxlength="200" wire:model="f.name" autofocus></div>
-                {{-- PIC (was "Reviewer") first: Assign to lists the people of the PIC's department (user 2026-11-25) --}}
-                @php $pics = $this->picOptions(); @endphp
-                <div class="full"><label for="t-rev">PIC {!! $req !!}</label>
-                    @if ($pics->isEmpty())
-                        <div class="note"><x-ic name="info" /><span>This project has no PIC yet. Add one in People &amp; roles first.</span></div>
-                    @else
-                        <x-pick id="t-rev" :options="$pics" model="f.rev" :live="true" />
-                        <div class="xs muted" style="margin-top:4px">One of this project's PICs. They review the work.</div>
-                    @endif</div>
                 <div><label for="t-due">Due date {!! $req !!}</label><input class="input" id="t-due" type="date" min="{{ today()->toDateString() }}" @if ($m) max="{{ $m->due_date->toDateString() }}" @endif wire:model="f.due"><div class="xs muted" style="margin-top:4px">No later than the milestone ({{ $fmt($m?->due_date) }}).</div></div>
                 <div><label for="t-pri">Priority {!! $req !!}</label><select class="input" id="t-pri" wire:model="f.pri">@foreach (\App\Livewire\WorkList::PRIORITIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
-                @if (($f['rev'] ?? '') === '')
-                    <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>Pick the PIC first. Assign to lists the people of the PIC's department.</span></div></div>
+                @php $pics = $this->picOptions(); @endphp
+                @if ($pics->isEmpty())
+                    <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>This project has no PIC yet. Add one in People &amp; roles first.</span></div></div>
                 @else
-                    @php $pool = $this->peopleOptions(); @endphp
-                    <div class="full" wire:key="t-who-{{ $f['rev'] }}">
-                        @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Assign to', 'req' => true, 'options' => $pool, 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'No one chosen yet', 'help' => 'People of the PIC\'s department. Each person gets their own copy of the task.'])
+                    <div class="full">
+                        @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Assign to', 'req' => true, 'options' => $this->peopleOptions(), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'No one chosen yet', 'help' => 'People of the PICs\' departments. The PIC of their department reviews the work. Each person gets their own copy of the task.'])
                     </div>
                 @endif
             </div>

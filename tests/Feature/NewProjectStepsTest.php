@@ -60,7 +60,7 @@ class NewProjectStepsTest extends TestCase
         $c = Livewire::test(NewProject::class)->call('start')->set('f.name', 'Team project')->call('next')
             ->set('roles.pms', [(string) $joe->id, (string) $ee->id])->set('roles.pics', [(string) $gan->id, (string) $rex->id])->set('roles.designers', [(string) $designer->id])
             ->call('next')->assertSet('step', 3);
-        $this->assertContains((string) $gary->id, $c->get('members'));            // the PIC's team comes ticked
+        $this->assertSame([], $c->get('members'));                                // nothing is ticked for you
         $this->assertNotContains((string) $gan->id, $c->get('members'));          // the PICs themselves already have a role
         $this->assertNotContains((string) $rex->id, $c->get('members'));
         $this->assertNotContains((string) $ivan->id, $c->get('members'));

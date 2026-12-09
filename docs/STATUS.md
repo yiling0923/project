@@ -264,3 +264,7 @@ DB_PASSWORD=
 
 ## People & Roles: department tabs instead of drop-downs（2026-12-09）✅
 - The picker (New Project step 2, project popup, New Campaign) shows departments as pill tabs (All · Picked · each department · Partners) with counts and a dot when someone there is picked; one tab at a time, flat card rows below. Search works across the chosen tab. Replaces the collapsible groups.
+
+## Nothing auto-ticked; Add Task has no PIC field（2026-12-09）✅
+- New Project step 3 and the People & Roles step 2: the PIC's team is only offered, nobody is ticked for you.
+- Add a Task: the PIC field is gone. Assign to lists the people of all the project's PICs' departments; each copy's PIC (reviewer) is the PIC of that person's department.

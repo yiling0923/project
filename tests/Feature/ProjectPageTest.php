@@ -176,25 +176,24 @@ class ProjectPageTest extends TestCase
         $dept = $pic->employee->department_id;
         $outsider = \App\Support\Org::staff()->first(fn ($u) => $u->employee->department_id && $u->employee->department_id !== $dept);
 
-        // the form order: Task name, PIC, Due date, Priority, Assign to; Assign to waits for the PIC
-        $c = Livewire::test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)->set('f.rev', '')
-            ->assertSeeInOrder(['Task name', 'PIC', 'Due date', 'Priority', 'Assign to'])->assertSee('Pick the PIC first.')->assertDontSee('Add members');
-        $this->assertTrue($c->instance()->picOptions()->pluck('id')->every(fn ($id) => in_array($id, $p->roleIds('pic'), true)));
-        $this->assertTrue($c->instance()->peopleOptions()->isEmpty());
-
-        $c->set('f.rev', (string) $pic->id);
+        // the form order: Task name, Due date, Priority, Assign to (no PIC field: the PIC follows the assignee's department)
+        $c = Livewire::test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)
+            ->assertSeeInOrder(['Task name', 'Due date', 'Priority', 'Assign to'])->assertDontSee('Add members');
         $pool = $c->instance()->peopleOptions()->pluck('id');
         $this->assertNotEmpty($pool);
-        $this->assertTrue($pool->every(fn ($id) => \App\Models\User::with('employee')->find($id)->employee->department_id === $dept));
+        $this->assertContains($pic->id, $pool->all());
         $this->assertNotContains($outsider->id, $pool->all());
 
         // someone from another department is refused by the server too
         $c->set('f.name', 'Sneaky task')->call('pickAdd', 'who', (string) $outsider->id)->set('f.due', $m->due_date->toDateString())
-            ->call('saveTask')->assertSet('err', 'Fill in "Assign to" (people of the PIC\'s department).');
+            ->call('saveTask')->assertSet('err', 'Fill in "Assign to".');
         $this->assertDatabaseMissing('tasks', ['name' => 'Sneaky task']);
 
-        // a reviewer who is not a PIC of this project is refused
-        $c->set('f.rev', (string) $outsider->id)->call('saveTask')->assertSet('err', 'Pick the PIC from the list.');
+        // the PIC of the task is the PIC of the assignee's department
+        $worker = $pool->first(fn ($id) => $id !== $pic->id);
+        $m->update(['due_date' => today()->addDays(5)]);
+        $c->set('f.name', 'Dept task')->set('f.due', today()->addDays(2)->toDateString())->call('pickAdd', 'who', (string) $worker)->call('saveTask')->assertSet('err', null);
+        $this->assertSame($pic->id, \App\Models\Task::where('name', 'Dept task')->firstOrFail()->reviewer_id);
 
         // the overview no longer asks for members
         $this->get(route('project', $p))->assertDontSee('Next: add the members who will work on this project.')->assertDontSee('Edit project members');
@@ -282,7 +281,7 @@ class ProjectPageTest extends TestCase
         $this->assertSame([['Build it', 0]], ProjectTemplate::where('name', 'Tiny site')->firstOrFail()->milestones[0]['tasks']);
     }
 
-    public function test_adding_a_pic_opens_a_members_step_with_the_pic_team_ticked(): void
+    public function test_adding_a_pic_opens_a_members_step_with_nobody_ticked(): void
     {
         $p = $this->project('Mobile app phase 2');
         $gan = $this->user('rex');
@@ -297,7 +296,7 @@ class ProjectPageTest extends TestCase
         $pics = array_merge($c->get('roles.pics'), [(string) $gan->id]);
         $c->set('roles.pics', array_values(array_unique($pics)))->call('saveRoles');
         $c->assertSet('modal', 'members');
-        $this->assertContains((string) $gary->id, $c->get('f.members'));
+        $c->assertSet('f.fromRoles', 1);   // the PIC's team is not ticked for you
     }
 
     public function test_people_and_roles_and_members(): void

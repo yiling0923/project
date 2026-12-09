@@ -388,10 +388,16 @@ class ProjectMilestones extends Component
         return WorkPeople::taskPicOptions($this->project);
     }
 
-    /** Assign to: the people of the chosen PIC's department, "Name · Senior 1 · 3 open" (user 2026-11-25). */
+    /** PIC → the ids of the people in that PIC's department, for each of this project's PICs. */
+    private function picPools(): array
+    {
+        return $this->picOptions()->mapWithKeys(fn ($o) => [$o['id'] => WorkPeople::picDeptOptions((int) $o['id'])])->all();
+    }
+
+    /** Assign to (user 2026-12-09): the people of every PIC's department in this project, "Name · Senior 1 · 3 open". The PIC of a task follows the assignee's department. */
     public function peopleOptions(): Collection
     {
-        $pool = WorkPeople::picDeptOptions((int) ($this->f['rev'] ?? 0));
+        $pool = collect($this->picPools())->flatten(1)->unique('id')->values();
         $open = Task::where('status', '!=', TaskStatus::Done->value)->whereIn('assignee_id', $pool->pluck('id'))
             ->selectRaw('assignee_id, count(*) n')->groupBy('assignee_id')->pluck('n', 'assignee_id');
 
@@ -400,16 +406,6 @@ class ProjectMilestones extends Component
 
             return $o;
         });
-    }
-
-    /** A new PIC → a new department: drop anyone who is not in it. */
-    public function updatedF($value, ?string $key = null): void
-    {
-        if ($key !== 'rev' || $this->modal !== 'task') {
-            return;
-        }
-        $ok = WorkPeople::picDeptOptions((int) ($this->f['rev'] ?? 0))->pluck('id')->map(fn ($i) => (string) $i)->all();
-        $this->f['who'] = array_values(array_intersect($this->f['who'] ?? [], $ok));
     }
 
     public function openTask(int $milestoneId): void
@@ -432,7 +428,7 @@ class ProjectMilestones extends Component
         $this->mid = $m->id;
         $this->modal = 'task';
         $this->err = null;
-        $this->f = ['name' => '', 'who' => [], 'due' => $m->due_date->toDateString(), 'pri' => $p->priority ?: 'normal', 'rev' => count($pics = $this->picOptions()) === 1 ? (string) $pics[0]['id'] : ''];
+        $this->f = ['name' => '', 'who' => [], 'due' => $m->due_date->toDateString(), 'pri' => $p->priority ?: 'normal'];
     }
 
     public function saveTask(): void
@@ -445,18 +441,19 @@ class ProjectMilestones extends Component
             return;
         }
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
-        $rev = (string) ($this->f['rev'] ?? '');
-        $valid = WorkPeople::picDeptOptions((int) $rev)->pluck('id')->all();   // the PIC's department only (checked again here)
+        $pools = $this->picPools();
+        $valid = collect($pools)->flatten(1)->pluck('id')->all();   // the PICs' departments only (checked again here)
+        $revOf = fn (int $id) => (int) (collect($pools)->search(fn ($l) => $l->contains('id', $id)) ?: 0);
         $who = array_values(array_intersect(array_map('intval', array_unique($this->f['who'] ?? [])), $valid));
         $due = (string) ($this->f['due'] ?? '');
         $pri = (string) ($this->f['pri'] ?? '');
         $this->err = match (true) {
             $name === '' => 'Fill in "Task name".',
             mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
-            ! $this->picOptions()->contains(fn ($o) => (string) $o['id'] === $rev) => 'Pick the PIC from the list.',
+            $this->picOptions()->isEmpty() => 'This project has no PIC yet. Add one in People & roles first.',
             ! $this->isDate($due) => 'Fill in "Due date".',
             ! array_key_exists($pri, WorkList::PRIORITIES) => 'Pick a priority.',
-            ! $who => 'Fill in "Assign to" (people of the PIC\'s department).',
+            ! $who => 'Fill in "Assign to".',
             $due > $m->due_date->toDateString() => 'The task cannot be due after its milestone ('.$m->due_date->format('d/m/y').').',
             $due < today()->toDateString() => 'The due date cannot be in the past.',
             default => null,
@@ -466,7 +463,7 @@ class ProjectMilestones extends Component
         }
         $group = count($who) > 1 ? 'g'.Str::lower(Str::random(12)) : null;
         $tasks = DB::transaction(fn () => collect($who)->map(fn ($id) => Task::create([
-            'project_id' => $p->id, 'milestone_id' => $m->id, 'assignee_id' => $id, 'reviewer_id' => (int) $rev, 'name' => $name,
+            'project_id' => $p->id, 'milestone_id' => $m->id, 'assignee_id' => $id, 'reviewer_id' => $revOf($id), 'name' => $name,
             'status' => TaskStatus::NotStarted, 'priority' => $pri, 'progress' => 0, 'due_date' => $due, 'created_on' => today(), 'group_key' => $group,
         ])));
         $names = User::whereIn('id', $who)->pluck('name')->implode(', ');
@@ -475,8 +472,10 @@ class ProjectMilestones extends Component
             foreach ($tasks as $t) {
                 Notify::send([$t->assignee_id], 'act', $pri === 'urgent' ? 'You were given an URGENT task' : 'You were given a task', "{$name} · {$p->name} · due ".date('d/m/y', strtotime($due)), 'task', $t->id, $this->me);
             }
-            Notify::send([(int) $rev], 'info', 'You will review a task', "{$name} ({$names}) · {$p->name}", 'task', $tasks->first()->id, $this->me);
-            Notify::taskInfo($p, $tasks->first(), 'Task added', [...$who, (int) $rev], $this->me, $names);   // PMs + Designers (user 2026-11-25)
+            foreach ($tasks->groupBy('reviewer_id') as $rid => $ts) {
+                Notify::send([(int) $rid], 'info', 'You will review a task', "{$name} ({$names}) · {$p->name}", 'task', $ts->first()->id, $this->me);
+            }
+            Notify::taskInfo($p, $tasks->first(), 'Task added', [...$who, ...$tasks->pluck('reviewer_id')->unique()->all()], $this->me, $names);   // PMs + Designers (user 2026-11-25)
         }
         $this->done(count($who) > 1 ? 'Task added for '.count($who).' people' : 'Task added');
     }

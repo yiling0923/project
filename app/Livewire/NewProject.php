@@ -187,9 +187,9 @@ class NewProject extends Component
         if ($this->err || $this->step >= count(self::STEPS)) {
             return;
         }
-        if ($this->step === 2) {   // only the PIC's team can be chosen: all ticked at first, and your unticks stay while the PICs stay the same
+        if ($this->step === 2) {   // only the PIC's team can be chosen: nothing is ticked for you (user 2026-12-09); your picks stay while the PICs stay the same
             $key = collect($this->roles['pics'])->map(fn ($i) => (string) $i)->sort()->implode(',');
-            $this->members = $key === $this->teamKey ? array_values(array_intersect($this->members, $this->autoTeam)) : $this->autoTeam;
+            $this->members = $key === $this->teamKey ? array_values(array_intersect($this->members, $this->autoTeam)) : [];
             $this->teamKey = $key;
         }
         $this->step++;
