@@ -279,3 +279,6 @@ DB_PASSWORD=
 - "Reason for the change" is optional on every form that had it (Edit Task, bulk due date, Edit Milestone, Edit Project).
 - Milestones list: the open/close arrow is gone; every milestone shows all its tasks.
 - The project / campaign "Activity" tab is now "History": one simple list of every action on it, newest first (no search, filters or "show more").
+
+## Smaller drop-down list（2026-12-09）✅
+- The list that opens under "Add a person…" / PIC pickers is smaller: tighter panel, 12px names, 10.5px sub-lines and group titles, 30px search box.
