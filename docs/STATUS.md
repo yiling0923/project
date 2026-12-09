@@ -245,3 +245,9 @@ DB_PASSWORD=
 - People & Roles picker (New Project step 2 and project popup): grouped by department, collapsible; a group opens by itself when someone in it is picked; Search / All / Staff / Partners / Picked still work.
 - Close / Cancel / Remove (X) buttons hide instantly in the browser; the server confirms after. Icon buttons no longer spin or fade while loading.
 - Tests: 300, 297 pass (3 known date-related ClientWorkTest failures, unrelated).
+
+## Header chips, optional edit reason, one drop-down size（2026-12-09）✅
+- Project header: removed the "Project" and stage chips (stage is shown in the stages card); the code and priority stay.
+- Edit Project/Campaign: "Reason for the change" is now optional (logged only if filled).
+- All drop-downs (select, searchable list, people list) share one height 38px / 13px; people chips smaller (12px).
+- Tests: 300, 297 pass (3 known date-related ClientWorkTest failures).

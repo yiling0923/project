@@ -2144,3 +2144,14 @@ body{font-size:13px}
 .rp-hb:hover{background:#eef5ff}
 .rp-n{font-weight:700;color:var(--ink2,#334766);background:#e4ecf8;border-radius:99px;padding:0 7px;letter-spacing:0}
 .rp-on{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none;color:var(--blue-d);font-size:11px}
+
+/* Owner 2026-12-09: one size for every drop-down (select, searchable list, people list) and smaller people chips */
+select.input,.cs-b,.msel .cs-b{height:38px;font-size:13px;border:1px solid #c4d5ec;border-radius:9px;padding:0 12px}
+select.input{padding-right:30px}
+.cs-b .cs-m{font-weight:500}
+.cs-tx b,.cs-m{font-size:13px}.cs-tx small,.cs-s{font-size:11.5px}
+.mchip{font-size:12px;padding:2px 3px 2px 10px;gap:5px;font-weight:500}
+.mchip button{width:17px;height:17px;font-size:13px}
+.mchips{min-height:26px;gap:5px}
+.msel{padding:7px;gap:7px}
+.msel .cs-b{border-color:#c4d5ec}

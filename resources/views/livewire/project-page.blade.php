@@ -26,7 +26,7 @@
         <div class="ptop">
             <div class="ring" style="--p:{{ $prog }}" data-tip="Average progress of the tasks"><span>{{ $prog }}%</span></div>
             <div class="pmid">
-                <div class="wc"><span class="kind">Project</span><span class="idtag">{{ $p->code() }}</span><span class="chip {{ $p->stageClass() }}">{{ $p->stageLabel() }}</span>{!! $priChip !!}@if ($late)<span class="chip c-red">Past end date</span>@endif @if ($p->features_done_on)<span class="chip c-green"><x-ic name="flag" />Features finished</span>@endif</div>
+                <div class="wc"><span class="idtag">{{ $p->code() }}</span>{!! $priChip !!}@if ($late)<span class="chip c-red">Past end date</span>@endif @if ($p->features_done_on)<span class="chip c-green"><x-ic name="flag" />Features finished</span>@endif</div>
                 @if ($p->description)<p class="small pdesc">{{ $p->description }}</p>@endif
             </div>
         </div>

@@ -57,7 +57,7 @@
                 <div><label for="f-start">Start {!! $req !!}</label><input class="input" id="f-start" type="date" wire:model="f.start"></div>
                 <div><label for="f-end">End {!! $req !!}</label><input class="input" id="f-end" type="date" wire:model="f.end"></div>
                 <div class="full"><label for="f-pri">Priority {!! $req !!}</label><select class="input" id="f-pri" wire:model="f.pri">@foreach (WorkList::PRIORITIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
-                <div class="full"><label for="f-reason">Reason for the change {!! $req !!}</label><textarea class="input" id="f-reason" rows="3" maxlength="1000" wire:model="f.reason"></textarea></div>
+                <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="f-reason" rows="2" maxlength="1000" wire:model="f.reason"></textarea></div>
             </div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save changes</button></div>

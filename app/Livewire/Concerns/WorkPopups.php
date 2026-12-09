@@ -220,7 +220,6 @@ trait WorkPopups
             (bool) array_diff([...$pms, ...$pics, ...$des], $valid) => 'Pick people from the lists.',
             ! $this->isDate($start) || ! $this->isDate($end) => 'Fill in "Start" and "End".',
             ! array_key_exists($pri, WorkList::PRIORITIES) => 'Pick a priority.',
-            $reason === '' => 'Fill in "Reason for the change".',
             $end < $start => 'The end date cannot be before the start date.',
             ! $camp && $x->tasks()->where('status', '!=', TaskStatus::Done->value)->whereDate('due_date', '>', $end)->exists() => 'A task is due after the new end date. Move that task first.',
             default => null,

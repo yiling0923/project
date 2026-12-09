@@ -142,14 +142,14 @@ class WorkListTest extends TestCase
         Livewire::test(WorkList::class)->call('openStatus', 'archive', $keys[0])->assertSet('modal', null);
     }
 
-    public function test_edit_needs_a_reason(): void
+    public function test_edit_reason_is_optional(): void
     {
         $this->actingAs($this->user('ahfa'));
         $p = $this->project('Mobile app phase 2');
         $ee = $this->user('ee.xin');
         $c = Livewire::test(WorkList::class)->call('openEdit', 'p'.$p->id)->assertSet('modal', 'edit')
-            ->call('saveEdit')->assertSet('err', 'Fill in "Reason for the change".')
-            ->set('f.reason', 'More hands')->call('saveEdit')->assertSet('err', 'Nothing was changed.')
+            ->call('saveEdit')->assertSet('err', 'Nothing was changed.')
+            ->set('f.reason', 'More hands')
             ->call('pickAdd', 'pms', (string) $ee->id)->set('f.pri', 'urgent')->call('saveEdit')->assertSet('modal', null);
         $p->refresh()->load('members');
         $this->assertSame('urgent', $p->priority);
