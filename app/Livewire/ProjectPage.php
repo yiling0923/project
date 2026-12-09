@@ -216,6 +216,17 @@ class ProjectPage extends Component
         }
         DB::transaction(fn () => $this->applyRoles($p, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers']], $old));
         WorkLog::record($p->fresh('members'), $this->me, 'People & roles updated', implode('; ', $diff));
+        // Next step (user 2026-12-09): the PIC's team comes in as suggested members, to untick or keep
+        $p = $this->project->fresh('members');
+        $skip = [...$R['pms'], ...$R['pics'], ...$R['designers']];
+        $team = array_values(array_diff(WorkPeople::picTeam($R['pics'], $skip), $p->roleIds('member')));
+        if ($team && array_diff($R['pics'], $old['pic'])) {
+            $this->popupDone('People & roles saved');
+            $keep = collect($p->roleIds('member'))->merge($p->tasks->pluck('assignee_id'))->merge($team)->unique()->map(fn ($i) => (string) $i)->values()->all();
+            $this->openPopup('members', ['p'.$this->pid], ['members' => $keep, 'fromRoles' => 1]);
+
+            return;
+        }
         $this->popupDone('People & roles saved');
     }
 

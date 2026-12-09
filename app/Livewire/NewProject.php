@@ -122,12 +122,9 @@ class NewProject extends Component
         if (! $pics) {
             return [];
         }
-        $groups = TeamMember::whereIn('user_id', $pics)->pluck('team_id');
-        $ids = TeamMember::whereIn('team_id', $groups)->pluck('user_id')->merge(Employee::whereIn('reports_to_id', $pics)->pluck('user_id'));
         $skip = array_map('intval', array_merge($this->roles['pms'] ?? [], $this->roles['pics'] ?? [], $this->roles['designers'] ?? []));
-        $ok = WorkPeople::workers()->pluck('id')->all();
 
-        return $ids->unique()->diff($skip)->intersect($ok)->map(fn ($i) => (string) $i)->values()->all();
+        return array_map('strval', WorkPeople::picTeam($pics, $skip));
     }
 
     /** Quick "Add:" items from the prerequisite templates that are not in the list yet (max 10). */

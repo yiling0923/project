@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use App\Models\Employee;
+use App\Models\TeamMember;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -44,6 +46,18 @@ class WorkPeople
     public static function isLeadership(User $u): bool
     {
         return self::option($u)['group'] === 'Leadership';
+    }
+
+    /** The PIC's team: people in the same group as a PIC, plus people who report to a PIC; not those in $skip, only workers. Int ids. */
+    public static function picTeam(array $pics, array $skip = []): array
+    {
+        if (! $pics) {
+            return [];
+        }
+        $groups = TeamMember::whereIn('user_id', $pics)->pluck('team_id');
+        $ids = TeamMember::whereIn('team_id', $groups)->pluck('user_id')->merge(Employee::whereIn('reports_to_id', $pics)->pluck('user_id'));
+
+        return $ids->unique()->diff($skip)->intersect(self::workers()->pluck('id')->all())->map(fn ($i) => (int) $i)->values()->all();
     }
 
     /** Everyone who can do work: staff and partners, without Leadership (Members picker). */

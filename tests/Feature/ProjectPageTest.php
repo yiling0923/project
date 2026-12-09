@@ -282,6 +282,24 @@ class ProjectPageTest extends TestCase
         $this->assertSame([['Build it', 0]], ProjectTemplate::where('name', 'Tiny site')->firstOrFail()->milestones[0]['tasks']);
     }
 
+    public function test_adding_a_pic_opens_a_members_step_with_the_pic_team_ticked(): void
+    {
+        $p = $this->project('Mobile app phase 2');
+        $gan = $this->user('rex');
+        $gary = $this->user('gary');
+        \App\Models\TeamMember::whereIn('user_id', [$gan->id, $gary->id])->delete();
+        $team = \App\Models\Team::create(['name' => 'Back End Squad', 'department_id' => $gan->employee->department_id]);
+        foreach ([$gan, $gary] as $u) {
+            \App\Models\TeamMember::create(['team_id' => $team->id, 'user_id' => $u->id]);
+        }
+        $this->actingAs($this->user('ahfa'));
+        $c = Livewire::test(ProjectPage::class, ['project' => $p])->call('openRoles');
+        $pics = array_merge($c->get('roles.pics'), [(string) $gan->id]);
+        $c->set('roles.pics', array_values(array_unique($pics)))->call('saveRoles');
+        $c->assertSet('modal', 'members');
+        $this->assertContains((string) $gary->id, $c->get('f.members'));
+    }
+
     public function test_people_and_roles_and_members(): void
     {
         $p = $this->project('Mobile app phase 2');

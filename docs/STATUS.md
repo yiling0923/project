@@ -251,3 +251,8 @@ DB_PASSWORD=
 - Edit Project/Campaign: "Reason for the change" is now optional (logged only if filled).
 - All drop-downs (select, searchable list, people list) share one height 38px / 13px; people chips smaller (12px).
 - Tests: 300, 297 pass (3 known date-related ClientWorkTest failures).
+
+## People & Roles: step 2 members（2026-12-09）✅
+- In a project's People & Roles popup, when Save adds a new PIC, the roles are saved and a second step opens (the Project members popup, "Step 2 of 2") with that PIC's team already ticked. Untick anyone, then Save. Existing members and people with tasks stay.
+- The PIC's team rule now lives in one place: `WorkPeople::picTeam()` (used by New Project and this popup).
+- Tests: 301, 298 pass (3 known date-related ClientWorkTest failures).
