@@ -271,3 +271,6 @@ DB_PASSWORD=
 
 ## Clearer filter tab names（2026-12-09）✅
 - Projects & Campaigns tabs: "Waiting for me" → "Awaiting My Action", "Mine" → "My Work", "With overdue tasks" → "Overdue", "Archive" → "Archived".
+
+## Task ID in the Milestones list（2026-12-09）✅
+- Each task row in a milestone shows its ID (TSK-001) before the title, as in My Tasks.
