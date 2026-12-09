@@ -2075,3 +2075,38 @@ button.tick:hover{border-color:var(--blue)}
 .tg-p{display:flex;flex-wrap:wrap;gap:6px}
 .tpill{display:inline-flex;align-items:center;gap:7px;height:30px;padding:0 11px 0 3px;border-radius:999px;background:#f1f6fd;border:1px solid var(--line2);font-size:12.5px;font-weight:500}
 .tpill .av.sm{width:24px;height:24px;font-size:9.5px}
+
+/* ===== A little smaller again (owner 2026-12-09) ===== */
+:root{--sb-w:212px;--rail-w:64px;--ctl:34px;--ctl-sm:28px}
+body{font-size:13px}
+.btn{font-size:12.5px;padding:0 12px}.btn.sm{padding:0 10px;font-size:12px}
+.input{font-size:12.5px;padding:0 11px}
+.chip{font-size:10.5px;padding:2px 8px}
+.small{font-size:11.5px}
+.page-title{font-size:20px}.sh h3{font-size:14px}
+.main{padding:12px 20px 24px;gap:8px}#view{gap:8px}
+.pad{padding:11px 15px}
+.tbl{font-size:12.5px}.tbl th{padding:7px 10px;font-size:10.5px}.tbl td{padding:8px 10px}
+.nav a{padding:7px 10px;font-size:12.5px;gap:9px}.ng{margin:8px 10px 2px;font-size:10px}
+.sidebar{padding:14px 10px;gap:8px}
+.sb-name b{font-size:14px}.sb-name span{font-size:11px}
+.out{padding:8px 11px;font-size:12.5px}
+.topbar>.sb-toggle,.topbar .hd-bell{width:34px;height:34px}.tb-search{height:34px}
+.tb-t b{font-size:12px}.tb-t span{font-size:10.5px}
+.av{width:28px;height:28px;font-size:10.5px}.av.sm0{width:26px;height:26px;font-size:10px}
+/* the overdue bar and the project tabs */
+.odbar{gap:10px;padding:8px 13px;border-radius:10px}
+.odi{width:28px;height:28px;border-radius:8px}.odi svg.lucide{width:15px;height:15px}
+.odt{min-width:180px;gap:0}.odt b{font-size:13px}.odt span{font-size:11.5px}
+.alert{padding:9px 13px;font-size:12.5px;gap:10px;border-radius:10px}
+.ptabs{gap:3px;padding:3px;border-radius:11px}
+.ptab{padding:6px 12px;font-size:12.5px;border-radius:8px;gap:6px}.ptab svg.lucide{width:14px;height:14px}.ptab .n{font-size:10px;padding:0 6px}
+.rdybar,.carrybar{padding:8px 12px;margin-top:10px}.rdybar b{font-size:13px}.rdybar span{font-size:12px}
+/* Overview and project header */
+.ov-tile b{font-size:20px}.ov-tile{padding:9px 12px}
+.ov-ic{width:30px;height:30px}
+.ring{width:72px;height:72px}.ring span{width:55px;height:55px;font-size:17px}
+.phead.phero{padding:13px 16px;gap:16px}.pstats b{font-size:13px}.pstats small{font-size:11px}
+.stp .stt b{font-size:12px}.stp .sd{width:26px;height:26px;font-size:11px}.stp .st:before{top:12px;left:32px}
+.tpill{height:28px;font-size:12px}
+.modal{padding:16px 18px}

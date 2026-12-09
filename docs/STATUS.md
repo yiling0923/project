@@ -211,6 +211,9 @@ Staging：**https://pms.smartsitecp.com**（cPanel，前面有 Cloudflare），�
 - Prerequisites 变成勾选清单：圆形勾（点一下完成/取消）、事项、负责人、日期；拿掉 Mark as done / Undo / 状态标签 / Yours / Overdue（过期只把日期变红）。Testing 之前要全部勾上的规则不变。Requirements 只留 Add Requirement 按钮。团队按 Project Managers / PIC / Designers / Members 分组，不再有 Confirmed / Waiting 标签。
 - 测试：`ProjectPageTest` 两处文字断言改了。无 migration。300 个测试，297 通过，3 个旧的 ClientWorkTest 日期失败不变。
 
+## 整体再缩小一点（2026-12-09）🟡
+- `pms.css` 末尾：字体 13px、控件 34/28px、侧栏 212px、各处内边距再小；项目页的逾期条（`.odbar`）、提示条（`.alert`）和项目页签（`.ptabs`）明显缩小；表格、导航、头像、Overview 数字卡、项目头部圆环同步缩小。无 migration，300 个测试 297 通过（3 个旧的 ClientWorkTest 日期失败不变）。
+
 ## 还没做（上线前）
 - ~~🔴 时区是 UTC~~（2026-12-01 改成新加坡）、🔴 空的正式 database 没有部门和第一个 System Admin（建议做 `php artisan pms:setup`）、🔴 正式 .env、🔴 SMTP、🔴 不能用现在有 demo 账号的 database。详见报告 PDF。
 - ❓ 的问题等 senior 回复。
