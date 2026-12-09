@@ -23,18 +23,20 @@
         $timeLeft = $p->isClosed() ? 'Closed' : ($startIn > 0 ? 'Starts in '.$days($startIn) : ($leftD < 0 ? $days(-$leftD).' late' : $days($leftD)));
     @endphp
     <section class="card pad phead phero">
-        <div class="ring" style="--p:{{ $prog }}" data-tip="Average progress of the tasks"><span>{{ $prog }}%</span></div>
-        <div class="pmid">
-            <div class="wc"><span class="kind">Project</span><span class="idtag">{{ $p->code() }}</span><span class="chip {{ $p->stageClass() }}">{{ $p->stageLabel() }}</span>{!! $priChip !!}@if ($late)<span class="chip c-red">Past end date</span>@endif @if ($p->features_done_on)<span class="chip c-green"><x-ic name="flag" />Features finished</span>@endif</div>
-            <div class="pstats">
-                <div><small>Schedule</small><b>{{ $p->start_date->format('d M') }} → {{ $p->end_date->format('d M Y') }}</b></div>
-                <div><small>Time left</small><b class="{{ $late ? 'red' : '' }}">{{ $timeLeft }}</b></div>
-                <div><small>Tasks done</small><b>{{ $ts->where('status', \App\Enums\TaskStatus::Done)->count() }} of {{ $ts->count() }}</b></div>
-                <div><small>Overdue</small><b class="{{ $od->count() ? 'red' : '' }}">{{ $od->count() }}</b></div>
-                <div><small>Company</small><b>{{ $p->clientLabel() }}</b></div>
-                <div><small>Opened by</small><b>{{ $p->opener?->name ?? '—' }} · {{ $p->opened_on?->format('d/m/y') }}</b></div>
+        <div class="ptop">
+            <div class="ring" style="--p:{{ $prog }}" data-tip="Average progress of the tasks"><span>{{ $prog }}%</span></div>
+            <div class="pmid">
+                <div class="wc"><span class="kind">Project</span><span class="idtag">{{ $p->code() }}</span><span class="chip {{ $p->stageClass() }}">{{ $p->stageLabel() }}</span>{!! $priChip !!}@if ($late)<span class="chip c-red">Past end date</span>@endif @if ($p->features_done_on)<span class="chip c-green"><x-ic name="flag" />Features finished</span>@endif</div>
+                @if ($p->description)<p class="small pdesc">{{ $p->description }}</p>@endif
             </div>
-            @if ($p->description)<p class="small pdesc">{{ $p->description }}</p>@endif
+        </div>
+        <div class="pstats">
+            <div><small>Schedule</small><b>{{ $p->start_date->format('d M') }} → {{ $p->end_date->format('d M Y') }}</b></div>
+            <div><small>Time left</small><b class="{{ $late ? 'red' : '' }}">{{ $timeLeft }}</b></div>
+            <div><small>Tasks done</small><b>{{ $ts->where('status', \App\Enums\TaskStatus::Done)->count() }} of {{ $ts->count() }}</b></div>
+            <div><small>Overdue</small><b class="{{ $od->count() ? 'red' : '' }}">{{ $od->count() }}</b></div>
+            <div><small>Company</small><b>{{ $p->clientLabel() }}</b></div>
+            <div><small>Opened by</small><b>{{ $p->opener?->name ?? '—' }} · {{ $p->opened_on?->format('d/m/y') }}</b></div>
         </div>
     </section>
 

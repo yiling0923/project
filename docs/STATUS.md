@@ -214,6 +214,9 @@ Staging：**https://pms.smartsitecp.com**（cPanel，前面有 Cloudflare），�
 ## 整体再缩小一点（2026-12-09）🟡
 - `pms.css` 末尾：字体 13px、控件 34/28px、侧栏 212px、各处内边距再小；项目页的逾期条（`.odbar`）、提示条（`.alert`）和项目页签（`.ptabs`）明显缩小；表格、导航、头像、Overview 数字卡、项目头部圆环同步缩小。无 migration，300 个测试 297 通过（3 个旧的 ClientWorkTest 日期失败不变）。
 
+## 项目头部再整理（2026-12-09）🟡
+- 头部卡片分两行：上面圆环 + 标签 + 描述，下面一整排六格数字（Schedule、Time left、Tasks done、Overdue、Company、Opened by，格子之间有细线）；阶段条里的红色长字（百分比、逾期里程碑）拿掉，只留阶段名。无 migration。
+
 ## 还没做（上线前）
 - ~~🔴 时区是 UTC~~（2026-12-01 改成新加坡）、🔴 空的正式 database 没有部门和第一个 System Admin（建议做 `php artisan pms:setup`）、🔴 正式 .env、🔴 SMTP、🔴 不能用现在有 demo 账号的 database。详见报告 PDF。
 - ❓ 的问题等 senior 回复。
