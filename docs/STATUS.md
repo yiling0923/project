@@ -261,3 +261,6 @@ DB_PASSWORD=
 - No button icon spins while loading any more (the button only dims).
 - Edit Project / Campaign has an optional Description box (logged as "description changed").
 - Task titles in the Milestones list are 13px (was 14px).
+
+## People & Roles: department tabs instead of drop-downs（2026-12-09）✅
+- The picker (New Project step 2, project popup, New Campaign) shows departments as pill tabs (All · Picked · each department · Partners) with counts and a dot when someone there is picked; one tab at a time, flat card rows below. Search works across the chosen tab. Replaces the collapsible groups.

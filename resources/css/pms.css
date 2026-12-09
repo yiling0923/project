@@ -2160,3 +2160,18 @@ select.input{padding-right:30px}
 .btn[data-loading]>svg.lucide:first-child,.icon-btn[data-loading]>svg.lucide{animation:none}
 .tn b,.tbl.mst td.tn b{font-size:13px;font-weight:600}
 [data-loading] svg,[data-loading] svg.lucide{animation:none!important}
+
+/* Owner 2026-12-09: People & Roles — departments as pill tabs (no drop-downs), flat card-like rows */
+.rp-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.rp-tab{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 11px;border-radius:999px;border:1px solid #d3e0f3;background:#fff;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer}
+.rp-tab span{font-size:11px;font-weight:700;color:#7a8aa8;background:#eef3fb;border-radius:99px;padding:0 6px}
+.rp-tab:hover{border-color:#9dbbe6;color:var(--blue-t)}
+.rp-tab[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.rp-tab[aria-pressed=true] span{background:rgba(255,255,255,.25);color:#fff}
+.rp-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);position:absolute;top:3px;right:4px}
+.rp-tab[aria-pressed=true] .rp-dot{background:#fff}
+.rp-list{border:0;border-radius:0;display:flex;flex-direction:column;gap:6px;max-height:320px;padding:1px}
+.rp-row{border:1px solid var(--line2);border-radius:12px;background:#fff;padding:8px 12px}
+.rp-row:hover{border-color:#c4d5ec;background:#f9fbff}
+.rp-row.on{background:#eef5ff;border-color:#b9d3f7}
+.rp-none{text-align:center;color:var(--muted);font-size:13px;padding:18px}

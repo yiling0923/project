@@ -13,7 +13,7 @@
     $groups = $people->sortBy($pinOrder)->groupBy($deptOf)->sortBy(fn ($list, $name) => $name === 'Partners' ? 100000 : ($name === 'No Department' ? 99999 : ($list->first()->employee?->department?->position ?? 9000)));
     $openGroups = $groups->filter(fn ($list) => $list->contains(fn ($u) => $chosen->contains((string) $u->id) || in_array((string) $u->id, $pinIds, true)))->keys()->map(fn ($n) => \Illuminate\Support\Str::slug($n))->values()->all();
 @endphp
-<div class="rp" x-data="{ q: '', f: 'a', open: @js($openGroups), isOpen(d) { return this.open.includes(d) }, tog(d) { this.open = this.isOpen(d) ? this.open.filter(x => x !== d) : [...this.open, d] }, show(el) { const k = el.dataset.k, g = el.dataset.g; return (! this.q || k.includes(this.q.toLowerCase().trim())) && (this.f === 'a' || (this.f === 's' && g === 's') || (this.f === 'p' && g === 'p') || (this.f === 'on' && el.classList.contains('on'))) && (this.q || this.f === 'on' || this.isOpen(el.dataset.d)) } }">
+<div class="rp" x-data="{ q: '', d: 'all', show(el) { return (! this.q || el.dataset.k.includes(this.q.toLowerCase().trim())) && (this.d === 'all' || (this.d === 'on' && el.classList.contains('on')) || this.d === el.dataset.d) } }">
     <div class="rp-sum">
         @foreach ($label3 as [$k, $l])
             <div><span class="xs muted">{{ $l }}s</span><div class="rp-chips">
@@ -23,20 +23,21 @@
     </div>
     <div class="rp-bar">
         <div class="search sm"><x-ic name="search" /><input placeholder="Search people, position or partner company" aria-label="Search people" x-model="q" autocomplete="off"></div>
-        <div class="seg" role="group" aria-label="Show">
-            @foreach ([['a', 'All'], ['s', 'Staff'], ['p', 'Partners'], ['on', 'Picked']] as [$v, $l])
-                <button type="button" x-bind:aria-pressed="f === '{{ $v }}'" x-on:click="f = '{{ $v }}'">{{ $l }}</button>
-            @endforeach
-        </div>
+    </div>
+    {{-- departments as chips, one at a time (no drop-downs) --}}
+    <div class="rp-tabs" role="group" aria-label="Show">
+        <button type="button" class="rp-tab" x-bind:aria-pressed="d === 'all'" x-on:click="d = 'all'">All<span>{{ $people->count() }}</span></button>
+        <button type="button" class="rp-tab" x-bind:aria-pressed="d === 'on'" x-on:click="d = 'on'">Picked<span>{{ $chosen->count() }}</span></button>
+        @foreach ($groups as $name => $list)
+            @php $gk = \Illuminate\Support\Str::slug($name); $nOn = $list->filter(fn ($u) => $chosen->contains((string) $u->id))->count(); @endphp
+            <button type="button" class="rp-tab" x-bind:aria-pressed="d === '{{ $gk }}'" x-on:click="d = '{{ $gk }}'" wire:key="rpt-{{ $gk }}">{{ $name }}<span>{{ $list->count() }}</span>@if ($nOn)<i class="rp-dot" title="{{ $nOn }} picked"></i>@endif</button>
+        @endforeach
     </div>
     <div class="rp-list">
         @foreach ($groups as $name => $list)
-            @php $gk = \Illuminate\Support\Str::slug($name); $isP = $name === 'Partners'; $g = $isP ? 'p' : 's'; $nOn = $list->filter(fn ($u) => $chosen->contains((string) $u->id))->count(); @endphp
-            <button type="button" class="rp-h rp-hb" x-show="f !== '{{ $isP ? 's' : 'p' }}'" x-on:click="tog('{{ $gk }}')" x-bind:aria-expanded="isOpen('{{ $gk }}')" wire:key="rph-{{ $gk }}">
-                <x-ic name="chevron-right" />{{ $isP ? 'Partners · usually the designers' : $name }}<span class="rp-n">{{ $list->count() }}</span>@if ($nOn)<span class="rp-on">{{ $nOn }} picked</span>@endif
-            </button>
+            @php $gk = \Illuminate\Support\Str::slug($name); @endphp
             @foreach ($list as $u)
-                <div class="rp-row {{ $chosen->contains((string) $u->id) ? 'on' : '' }}" data-g="{{ $g }}" data-d="{{ $gk }}" data-k="{{ mb_strtolower($u->name.' '.WorkPeople::line($u)) }}" x-show="show($el)" wire:key="rp-{{ $u->id }}">
+                <div class="rp-row {{ $chosen->contains((string) $u->id) ? 'on' : '' }}" data-d="{{ $gk }}" data-k="{{ mb_strtolower($u->name.' '.WorkPeople::line($u)) }}" x-show="show($el)" wire:key="rp-{{ $u->id }}">
                     <span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><div class="rp-who"><b>{{ $u->name }}</b><span>{{ WorkPeople::line($u) }}</span></div>
                     @foreach ($label3 as [$k, $l, $sh])
                         <label class="rp-t" data-tip="{{ $l }}"><input type="checkbox" value="{{ $u->id }}" wire:model.live="roles.{{ $k }}"><span>{{ $sh }}</span></label>
@@ -45,5 +46,6 @@
             @endforeach
         @endforeach
     </div>
+    <div class="rp-none" x-cloak x-show="! [...$root.querySelectorAll('.rp-row')].some(r => show(r))">Nobody found.</div>
     <p class="xs muted">Tick <b>PM</b>, <b>PIC</b> or <b>Design</b> next to each person. At least one Project Manager and one PIC are needed.</p>
 </div>
