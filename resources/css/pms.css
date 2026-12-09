@@ -2155,3 +2155,8 @@ select.input{padding-right:30px}
 .mchips{min-height:26px;gap:5px}
 .msel{padding:7px;gap:7px}
 .msel .cs-b{border-color:#c4d5ec}
+
+/* Owner 2026-12-09: no spinning icons on any button (the loading state only dims it); smaller task titles in the milestone list */
+.btn[data-loading]>svg.lucide:first-child,.icon-btn[data-loading]>svg.lucide{animation:none}
+.tn b,.tbl.mst td.tn b{font-size:13px;font-weight:600}
+[data-loading] svg,[data-loading] svg.lucide{animation:none!important}

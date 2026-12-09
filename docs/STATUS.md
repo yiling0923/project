@@ -256,3 +256,8 @@ DB_PASSWORD=
 - In a project's People & Roles popup, when Save adds a new PIC, the roles are saved and a second step opens (the Project members popup, "Step 2 of 2") with that PIC's team already ticked. Untick anyone, then Save. Existing members and people with tasks stay.
 - The PIC's team rule now lives in one place: `WorkPeople::picTeam()` (used by New Project and this popup).
 - Tests: 301, 298 pass (3 known date-related ClientWorkTest failures).
+
+## No spinning icons, project description editable, smaller task titles（2026-12-09）✅
+- No button icon spins while loading any more (the button only dims).
+- Edit Project / Campaign has an optional Description box (logged as "description changed").
+- Task titles in the Milestones list are 13px (was 14px).

@@ -123,7 +123,7 @@ trait WorkPopups
         }
         $ids = fn ($role) => array_map('strval', $x->roleIds($role));
         $this->openPopup('edit', [$key], ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer'),
-            'start' => $x->start_date->toDateString(), 'end' => $x->end_date->toDateString(), 'pri' => $x->priority ?: 'normal', 'reason' => '']);
+            'start' => $x->start_date->toDateString(), 'end' => $x->end_date->toDateString(), 'pri' => $x->priority ?: 'normal', 'desc' => (string) $x->description, 'reason' => '']);
     }
 
     /** One item (key) or the selection (bulk). */
@@ -246,14 +246,18 @@ trait WorkPopups
         if ($pri !== ($x->priority ?: 'normal')) {
             $ch[] = 'priority: '.($x->priority ?: 'normal').' → '.$pri;
         }
+        $desc = trim((string) ($this->f['desc'] ?? ''));
+        if ($desc !== trim((string) $x->description)) {
+            $ch[] = 'description changed';
+        }
         if (! $ch) {
             $this->err = 'Nothing was changed.';
 
             return;
         }
-        DB::transaction(function () use ($x, $pms, $pics, $des, $old, $start, $end, $pri) {
+        DB::transaction(function () use ($x, $pms, $pics, $des, $old, $start, $end, $pri, $desc) {
             $this->applyRoles($x, ['pm' => $pms, 'pic' => $pics, 'designer' => $des], $old);
-            $x->update(['start_date' => $start, 'end_date' => $end, 'priority' => $pri]);
+            $x->update(['start_date' => $start, 'end_date' => $end, 'priority' => $pri, 'description' => $desc ?: null]);
         });
         WorkLog::record($x->fresh('members'), $this->me, 'Edited', implode(' · ', $ch), $reason);
         $this->popupDone(($camp ? 'Campaign' : 'Project').' saved');
