@@ -239,3 +239,9 @@ DB_PASSWORD=
   - 登录系统改动前：`D:\Users\lcw\mysql84\backups\pms-before-login-system.sql`
   - 搬到 MariaDB 前（完整数据）：`D:\Users\lcw\mysql84\backups\pms-before-mariadb-switch-2026-11-22.sql`
 - Demo 账号的密码都是 `demo1234`。员工例如 `gary`、`gan.siong.yi`、`tang`；客户例如 `orchid.minhanh`；`orchid.quocbao` 第一次登录要换密码；`merlion.darren` 已经被锁住。
+
+## Smaller Prerequisites, People & Roles by department, instant X（2026-12-09）✅
+- Prerequisites list smaller (row padding 5px, title 12.5px, tick 18px, action buttons 24px).
+- People & Roles picker (New Project step 2 and project popup): grouped by department, collapsible; a group opens by itself when someone in it is picked; Search / All / Staff / Partners / Picked still work.
+- Close / Cancel / Remove (X) buttons hide instantly in the browser; the server confirms after. Icon buttons no longer spin or fade while loading.
+- Tests: 300, 297 pass (3 known date-related ClientWorkTest failures, unrelated).

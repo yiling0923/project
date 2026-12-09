@@ -7,8 +7,13 @@
     $pinIds = array_map('strval', $pin ?? []);
     $chosen = collect(array_merge($roles['pms'], $roles['pics'], $roles['designers']))->unique();
     $label3 = [['pms', 'Project manager', 'PM'], ['pics', 'PIC', 'PIC'], ['designers', 'Designer', 'Design']];
+    // grouped by department (partners last); a group opens by itself when someone in it is ticked or pre-ticked
+    $deptOf = fn ($u) => $u->employee?->is_partner ? 'Partners' : ($u->employee?->department?->name ?: 'No Department');
+    $pinOrder = fn ($u) => ($k = array_search((string) $u->id, $pinIds, true)) === false ? PHP_INT_MAX : $k;
+    $groups = $people->sortBy($pinOrder)->groupBy($deptOf)->sortBy(fn ($list, $name) => $name === 'Partners' ? 100000 : ($name === 'No Department' ? 99999 : ($list->first()->employee?->department?->position ?? 9000)));
+    $openGroups = $groups->filter(fn ($list) => $list->contains(fn ($u) => $chosen->contains((string) $u->id) || in_array((string) $u->id, $pinIds, true)))->keys()->map(fn ($n) => \Illuminate\Support\Str::slug($n))->values()->all();
 @endphp
-<div class="rp" x-data="{ q: '', f: 'a', show(el) { const k = el.dataset.k, g = el.dataset.g; return (! this.q || k.includes(this.q.toLowerCase().trim())) && (this.f === 'a' || (this.f === 's' && g === 's') || (this.f === 'p' && g === 'p') || (this.f === 'on' && el.classList.contains('on'))) } }">
+<div class="rp" x-data="{ q: '', f: 'a', open: @js($openGroups), isOpen(d) { return this.open.includes(d) }, tog(d) { this.open = this.isOpen(d) ? this.open.filter(x => x !== d) : [...this.open, d] }, show(el) { const k = el.dataset.k, g = el.dataset.g; return (! this.q || k.includes(this.q.toLowerCase().trim())) && (this.f === 'a' || (this.f === 's' && g === 's') || (this.f === 'p' && g === 'p') || (this.f === 'on' && el.classList.contains('on'))) && (this.q || this.f === 'on' || this.isOpen(el.dataset.d)) } }">
     <div class="rp-sum">
         @foreach ($label3 as [$k, $l])
             <div><span class="xs muted">{{ $l }}s</span><div class="rp-chips">
@@ -25,14 +30,16 @@
         </div>
     </div>
     <div class="rp-list">
-        @foreach ([['s', 'Staff', $people->reject(fn ($u) => $u->employee?->is_partner)], ['p', 'Partners · usually the designers', $people->filter(fn ($u) => $u->employee?->is_partner)]] as [$g, $title, $list])
-            <div class="rp-h" x-show="f !== '{{ $g === 's' ? 'p' : 's' }}'">{{ $title }}</div>
-            {{-- the people ticked by default (the opener + System Admin) stay on top; people you tick later keep their place (user 2026-11-25) --}}
-            @foreach ($list->sortBy(fn ($u) => ($k = array_search((string) $u->id, $pinIds, true)) === false ? PHP_INT_MAX : $k) as $u)
-                <div class="rp-row {{ $chosen->contains((string) $u->id) ? 'on' : '' }}" data-g="{{ $g }}" data-k="{{ mb_strtolower($u->name.' '.WorkPeople::line($u)) }}" x-show="show($el)" wire:key="rp-{{ $u->id }}">
+        @foreach ($groups as $name => $list)
+            @php $gk = \Illuminate\Support\Str::slug($name); $isP = $name === 'Partners'; $g = $isP ? 'p' : 's'; $nOn = $list->filter(fn ($u) => $chosen->contains((string) $u->id))->count(); @endphp
+            <button type="button" class="rp-h rp-hb" x-show="f !== '{{ $isP ? 's' : 'p' }}'" x-on:click="tog('{{ $gk }}')" x-bind:aria-expanded="isOpen('{{ $gk }}')" wire:key="rph-{{ $gk }}">
+                <x-ic name="chevron-right" />{{ $isP ? 'Partners · usually the designers' : $name }}<span class="rp-n">{{ $list->count() }}</span>@if ($nOn)<span class="rp-on">{{ $nOn }} picked</span>@endif
+            </button>
+            @foreach ($list as $u)
+                <div class="rp-row {{ $chosen->contains((string) $u->id) ? 'on' : '' }}" data-g="{{ $g }}" data-d="{{ $gk }}" data-k="{{ mb_strtolower($u->name.' '.WorkPeople::line($u)) }}" x-show="show($el)" wire:key="rp-{{ $u->id }}">
                     <span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><div class="rp-who"><b>{{ $u->name }}</b><span>{{ WorkPeople::line($u) }}</span></div>
-                    @foreach ($label3 as [$k, $l, $s])
-                        <label class="rp-t" data-tip="{{ $l }}"><input type="checkbox" value="{{ $u->id }}" wire:model.live="roles.{{ $k }}"><span>{{ $s }}</span></label>
+                    @foreach ($label3 as [$k, $l, $sh])
+                        <label class="rp-t" data-tip="{{ $l }}"><input type="checkbox" value="{{ $u->id }}" wire:model.live="roles.{{ $k }}"><span>{{ $sh }}</span></label>
                     @endforeach
                 </div>
             @endforeach

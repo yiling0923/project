@@ -2127,3 +2127,20 @@ body{font-size:13px}
 @media(max-width:560px){.phero .pstats{grid-template-columns:repeat(2,minmax(0,1fr))}.phero .pstats>div:nth-child(odd){padding-left:0;border-left:0}.phero .pstats>div:nth-child(4){border-left:1px solid var(--line2);padding-left:14px}.phero .pstats>div:nth-child(4){padding-left:14px}}
 /* the stage line keeps only the stage names (no long red progress text) */
 .stp .stx2{display:none}
+
+/* Prerequisites list a little smaller (owner 2026-12-09) */
+.pre-item{gap:9px;padding:5px 0}
+.pre-t b{font-size:12.5px;font-weight:600}
+.tick{width:18px;height:18px}.tick svg.lucide{width:11px;height:11px}
+.pre-own,.pre-due{font-size:11.5px}.pre-due{min-width:74px}
+.pre-card .tact .icon-btn{width:24px;height:24px}.pre-card .tact .icon-btn svg.lucide{width:13px;height:13px}
+/* icon buttons (X, pencil, paperclip) never spin or fade while the server answers */
+.icon-btn[data-loading]{opacity:1;cursor:default;pointer-events:auto}
+.icon-btn[data-loading]>svg.lucide{animation:none}
+/* people & roles: department groups you can open and close */
+.rp-hb{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line2);cursor:pointer}
+.rp-hb svg.lucide{width:13px;height:13px;transition:transform .15s;flex:none}
+.rp-hb[aria-expanded=true] svg.lucide{transform:rotate(90deg)}
+.rp-hb:hover{background:#eef5ff}
+.rp-n{font-weight:700;color:var(--ink2,#334766);background:#e4ecf8;border-radius:99px;padding:0 7px;letter-spacing:0}
+.rp-on{margin-left:auto;font-weight:600;letter-spacing:0;text-transform:none;color:var(--blue-d);font-size:11px}

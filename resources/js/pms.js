@@ -494,3 +494,19 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     q.focus(); q.select();
 });
+
+// Close and Remove buttons: the popup or the row goes away at once; the server catches up behind it
+// (if the server refuses, the next render brings it back).
+document.addEventListener('click', e => {
+    const b = e.target.closest('button.icon-btn[wire\\:click]');
+    if (!b) return;
+    const act = b.getAttribute('wire:click') || '';
+    const label = b.getAttribute('aria-label');
+    if (label === 'Close' && /^(close|cancel)/i.test(act)) {
+        const o = b.closest('.overlay');
+        if (o) o.style.visibility = 'hidden';
+    } else if (label === 'Remove' && /^(remove|detach|delete)/i.test(act)) {
+        const r = b.closest('.req-row, .pre-row, .lk-row');
+        if (r) r.style.display = 'none';
+    }
+}, true);
