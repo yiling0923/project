@@ -234,8 +234,8 @@ class ProjectPageTest extends TestCase
             ->assertDontSee('__raw_block')->assertDontSee('$fmt(', false)
             // the calendar only offers days inside the project: from its last task's date to the project end
             ->assertSeeHtml('min="'.$m->due_date->toDateString().'" max="'.$p->end_date->toDateString().'"');
-        $c->set('f.name', 'Payments')->call('saveMilestone')->assertSet('err', 'Fill in "Reason for the change".')
-            ->set('f.reason', 'Shorter')->set('f.due', today()->toDateString())->call('saveMilestone')->assertSet('err', 'A task in this milestone is due on '.$m->due_date->format('d/m/y').'. Move that task first, or choose a later date.')
+        $c->set('f.name', 'Payments')
+            ->set('f.due', today()->toDateString())->call('saveMilestone')->assertSet('err', 'A task in this milestone is due on '.$m->due_date->format('d/m/y').'. Move that task first, or choose a later date.')
             ->set('f.due', $m->due_date->toDateString())->call('saveMilestone')->assertSet('modal', null);
         $this->assertSame('Payments', $m->fresh()->name);
 
@@ -313,12 +313,11 @@ class ProjectPageTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['project_id' => $p->id, 'action' => 'Members updated', 'detail' => '+Ivan']);
     }
 
-    public function test_activity_feed_and_history(): void
+    public function test_history_tab_shows_every_action(): void
     {
         $p = $this->project();
         $this->actingAs($this->user('tang'));
-        $c = Livewire::test(WorkActivity::class, ['type' => 'project', 'wid' => $p->id])->assertSee('Activity')->assertSee('History');
-        $c->call('setKind', 'delay')->assertSet('kind', 'delay');
+        $c = Livewire::test(WorkActivity::class, ['type' => 'project', 'wid' => $p->id])->assertSee('History')->assertDontSee('Show all');
     }
 
     /* Every stage is kept (user 2026-11-25): the project waits at an empty stage, and it cannot be completed without a

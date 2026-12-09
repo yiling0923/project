@@ -46,13 +46,12 @@
             @foreach ($order as $m)
                 @php
                     $x = $infos[$m->id]; $n = $ms->search(fn ($y) => $y->id === $m->id) + 1; $done = $x['st'] === 'done';
-                    $open = $done && ! $allDone ? in_array($m->id, $opened, true) : ! in_array($m->id, $shut, true);
+                    $open = true;   // always show every task (user 2026-12-09)
                     $toggle = $done && ! $allDone ? "toggle('opened', {$m->id})" : "toggle('shut', {$m->id})";
                     $msLv = $x['late'] ? 'red' : ($done ? '' : ((int) today()->diffInDays($m->due_date, false) <= 1 ? 'red' : ((int) today()->diffInDays($m->due_date, false) <= 2 ? 'amber' : '')));
                 @endphp
                 <div class="ms {{ $done ? 'is-done' : '' }}" wire:key="ms-{{ $m->id }}">
                     <div class="ms-h">
-                        <button type="button" class="gt-tg {{ $open ? 'open' : '' }}" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-label="{{ $open ? 'Hide' : 'Show' }} the tasks of {{ $m->name }}" wire:click="{{ $toggle }}"><x-ic name="chevron-right" /></button>
                         <span class="dot {{ $x['late'] ? 'late' : ($x['st'] === 'ready' ? 'now' : $x['st']) }}">@if ($done)<x-ic name="check" />@else{{ $n }}@endif</span>
                         <div class="t"><b>{{ $m->name }}</b><span class="xs muted">Due <span class="{{ $x['late'] || ($x['st'] !== 'done' && $m->due_date->isToday()) ? 'due-red' : '' }}">{{ $fmt($m->due_date) }}</span> · Owner {{ $m->owner?->name ?? '—' }} · Stage {{ Project::BAR[$m->stage_index ?? 0] }}</span></div>
                         <div class="ms-prog"><div class="xs muted">{{ $x['L']->count() ? "{$x['done']} of {$x['L']->count()} tasks done · {$x['pct']}%" : 'No tasks yet' }}</div>{!! $bar($x['pct'], $msLv) !!}</div>
@@ -126,7 +125,7 @@
                     @unless ($m)<div class="xs muted" style="margin-top:4px">A Project Manager or a PIC of this project.</div>@endunless</div>
                 <div class="full"><label for="ms-s">Project stage {!! $req !!}</label><select class="input" id="ms-s" wire:model="f.stg">@foreach ($this->stageOptions($m?->stage_index) as $i => $b)<option value="{{ $i }}">{{ $b }}</option>@endforeach</select>
                     @unless ($m)<div class="xs muted" style="margin-top:4px">The stage this milestone belongs to. Stage progress is worked out from its milestones.</div>@endunless</div>
-                @if ($m)<div class="full"><label for="ms-r">Reason for the change {!! $req !!}</label><textarea class="input" id="ms-r" rows="3" maxlength="1000" wire:model="f.reason"></textarea></div>@endif
+                @if ($m)<div class="full"><label for="ms-r">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="ms-r" rows="3" maxlength="1000" wire:model="f.reason"></textarea></div>@endif
             </div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />{{ $m ? 'Save changes' : 'Add milestone' }}</button></div>

@@ -274,3 +274,8 @@ DB_PASSWORD=
 
 ## Task ID in the Milestones list（2026-12-09）✅
 - Each task row in a milestone shows its ID (TSK-001) before the title, as in My Tasks.
+
+## Optional reasons, always-open milestones, History tab（2026-12-09）✅
+- "Reason for the change" is optional on every form that had it (Edit Task, bulk due date, Edit Milestone, Edit Project).
+- Milestones list: the open/close arrow is gone; every milestone shows all its tasks.
+- The project / campaign "Activity" tab is now "History": one simple list of every action on it, newest first (no search, filters or "show more").

@@ -164,7 +164,7 @@
                     @else
                         <div class="note full"><x-ic name="info" /><span>Assigned to {{ $t->assignee->name }}. If you change the PIC, they must be in the new PIC's department. Only the Project Manager, PIC or designer can assign people.</span></div>
                     @endif
-                    <div class="full"><label for="f-reason">Reason for the change <b class="req">*</b></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason"></textarea></div>
+                    <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason"></textarea></div>
                 </div>
                 @break
 
@@ -172,7 +172,7 @@
                 <div class="fgrid">
                     <div class="note full"><x-ic name="info" /><span>A task cannot be due after its milestone. Those tasks are skipped.</span></div>
                     <div class="full"><label for="f-due">New due date <b class="req">*</b></label><input class="input" id="f-due" type="date" min="{{ today()->toDateString() }}" wire:model="f.due"></div>
-                    <div class="full"><label for="f-reason">Reason for the change <b class="req">*</b></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason"></textarea></div>
+                    <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason"></textarea></div>
                 </div>
                 @break
 

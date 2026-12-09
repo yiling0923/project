@@ -348,7 +348,6 @@ class ProjectMilestones extends Component
             ! $this->isDate($due) => 'Fill in "Due date".',
             ! $this->ownerOptions($m?->owner_id)->contains(fn ($o) => $o[0] === $owner) => 'Pick the owner from the list.',
             ! array_key_exists((int) $stg, $this->stageOptions($m?->stage_index)) || ! ctype_digit($stg) => ($m && (int) $stg < $p->barIndex()) ? 'That stage is already finished. Choose the current stage or a later one.' : 'Pick a stage.',
-            $m && $reason === '' => 'Fill in "Reason for the change".',
             $due > $p->end_date->toDateString() => 'The milestone cannot be after the project end ('.$p->end_date->format('d/m/y').').',
             $due < $lo->toDateString() => $m ? 'The milestone cannot be before the project start ('.$p->start_date->format('d/m/y').').' : 'The milestone cannot be before '.$lo->format('d/m/y').'.',
             $last && $due < $last->toDateString() => 'A task in this milestone is due on '.$last->format('d/m/y').'. Move that task first, or choose a later date.',

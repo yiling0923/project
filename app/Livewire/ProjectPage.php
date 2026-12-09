@@ -34,7 +34,7 @@ class ProjectPage extends Component
 {
     use WorkPopups;
 
-    public const TABS = [['overview', 'layout-dashboard', 'Overview'], ['milestones', 'flag', 'Milestones'], ['tasks', 'list-checks', 'Tasks'], ['activity', 'activity', 'Activity']];
+    public const TABS = [['overview', 'layout-dashboard', 'Overview'], ['milestones', 'flag', 'Milestones'], ['tasks', 'list-checks', 'Tasks'], ['activity', 'clock', 'History']];
 
     public const BAR_WHO = ['Managers and PIC', 'Managers and PIC', 'Managers and PIC', 'Managers and PIC', 'QA & UAT', ''];
 

@@ -184,8 +184,7 @@ class MyTasksTest extends TestCase
         $this->actingAs($this->user('gan.siong.yi'));
         $t = $this->task('Search API', 'gary');
         Livewire::test(TaskList::class, ['scope' => 'review'])
-            ->call('open', 'edit', $t->id)->set('f.name', 'Search API v2')->call('save')->assertSet('err', 'Fill in "Reason for the change".')
-            ->set('f.reason', 'Clearer name')->call('save')->assertSet('modal', null);
+            ->call('open', 'edit', $t->id)->set('f.name', 'Search API v2')->call('save')->assertSet('modal', null);
         $this->assertSame('Search API v2', $t->refresh()->name);
     }
 

@@ -38,7 +38,7 @@ class CampaignPage extends Component
 {
     use WorkPopups;
 
-    public const TABS = [['overview', 'layout-dashboard', 'Overview'], ['grid', 'layout-grid', 'Brand tasks'], ['activity', 'activity', 'Activity']];
+    public const TABS = [['overview', 'layout-dashboard', 'Overview'], ['grid', 'layout-grid', 'Brand tasks'], ['activity', 'clock', 'History']];
 
     public const GOLIVE = [['late', 'Overdue'], ['week', 'Next 7 days'], ['month', 'Next 30 days'], ['none', 'No go-live date']];
 

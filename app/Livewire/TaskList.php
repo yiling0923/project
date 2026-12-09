@@ -674,7 +674,7 @@ class TaskList extends Component
 
     protected function doEdit(Task $t): array|string
     {
-        if ($e = $this->need(['name' => 'Task name', 'mid' => 'Milestone', 'due' => 'Due date', 'pri' => 'Priority', 'rev' => 'PIC', 'reason' => 'Reason for the change'])) {
+        if ($e = $this->need(['name' => 'Task name', 'mid' => 'Milestone', 'due' => 'Due date', 'pri' => 'Priority', 'rev' => 'PIC'])) {
             return $e;
         }
         $p = $t->project;
@@ -737,7 +737,7 @@ class TaskList extends Component
             $t->update(['name' => $name, 'milestone_id' => $m2->id, 'due_date' => $due, 'priority' => $pri, 'reviewer_id' => $rev->id,
                 'assignee_id' => $who->id, 'from_template' => false]);
             ActivityLog::create(['project_id' => $p->id, 'task_id' => $t->id, 'user_id' => $this->me->id, 'action' => 'Task edited',
-                'detail' => "{$name} · ".implode(' · ', $ch), 'reason' => trim($this->f['reason'])]);
+                'detail' => "{$name} · ".implode(' · ', $ch), 'reason' => trim($this->f['reason']) ?: null]);
         });
         Notify::fanout($p, 'Task edited', "{$name} · ".implode(' · ', $ch), trim($this->f['reason']), $t->fresh(), $this->me);   // the bell (user 2026-11-25)
         Notify::movedAway($old, $t->fresh(), 'Now with '.$who->name.' (PIC '.$rev->name.')', $this->me);
@@ -829,7 +829,7 @@ class TaskList extends Component
             DB::transaction(fn () => $L->each(fn (Task $t) => $this->submitOne($t, trim($this->f['note']), $links)));
             $label = 'Submitted for review';
         } elseif ($k === 'due') {
-            if ($e = $this->need(['due' => 'New due date', 'reason' => 'Reason for the change'])) {
+            if ($e = $this->need(['due' => 'New due date'])) {
                 $this->err = $e;
 
                 return;
