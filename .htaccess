@@ -1,0 +1,11 @@
+# Deny web access to the project folder itself (.env, .git, storage, database dumps...).
+# On cPanel the project sits inside public_html, so the main domain could otherwise serve it,
+# e.g. https://smartsitecp.com/xxx.smartsitecp.com/.env
+# The (sub)domain must point at the public/ folder, which re-allows access in public/.htaccess.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order deny,allow
+    Deny from all
+</IfModule>

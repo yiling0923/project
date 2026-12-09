@@ -1,0 +1,1008 @@
+<?php
+
+namespace App\Livewire;
+
+use App\Livewire\Concerns\WorkPopups;
+use App\Models\Brand;
+use App\Models\Campaign;
+use App\Models\CampaignBrand;
+use App\Models\LibraryFeature;
+use App\Models\Rollout;
+use App\Models\User;
+use App\Support\Icon;
+use App\Support\Notify;
+use App\Support\RolloutRules;
+use App\Support\WorkAccess;
+use App\Support\WorkLog;
+use App\Support\WorkPeople;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\HtmlString;
+use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
+use Livewire\Component;
+
+/**
+ * Work › one campaign (mock js/campaign.js + campaign-req.js), 2026-11-22.
+ *  - Header like the project page; tabs Overview (stages + bar, team, links, schedule, requirements, prerequisites) ·
+ *    Brand tasks (grid features × brands, or list; search, filters, select + bulk) · Activity (History)
+ *  - Brand-task drawer: track, next step (needs people; testing needs a test link; Scheduled needs a go-live), hold, move back,
+ *    details, edit, requirements summary, change history, share the form link, its own activity
+ *  - Grid: + quick add (copy from another brand), Add feature, Add brand, brand dates, rename feature
+ */
+class CampaignPage extends Component
+{
+    use WorkPopups;
+
+    public const TABS = [['overview', 'layout-dashboard', 'Overview'], ['grid', 'layout-grid', 'Brand tasks'], ['activity', 'activity', 'Activity']];
+
+    public const GOLIVE = [['late', 'Overdue'], ['week', 'Next 7 days'], ['month', 'Next 30 days'], ['none', 'No go-live date']];
+
+    #[Locked]
+    public int $cid;
+
+    /** The open tab: from the path, then kept in the page only (2026-11-25). */
+    public string $tab = 'overview';
+
+    public string $q = '';
+
+    /** Filters: stage, market, feature, who, golive, client */
+    public array $flt = [];
+
+    public bool $showF = false;
+
+    public string $mode = 'grid';
+
+    public bool $selecting = false;
+
+    public array $sel = [];
+
+    public string $sort = 'golive';
+
+    /** The open brand-task drawer. */
+    #[Locked]
+    public ?int $rid = null;
+
+    public array $roles = ['pms' => [], 'pics' => [], 'designers' => []];
+
+    public function mount(Campaign $campaign, ?string $tab = null, ?Rollout $roll = null): void
+    {
+        $this->cid = $campaign->id;
+        abort_unless($this->access->canOpenOverview($this->campaign), 404);
+        // owns a prerequisite but is not on the team: the Overview and nothing else (user 2026-11-25)
+        abort_if($this->access->overviewOnly($this->campaign) && ($roll || ($tab !== null && $tab !== 'overview')), 404);
+        $this->tab = in_array($tab, array_column(self::TABS, 0), true) ? $tab : 'overview';
+        // a link from the bell or Overview (/campaigns/{uuid}/grid/{brand task uuid}) opens that brand task
+        if ($roll) {
+            abort_if($roll->campaign_id !== $campaign->id, 404);
+            $this->tab = 'grid';
+            $this->viewRoll($roll->id);
+        }
+    }
+
+    #[Computed]
+    public function me(): User
+    {
+        return Auth::user()->loadMissing('role', 'employee.department');
+    }
+
+    #[Computed]
+    public function access(): WorkAccess
+    {
+        return new WorkAccess($this->me);
+    }
+
+    #[Computed]
+    public function rules(): RolloutRules
+    {
+        return new RolloutRules($this->me);
+    }
+
+    #[Computed]
+    public function campaign(): Campaign
+    {
+        return Campaign::with(['members.user.employee.department', 'campaignBrands.brand.client', 'features', 'links.adder', 'opener', 'featuresDoneBy',
+            'rollouts.people.employee.department', 'rollouts.brand.client', 'rollouts.feature', 'rollouts.requirements.user', 'rollouts.logs.user', 'rollouts.clientOkBy'])
+            ->findOrFail($this->cid);
+    }
+
+    /** Brand tasks this person sees (mock visRolls). */
+    #[Computed]
+    public function rolls(): Collection
+    {
+        $c = $this->campaign;
+
+        return $this->access->seesAll($c) ? $c->rollouts : $c->rollouts->filter(fn ($r) => $r->people->contains('id', $this->me->id))->values();
+    }
+
+    /** Brands in the campaign, in brand order (mock campMarkets). */
+    #[Computed]
+    public function markets(): Collection
+    {
+        $c = $this->campaign;
+        $ids = $c->campaignBrands->pluck('brand_id')->merge($c->rollouts->pluck('brand_id'))->unique();
+
+        return Brand::with('client')->whereIn('id', $ids)->orderBy('id')->get();
+    }
+
+    /** Columns: all brands, or only those with my brand tasks (mock campCols). */
+    #[Computed]
+    public function cols(): Collection
+    {
+        return $this->access->seesAll($this->campaign) ? $this->markets : $this->markets->filter(fn ($b) => $this->rolls->contains('brand_id', $b->id))->values();
+    }
+
+    public function brandDates(int $bid): ?CampaignBrand
+    {
+        return $this->campaign->campaignBrands->firstWhere('brand_id', $bid);
+    }
+
+    #[Computed]
+    public function roll(): ?Rollout
+    {
+        return $this->rid ? $this->campaign->rollouts->firstWhere('id', $this->rid) : null;
+    }
+
+    protected function find(string $key): ?Model
+    {
+        return $key === 'c'.$this->cid ? $this->campaign : null;
+    }
+
+    protected function afterChange(): void
+    {
+        unset($this->campaign, $this->rolls, $this->markets, $this->cols, $this->roll);
+        // the page-head buttons sit outside this component: send the new set (user 2026-11-25)
+        if (\App\Models\Campaign::find($this->cid ?? 0)) {
+            $this->dispatch('head-actions', html: $this->headActions());
+        }
+    }
+
+    protected function afterDelete(string $message)
+    {
+        session()->flash('toast', $message);
+
+        return $this->redirectRoute('work');
+    }
+
+    /** Live sync (user 2026-11-25): someone changed something — redraw, but never under an open popup (it redraws when it closes). */
+    #[On('live-sync')]
+    public function liveSync(): void
+    {
+        if ($this->modal !== null) {
+            $this->skipRender();
+
+            return;
+        }
+        $this->afterChange();
+    }
+
+    #[On('work-changed')]
+    public function refreshCampaign(): void
+    {
+        $this->afterChange();
+    }
+
+    #[On('campaign-tab')]
+    #[Computed]
+    public function overviewOnly(): bool
+    {
+        return $this->access->overviewOnly($this->campaign);
+    }
+
+    public function setTab(string $tab): void
+    {
+        if ($this->overviewOnly && $tab !== 'overview') {
+            return;
+        }
+        if (in_array($tab, array_column(self::TABS, 0), true)) {
+            $this->tab = $tab;
+        }
+    }
+
+    #[On('campaign-act')]
+    public function act(string $act): void
+    {
+        $k = 'c'.$this->cid;
+        match ($act) {
+            'edit' => $this->openEdit($k),
+            'hold', 'restart', 'feat', 'undo', 'archive', 'restore' => $this->openStatus($act, $k),
+            'delete' => $this->openDelete($k),
+            default => null,
+        };
+    }
+
+    public function canManage(): bool
+    {
+        return $this->rules->canManage($this->campaign);
+    }
+
+    /* ===================== filters (mock cgMatch) ===================== */
+
+    public function matches(): Collection
+    {
+        $q = mb_strtolower(trim($this->q));
+        $F = $this->flt;
+        $now = now();
+        $c = $this->campaign;
+
+        return $this->rolls->filter(function (Rollout $r) use ($q, $F, $now) {
+            $pub = $r->publish_at;
+
+            return ($q === '' || str_contains(mb_strtolower(implode(' ', [$r->title, $r->code(), $r->feature?->name, $r->brand?->label(), ...$r->people->pluck('name')])), $q))
+                && (empty($F['stage']) || $r->stage === $F['stage'])
+                && (empty($F['market']) || (string) $r->brand_id === (string) $F['market'])
+                && (empty($F['feature']) || (string) $r->campaign_feature_id === (string) $F['feature'])
+                && (empty($F['who']) || $r->people->contains('id', (int) $F['who']))
+                && (empty($F['client']) || (string) $r->brand?->client_id === (string) $F['client'])
+                && (empty($F['golive']) || ($F['golive'] === 'none' ? ! $pub && $r->stage !== 'Live'
+                    : ! in_array($r->stage, ['Live', 'On hold'], true) && $pub
+                        && ($F['golive'] === 'late' ? $pub->lt($now) : $pub->gte($now) && $pub->toDateString() <= today()->addDays($F['golive'] === 'week' ? 7 : 30)->toDateString())));
+        })->values();
+    }
+
+    public function filtered(): bool
+    {
+        return $this->q !== '' || (bool) array_filter($this->flt);
+    }
+
+    public function setFilter(string $k, string $v): void
+    {
+        if (in_array($k, ['stage', 'market', 'feature', 'who', 'golive', 'client'], true)) {
+            $this->flt[$k] = $v;
+        }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->q = '';
+        $this->flt = [];
+    }
+
+    public function showLate(): void
+    {
+        $this->tab = 'grid';
+        $this->flt = ['golive' => 'late'];
+    }
+
+    /* ===================== select + bulk ===================== */
+
+    public function toggleSelecting(): void
+    {
+        $this->selecting = ! $this->selecting;
+        $this->sel = [];
+    }
+
+    public function toggleSel(int $id): void
+    {
+        $this->sel = in_array($id, $this->sel, true) ? array_values(array_diff($this->sel, [$id])) : [...$this->sel, $id];
+    }
+
+    public function selMany(array $ids, bool $on): void
+    {
+        $ids = array_map('intval', $ids);
+        $this->sel = $on ? array_values(array_unique([...$this->sel, ...$ids])) : array_values(array_diff($this->sel, $ids));
+    }
+
+    /** Run something on every selected brand task this person may move (mock cgApply). */
+    private function apply(callable $fn, string $label): void
+    {
+        $c = $this->campaign;
+        $done = $skip = 0;
+        foreach ($this->sel as $id) {
+            $r = $c->rollouts->firstWhere('id', $id);
+            if (! $r || ! $this->rules->canMove($c, $r) || $fn($c, $r) === false) {
+                $skip++;
+            } else {
+                $done++;
+            }
+        }
+        $this->sel = [];
+        $this->closeModal();
+        $this->afterChange();
+        $this->dispatch('toast', message: "{$label} {$done}".($skip ? " · {$skip} skipped" : ''), icon: 'check');
+    }
+
+    public function bulkNext(): void
+    {
+        $this->apply(fn ($c, $r) => $r->stage !== 'Live' && $this->rules->setStage($c, $r, RolloutRules::NEXT[$r->stage][0], ' (bulk)'), 'Moved to the next step:');
+    }
+
+    public function openBulk(string $kind): void
+    {
+        if (! $this->sel || ! in_array($kind, ['status', 'shift', 'assign', 'hold'], true)) {
+            return;
+        }
+        if ($kind === 'assign' && ! $this->access->canAssign($this->campaign)) {
+            $this->dispatch('toast', message: ProjectMilestones::NO_ASSIGN, icon: 'lock');
+
+            return;
+        }
+        $this->openPopup('bulk-'.$kind, [], ['s' => 'In progress', 'n' => '3', 'who' => [], 'note' => '']);
+    }
+
+    public function saveBulk(): void
+    {
+        $kind = str_replace('bulk-', '', (string) $this->modal);
+        if ($kind === 'status') {
+            $s = (string) ($this->f['s'] ?? '');
+            if (! in_array($s, array_diff(Rollout::STAGES, ['On hold']), true)) {
+                $this->err = 'Pick a status.';
+
+                return;
+            }
+            $this->apply(fn ($c, $r) => $this->rules->setStage($c, $r, $s, ' (bulk)'), "Set to {$s}:");
+        } elseif ($kind === 'shift') {
+            $n = (int) ($this->f['n'] ?? 0);
+            if (! $n || abs($n) > 365) {
+                $this->err = 'Enter a number of days, e.g. 3 or -2.';
+
+                return;
+            }
+            $this->apply(function ($c, $r) use ($n) {
+                if ($r->stage === 'Live' || ! $r->publish_at) {
+                    return false;
+                }
+                $r->update(['publish_at' => $r->publish_at->addDays($n)]);
+                RolloutRules::log($r, $this->me, 'Go-live moved by '.$n.' '.(abs($n) === 1 ? 'day' : 'days'));
+                WorkLog::record($c, $this->me, 'Go-live moved', "{$r->title} · {$r->brand->label()} → ".$r->publish_at->format('d/m/y H:i'));
+                Notify::send([...$r->people->pluck('id')->all(), $r->pic_id], 'warn', 'Go-live moved: '.$r->title, $r->brand->label().' · now '.$r->publish_at->format('d/m/y H:i').' · '.$c->name, 'roll', $r->id, $this->me);
+            }, 'Moved:');
+        } elseif ($kind === 'assign') {
+            $valid = WorkPeople::everyone()->pluck('id')->all();
+            $who = array_values(array_intersect(array_map('intval', $this->f['who'] ?? []), $valid));
+            if (! $who || ! $this->access->canAssign($this->campaign)) {
+                $this->err = 'Fill in "Add these people".';
+
+                return;
+            }
+            $this->apply(fn ($c, $r) => $this->addPeople($c, $r, $who), 'Assigned:');
+        } elseif ($kind === 'hold') {
+            $note = trim((string) ($this->f['note'] ?? ''));
+            if ($note === '') {
+                $this->err = 'Fill in "Why are they on hold?".';
+
+                return;
+            }
+            $this->apply(function ($c, $r) use ($note) {
+                if (in_array($r->stage, ['On hold', 'Live'], true)) {
+                    return false;
+                }
+                $r->update(['note' => mb_substr($note, 0, 2000), 'hold_since' => today()]);
+
+                return $this->rules->setStage($c, $r, 'On hold');
+            }, 'On hold:');
+        }
+    }
+
+    /** Add people to a brand task; tell them. */
+    private function addPeople(Campaign $c, Rollout $r, array $ids): bool
+    {
+        $add = array_values(array_diff($ids, $r->people->pluck('id')->all()));
+        if (! $add) {
+            return false;
+        }
+        $r->people()->attach($add);
+        $names = User::whereIn('id', $add)->pluck('name')->implode(', ');
+        RolloutRules::log($r, $this->me, "{$this->me->name} added {$names}");
+        WorkLog::record($c, $this->me, 'Assigned', "{$r->title} · {$r->brand->label()} · +{$names}");
+        Notify::send($add, 'act', 'You were given a brand task', "{$c->name} · {$r->title} · {$r->brand->label()}", 'roll', $r->id, $this->me);
+
+        return true;
+    }
+
+    /* ===================== drawer (mock viewRoll) + its actions ===================== */
+
+    #[On('open-roll')]
+    public function viewRoll(int $id): void
+    {
+        if ($this->rolls->contains('id', $id) && $this->rules->canSee($this->campaign, $this->rolls->firstWhere('id', $id))) {
+            $this->closeModal();
+            $this->rid = $id;
+            unset($this->roll);
+        }
+    }
+
+    public function closeDrawer(): void
+    {
+        $this->rid = null;
+        $this->closeModal();
+    }
+
+    private function current(): ?array
+    {
+        $c = $this->campaign;
+        $r = $this->roll;
+
+        return $r && $this->rules->canMove($c, $r) ? [$c, $r] : null;
+    }
+
+    /** Mock moveRoll: the step + a toast, the drawer stays open. */
+    private function move(Campaign $c, Rollout $r, string $to, string $why = ''): void
+    {
+        if (($left = RolloutRules::prerequisiteBlock($c, $r, $to)) > 0) {
+            \App\Support\Notify::prerequisiteReminder($c, $this->me);
+            $this->dispatch('toast', message: "Finish the Prerequisites first: {$left} not Done. The campaign can start once they are all Done; the owners were reminded.", icon: 'list-checks');
+
+            return;
+        }
+        if (! $this->rules->setStage($c, $r, $to, $why)) {
+            $this->dispatch('toast', message: 'This step is not possible yet', icon: 'info');
+
+            return;
+        }
+        $this->afterChange();
+        $c = $this->campaign;
+        $fDone = $c->rollouts->where('campaign_feature_id', $r->campaign_feature_id)->every(fn ($x) => $x->stage === 'Live');
+        $cDone = $c->rollouts->every(fn ($x) => $x->stage === 'Live');
+        $this->closeModal();
+        $this->dispatch('toast', message: $to.($fDone && $to === 'Live' ? ' · '.$r->feature?->name.' is complete' : '').($cDone ? ' · campaign complete' : ''), icon: RolloutRules::ICON[$to]);
+    }
+
+    public function goNext(): void
+    {
+        if (! [$c, $r] = $this->current()) {
+            return;
+        }
+        $to = RolloutRules::NEXT[$r->stage][0] ?? null;
+        if (! $to) {
+            return;
+        }
+        if (RolloutRules::needsTeam($r, $to)) {
+            $this->access->canAssign($c) ? $this->openEditRoll(true) : $this->dispatch('toast', message: 'Nobody is on it yet. '.ProjectMilestones::NO_ASSIGN, icon: 'lock');
+
+            return;
+        }
+        if ($to === 'Scheduled') {
+            $this->openPopup('schedule', [], ['d' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00']);
+
+            return;
+        }
+        if ($to === 'Client testing' && ! $r->staging_url) {
+            $this->openPopup('testing', [], ['url' => '']);
+
+            return;
+        }
+        $this->move($c, $r, $to);
+    }
+
+    public function saveTesting(): void
+    {
+        if (! [$c, $r] = $this->current()) {
+            return;
+        }
+        $url = trim((string) ($this->f['url'] ?? ''));
+        if (! preg_match('#^https?://\S+$#', $url) || mb_strlen($url) > 500) {
+            $this->err = 'Enter a full link that starts with https://';
+
+            return;
+        }
+        $r->update(['staging_url' => $url]);
+        $this->move($c, $r->fresh('people', 'brand', 'feature'), 'Client testing');
+    }
+
+    public function saveSchedule(): void
+    {
+        if (! [$c, $r] = $this->current()) {
+            return;
+        }
+        $d = (string) ($this->f['d'] ?? '');
+        $t = (string) ($this->f['t'] ?? '10:00');
+        if (! $this->isDate($d)) {
+            $this->err = 'Fill in "Date".';
+
+            return;
+        }
+        $r->update(['publish_at' => $d.' '.(preg_match('/^\d\d:\d\d$/', $t) ? $t : '10:00')]);
+        $this->move($c, $r->fresh('people', 'brand', 'feature'), 'Scheduled');
+    }
+
+    public function openHold(): void
+    {
+        if ($this->current() && $this->roll->stage !== 'On hold') {
+            $this->openPopup('hold-roll', [], ['note' => '']);
+        }
+    }
+
+    public function saveHold(): void
+    {
+        if (! [$c, $r] = $this->current()) {
+            return;
+        }
+        $note = trim((string) ($this->f['note'] ?? ''));
+        if ($note === '') {
+            $this->err = 'Fill in "Why is it on hold?".';
+
+            return;
+        }
+        $r->update(['note' => mb_substr($note, 0, 2000), 'hold_since' => today()]);
+        $this->move($c, $r, 'On hold');
+    }
+
+    public function stepBack(): void
+    {
+        if (! [$c, $r] = $this->current()) {
+            return;
+        }
+        $i = array_search($r->stage, Rollout::STAGES, true);
+        if ($i > 0 && $r->stage !== 'On hold' && $r->stage !== 'Live') {
+            $this->move($c, $r, Rollout::STAGES[$i - 1], ' (moved back)');
+        }
+    }
+
+    /** Brand task PIC (user 2026-11-25): one of the campaign's PICs (plus the one it has now). */
+    public function rollPicOptions(): \Illuminate\Support\Collection
+    {
+        $c = $this->campaign;
+        $ids = $c->members->where('role', 'pic')->pluck('user_id')->push($this->roll?->pic_id)->filter()->map(fn ($i) => (int) $i)->unique()->values();
+
+        return User::with('employee.department')->whereIn('id', $ids)->get()->sortBy(fn ($u) => $ids->search($u->id))->values()
+            ->map(fn ($u) => ['id' => $u->id, 'label' => $u->name.' · '.WorkPeople::line($u), 'group' => '']);
+    }
+
+    /** Who works on it: the people of the PIC's department (whoever is on it now stays while the PIC is the same). */
+    public function rollWhoOptions(): \Illuminate\Support\Collection
+    {
+        $r = $this->roll;
+        $pic = (int) ($this->f['pic'] ?? 0);
+
+        return WorkPeople::picDeptOptions($pic ?: null, $r && $pic === (int) $r->pic_id ? $r->people->pluck('id')->all() : []);
+    }
+
+    /** A new PIC → a new department: drop anyone who is not in it. */
+    public function updatedF($value, ?string $key = null): void
+    {
+        if ($key === 'pic' && $this->modal === 'edit-roll') {
+            $ok = $this->rollWhoOptions()->pluck('id')->map(fn ($i) => (string) $i)->all();
+            $this->f['who'] = array_values(array_intersect($this->f['who'] ?? [], $ok));
+        }
+    }
+
+    /** Who may edit a brand task (checked on open AND on save, 2026-11-25): PM / PIC, a Designer who may assign, or — to start it — someone who may move it and assign people. */
+    private function mayEditRoll(bool $start): bool
+    {
+        $c = $this->campaign;
+        $r = $this->roll;
+
+        return $r && ($this->canManage() || ($this->access->isDesigner($c) && $this->access->canAssign($c))
+            || ($start && $this->rules->canMove($c, $r) && $this->access->canAssign($c)));
+    }
+
+    /** Edit details, or "Assign people to start" (thenStart; mock editRoll). */
+    public function openEditRoll(bool $thenStart = false): void
+    {
+        $c = $this->campaign;
+        $r = $this->roll;
+        if (! $r || ! $c->isLive() || ! $this->mayEditRoll($thenStart)) {
+            return;
+        }
+        $pics = $this->rollPicOptions();
+        $this->openPopup('edit-roll', [], ['start' => $thenStart, 'pic' => (string) ($r->pic_id ?? ($pics->count() === 1 ? $pics[0]['id'] : '')), 'title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
+            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'note' => (string) $r->note, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()]);
+    }
+
+    public function saveEditRoll(): void
+    {
+        $c = $this->campaign;
+        $r = $this->roll;
+        if (! $r || ! $c->isLive() || ! $this->mayEditRoll((bool) ($this->f['start'] ?? false))) {
+            $this->closeModal();
+
+            return;
+        }
+        $canAssign = $this->access->canAssign($c);
+        $title = preg_replace('/\s+/', ' ', trim((string) ($this->f['title'] ?? '')));
+        $d = (string) ($this->f['d'] ?? '');
+        $t = (string) ($this->f['t'] ?? '10:00');
+        $staging = trim((string) ($this->f['staging'] ?? ''));
+        $prod = trim((string) ($this->f['prod'] ?? ''));
+        $pic = (int) ($this->f['pic'] ?? 0);
+        $valid = $this->rollWhoOptions()->pluck('id')->all();   // the PIC's department only (user 2026-11-25)
+        $who = $canAssign ? array_values(array_intersect(array_map('intval', $this->f['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
+        $bad = collect([$staging, $prod])->first(fn ($u) => $u !== '' && (! preg_match('#^https?://\S+$#', $u) || mb_strlen($u) > 500));
+        $this->err = match (true) {
+            $canAssign && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
+            $title === '' => 'Fill in "Name the brand uses".',
+            mb_strlen($title) > 150 => 'Use at most 150 characters for the name.',
+            $d !== '' && ! $this->isDate($d) => 'Check the go-live date.',
+            (bool) $bad => "This link must start with https:// : {$bad}",
+            ! $who && ! in_array($r->stage, ['To do', 'On hold'], true) => 'Keep at least one person on it. Work has already started.',
+            ($this->f['start'] ?? false) && ! $who => 'Fill in "Who works on it".',
+            default => null,
+        };
+        if ($this->err) {
+            return;
+        }
+        $pub = $d !== '' ? Carbon::parse($d.' '.(preg_match('/^\d\d:\d\d$/', $t) ? $t : '10:00')) : null;
+        $fmt = fn ($x) => $x ? $x->format('d/m/y H:i') : '—';
+        $ch = [];
+        if ($pub?->format('Y-m-d H:i') !== $r->publish_at?->format('Y-m-d H:i')) {
+            $ch[] = 'go-live '.$fmt($r->publish_at).' → '.$fmt($pub);
+            RolloutRules::log($r, $this->me, 'Go-live moved from '.$fmt($r->publish_at).' to '.$fmt($pub));
+        }
+        $before = $r->people->pluck('id')->all();
+        $add = array_values(array_diff($who, $before));
+        $rm = array_values(array_diff($before, $who));
+        if ($add || $rm) {
+            $names = fn ($ids) => User::whereIn('id', $ids)->pluck('name')->all();
+            $txt = implode(', ', [...array_map(fn ($n) => '+'.$n, $names($add)), ...array_map(fn ($n) => '−'.$n, $names($rm))]);
+            $ch[] = $txt;
+            RolloutRules::log($r, $this->me, "Team: {$txt}");
+        }
+        if ($canAssign && $pic !== (int) $r->pic_id) {
+            $ch[] = 'PIC → '.User::find($pic)?->name;
+        }
+        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic) {
+            $r->update([...($canAssign && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'note' => trim((string) ($this->f['note'] ?? '')) ?: null]);
+            $r->people()->sync($who);
+        });
+        WorkLog::record($c, $this->me, 'Brand task edited', "{$title} · {$r->brand->label()}".($ch ? ' · '.implode(' · ', $ch) : ''));
+        // everyone on the brand task (and whoever was taken off it) hears about the change (user 2026-11-25)
+        Notify::send(array_diff([...$who, ...$rm, $r->fresh()->pic_id], $add), 'warn', 'Brand task edited: '.$title, $r->brand->label().($ch ? ' · '.implode(' · ', $ch) : '').' · '.$c->name, 'roll', $r->id, $this->me);
+        if ($add) {
+            Notify::send($add, 'act', 'You were given a brand task', "{$c->name} · {$title} · {$r->brand->label()}", 'roll', $r->id, $this->me);
+        }
+        if ($this->f['start'] ?? false) {
+            $this->afterChange();
+            $this->move($this->campaign, $this->campaign->rollouts->firstWhere('id', $r->id), 'In progress');
+
+            return;
+        }
+        $this->popupDone('Saved');
+    }
+
+    /** Change history of the requirements (mock reqHistory). */
+    public function openHistory(): void
+    {
+        if ($this->roll) {
+            $this->openPopup('history', []);
+        }
+    }
+
+    /** Share the requirements form (mock shareReqLink). */
+    public function openShare(): void
+    {
+        $r = $this->roll;
+        if ($r && $this->canManage()) {
+            $this->openPopup('share', []);
+            WorkLog::record($this->campaign, $this->me, 'Form link shared', "{$r->title} · {$r->brand->label()} · ".($r->brand->client?->name ?? ''));
+        }
+    }
+
+    /* ===================== grid actions ===================== */
+
+    /** + in an empty box: copy this feature for another brand (mock quickAdd). */
+    public function openQuickAdd(int $fid, int $bid): void
+    {
+        $c = $this->campaign;
+        if (! $this->canManage() || ! $c->isLive() || ! $c->features->contains('id', $fid) || $c->rollouts->contains(fn ($r) => $r->campaign_feature_id === $fid && $r->brand_id === $bid)) {
+            return;
+        }
+        $src = $c->rollouts->firstWhere('campaign_feature_id', $fid);
+        $pub = $src?->publish_at ?? $this->brandDates($bid)?->go_live_at;
+        $this->openPopup('quick', [], ['fid' => $fid, 'bid' => $bid, 'src' => $src?->id, 'title' => $src?->title ?? $c->features->firstWhere('id', $fid)->name,
+            'd' => $pub?->toDateString() ?? '', 't' => $pub?->format('H:i') ?? '10:00', 'copy' => 'yes']);
+    }
+
+    public function saveQuickAdd(): void
+    {
+        $c = $this->campaign;
+        $fid = (int) ($this->f['fid'] ?? 0);
+        $bid = (int) ($this->f['bid'] ?? 0);
+        $brand = Brand::find($bid);
+        if (! $this->canManage() || ! $c->isLive() || ! $brand || ! $c->features->contains('id', $fid) || $c->rollouts->contains(fn ($r) => $r->campaign_feature_id === $fid && $r->brand_id === $bid)) {
+            $this->closeModal();
+
+            return;
+        }
+        $title = preg_replace('/\s+/', ' ', trim((string) ($this->f['title'] ?? '')));
+        $d = (string) ($this->f['d'] ?? '');
+        if ($title === '' || mb_strlen($title) > 150) {
+            $this->err = 'Fill in "Name the brand uses".';
+
+            return;
+        }
+        if ($d !== '' && ! $this->isDate($d)) {
+            $this->err = 'Check the go-live date.';
+
+            return;
+        }
+        $src = ($this->f['src'] ?? null) ? $c->rollouts->firstWhere('id', (int) $this->f['src']) : null;
+        $r = DB::transaction(function () use ($c, $fid, $bid, $title, $d, $src) {
+            $r = $c->rollouts()->create(['campaign_feature_id' => $fid, 'brand_id' => $bid, 'title' => $title, 'stage' => 'To do',
+                'publish_at' => $d !== '' ? $d.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['t'] ?? '')) ? $this->f['t'] : '10:00') : null, 'copied_from_id' => $src?->id]);
+            if ($src && $this->access->canAssign($c)) {
+                $r->people()->sync($src->people->pluck('id'));
+            }
+            if ($src && ($this->f['copy'] ?? 'yes') === 'yes' && $src->requirements->isNotEmpty()) {
+                $r->requirements()->create(['version' => 1, 'user_id' => $this->me->id, 'fields' => $src->requirements->last()->fields, 'copied_from_rollout_id' => $src->id]);
+            }
+            CampaignBrand::firstOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid]);
+            RolloutRules::log($r, $this->me, $src ? 'Copied from '.$src->brand->label() : 'Created');
+
+            return $r;
+        });
+        WorkLog::record($c, $this->me, 'Brand task added', "{$title} · {$brand->label()}");
+        $this->popupDone('Added for '.$brand->label(), 'copy-plus');
+        $this->viewRoll($r->id);
+    }
+
+    public function openAddFeature(): void
+    {
+        if ($this->canManage() && $this->campaign->isLive()) {
+            $this->openPopup('feature', [], ['name' => '', 'ms' => [], 'd' => '', 't' => '10:00']);
+        }
+    }
+
+    /** The feature row with this name (any case), if the campaign has one: Add feature fills its empty boxes (user 2026-11-25). */
+    public function sameFeature(string $name): ?\App\Models\CampaignFeature
+    {
+        $n = mb_strtolower(preg_replace('/\s+/', ' ', trim($name)));
+
+        return $n === '' ? null : $this->campaign->features->first(fn ($fe) => mb_strtolower($fe->name) === $n);
+    }
+
+    /** Brands that already have this feature: one brand task per feature and brand, so they cannot be ticked again. */
+    public function featureBrands(string $name): array
+    {
+        $fe = $this->sameFeature($name);
+
+        return $fe ? $this->campaign->rollouts->where('campaign_feature_id', $fe->id)->pluck('brand_id')->map(fn ($i) => (int) $i)->all() : [];
+    }
+
+    public function saveFeature(): void
+    {
+        $c = $this->campaign;
+        if (! $this->canManage() || ! $c->isLive()) {
+            $this->closeModal();
+
+            return;
+        }
+        $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
+        $ms = array_values(array_intersect(array_map('intval', $this->f['ms'] ?? []), $this->markets->pluck('id')->all()));
+        $d = (string) ($this->f['d'] ?? '');
+        if ($name === '' || mb_strlen($name) > 100 || ! $ms) {
+            $this->err = 'Name the feature and tick at least one brand.';
+
+            return;
+        }
+        if ($d !== '' && ! $this->isDate($d)) {
+            $this->err = 'Check the go-live date.';
+
+            return;
+        }
+        // same name → the same row: only its empty boxes are filled (one brand task per feature and brand), 2026-11-25
+        $same = $this->sameFeature($name);
+        $ms = array_values(array_diff($ms, $this->featureBrands($name)));
+        if (! $ms) {
+            $this->err = ($same?->name ?? $name).' already has a brand task for every brand you ticked.';
+
+            return;
+        }
+        $made = [];
+        DB::transaction(function () use ($c, $name, $ms, $d, $same, &$made) {
+            $feat = $same ?? $c->features()->create(['name' => $name]);
+            foreach ($ms as $bid) {
+                $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => $bid, 'title' => $name, 'stage' => 'To do',
+                    'publish_at' => $d !== '' ? $d.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['t'] ?? '')) ? $this->f['t'] : '10:00') : null]);
+                RolloutRules::log($r, $this->me, 'Created');
+                $made[] = $r->id;
+            }
+        });
+        $name = $same?->name ?? $name;
+        $labels = Brand::whereIn('id', $ms)->get()->map->label()->implode(', ');
+        WorkLog::record($c, $this->me, 'Feature added', $name.' · '.$labels);
+        // the bell: PM / PIC / Designer are told to add members so the work can start (user 2026-11-25)
+        Notify::send($c->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id')->all(), 'act',
+            "{$this->me->name} added {$name} for {$labels}", 'Add members to start · '.$c->name, 'roll', $made[0] ?? null, $this->me);
+        $this->popupDone("{$name} added for ".count($ms).' brand'.(count($ms) > 1 ? 's' : '').($same ? ' (same row)' : ''));
+    }
+
+    public function libraryNames(): Collection
+    {
+        return LibraryFeature::whereNull('archived_on')->orderBy('id')->pluck('name');
+    }
+
+    public function freeBrands(): Collection
+    {
+        return Brand::with('client')->whereNotIn('id', $this->markets->pluck('id'))->orderBy('id')->get();
+    }
+
+    public function openAddBrands(): void
+    {
+        if (! $this->canManage() || ! $this->campaign->isLive()) {
+            return;
+        }
+        if ($this->freeBrands()->isEmpty()) {
+            $this->dispatch('toast', message: 'Every brand is already in this campaign. Add new brands on the Clients page.', icon: 'info');
+
+            return;
+        }
+        $this->openPopup('brands', [], ['brands' => []]);
+    }
+
+    public function saveBrands(): void
+    {
+        $c = $this->campaign;
+        $ids = array_values(array_intersect(array_map('intval', $this->f['brands'] ?? []), $this->freeBrands()->pluck('id')->all()));
+        if (! $this->canManage() || ! $this->campaign->isLive() || ! $ids) {
+            $this->err = $this->canManage() ? 'Fill in "Brands".' : null;
+            if (! $this->canManage()) {
+                $this->closeModal();
+            }
+
+            return;
+        }
+        foreach ($ids as $bid) {
+            CampaignBrand::firstOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid]);
+        }
+        WorkLog::record($c, $this->me, 'Brand added', Brand::whereIn('id', $ids)->get()->map->label()->implode(', '));
+        $this->popupDone('Brand added');
+    }
+
+    public function brandOptions(): Collection
+    {
+        return $this->freeBrands()->map(fn ($b) => ['id' => $b->id, 'label' => $b->label(), 'group' => $b->client?->name ?? '—']);
+    }
+
+    public function openBrandDates(int $bid): void
+    {
+        if (! $this->canManage() || ! $this->campaign->isLive() || ! $this->markets->contains('id', $bid)) {
+            return;
+        }
+        $cb = $this->brandDates($bid);
+        $this->openPopup('dates', [], ['bid' => $bid, 'ld' => $cb?->go_live_at?->toDateString() ?? '', 'lt' => $cb?->go_live_at?->format('H:i') ?? '10:00',
+            'dd' => $cb?->deadline_at?->toDateString() ?? '', 'dt' => $cb?->deadline_at?->format('H:i') ?? '18:00']);
+    }
+
+    public function saveBrandDates(): void
+    {
+        $c = $this->campaign;
+        $bid = (int) ($this->f['bid'] ?? 0);
+        $brand = $this->markets->firstWhere('id', $bid);
+        if (! $this->canManage() || ! $this->campaign->isLive() || ! $brand) {
+            $this->closeModal();
+
+            return;
+        }
+        $ld = (string) ($this->f['ld'] ?? '');
+        $dd = (string) ($this->f['dd'] ?? '');
+        if (($ld !== '' && ! $this->isDate($ld)) || ($dd !== '' && ! $this->isDate($dd))) {
+            $this->err = 'Check the dates.';
+
+            return;
+        }
+        if ($ld !== '' && $dd !== '' && $dd > $ld) {
+            $this->err = 'The deadline cannot be after the go-live.';
+
+            return;
+        }
+        $live = $ld !== '' ? $ld.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['lt'] ?? '')) ? $this->f['lt'] : '10:00') : null;
+        $due = $dd !== '' ? $dd.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['dt'] ?? '')) ? $this->f['dt'] : '18:00') : null;
+        CampaignBrand::updateOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid], ['go_live_at' => $live, 'deadline_at' => $due]);
+        $fmt = fn ($x) => $x ? date('d/m/y H:i', strtotime($x)) : '—';
+        WorkLog::record($c, $this->me, 'Brand dates changed', $brand->label().' · go-live '.$fmt($live).' · deadline '.$fmt($due));
+        $this->popupDone('Dates saved');
+    }
+
+    public function openRenameFeature(int $fid): void
+    {
+        $fe = $this->campaign->features->firstWhere('id', $fid);
+        if ($fe && $this->canManage() && $this->campaign->isLive()) {
+            $this->openPopup('rename', [], ['fid' => $fid, 'name' => $fe->name]);
+        }
+    }
+
+    public function saveRenameFeature(): void
+    {
+        $fe = $this->campaign->features->firstWhere('id', (int) ($this->f['fid'] ?? 0));
+        if (! $fe || ! $this->canManage() || ! $this->campaign->isLive()) {
+            $this->closeModal();
+
+            return;
+        }
+        $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
+        $this->err = $name === '' || mb_strlen($name) > 100 ? 'Fill in "Feature name".' : ($name === $fe->name ? 'Nothing was changed.' : null);
+        if ($this->err) {
+            return;
+        }
+        $was = $fe->name;
+        $fe->update(['name' => $name]);
+        WorkLog::record($this->campaign, $this->me, 'Feature renamed', "{$was} → {$name}");
+        $this->popupDone('Feature renamed');
+    }
+
+    /* ===================== People & roles (campaigns need a PM and a PIC) ===================== */
+
+    public function openRoles(): void
+    {
+        $c = $this->campaign;
+        if ($this->access->canEdit($c) && ! $c->isClosed()) {
+            $ids = fn ($role) => array_map('strval', $c->roleIds($role));
+            $this->roles = ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer')];
+            $this->openPopup('roles', ['c'.$this->cid]);
+        }
+    }
+
+    public function saveRoles(): void
+    {
+        $c = $this->campaign;
+        if (! $this->access->canEdit($c) || $c->isClosed()) {
+            $this->closeModal();
+
+            return;
+        }
+        $valid = WorkPeople::everyone()->pluck('id')->all();
+        $R = array_map(fn ($ids) => array_values(array_intersect(array_map('intval', array_unique($ids)), $valid)), $this->roles);
+        $this->err = ! $R['pms'] ? 'Keep at least one Project Manager.' : (! $R['pics'] ? 'Keep at least one PIC.' : null);
+        if ($this->err) {
+            return;
+        }
+        $old = ['pm' => $c->roleIds('pm'), 'pic' => $c->roleIds('pic'), 'designer' => $c->roleIds('designer')];
+        $names = fn ($ids) => User::whereIn('id', $ids)->orderBy('name')->pluck('name')->all();
+        $diff = [];
+        foreach ([['pm', 'pms', 'Project manager'], ['pic', 'pics', 'PIC'], ['designer', 'designers', 'Designer']] as [$role, $k, $label]) {
+            $add = $names(array_diff($R[$k], $old[$role]));
+            $rm = $names(array_diff($old[$role], $R[$k]));
+            if ($add || $rm) {
+                $diff[] = $label.': '.implode(', ', [...array_map(fn ($n) => '+'.$n, $add), ...array_map(fn ($n) => '−'.$n, $rm)]);
+            }
+        }
+        if (! $diff) {
+            $this->closeModal();
+            $this->dispatch('toast', message: 'Nothing was changed', icon: 'info');
+
+            return;
+        }
+        DB::transaction(fn () => $this->applyRoles($c, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers']], $old));
+        WorkLog::record($c->fresh('members'), $this->me, 'People & roles updated', implode('; ', $diff));
+        $this->popupDone('People & roles saved');
+    }
+
+    /* ===================== render ===================== */
+
+    private function headActions(): string
+    {
+        $c = $this->campaign;
+        $a = $this->access;
+        $btn = fn ($act, $icon, $label, $cls = 'sec') => '<button type="button" class="btn '.$cls.'" onclick="Livewire.dispatch(\'campaign-act\', { act: \''.$act.'\' })">'.Icon::svg($icon).$label.'</button>';
+        $ib = fn ($act, $icon, $tip, $tone = 'bd') => '<button type="button" class="icon-btn '.$tone.'" data-tip="'.e($tip).'" aria-label="'.e($tip).'" onclick="Livewire.dispatch(\'campaign-act\', { act: \''.$act.'\' })">'.Icon::svg($icon).'</button>';
+        if ($c->isShelved()) {
+            return ($a->canStatus($c) ? $btn('restore', 'archive-restore', 'Restore from the Archive') : '').($a->canDelete($c) ? $btn('delete', 'trash-2', 'Delete permanently', 'danger-o') : '');
+        }
+        $b = [];
+        if ($a->canEdit($c) && ! $c->isClosed()) {
+            $b[] = $btn('edit', 'pencil', 'Edit campaign');
+        }
+        if ($a->canStatus($c)) {
+            if ($c->status === 'active') {
+                $b[] = $ib('hold', 'pause', 'Put on hold');
+            }
+            if ($c->status === 'paused') {
+                $b[] = $ib('restart', 'play', 'Restart campaign');
+            }
+            if (! $c->isClosed()) {
+                $b[] = $c->features_done_on ? $ib('undo', 'flag-off', 'Undo features finished', 'bd on') : $ib('feat', 'flag', 'Finish features');
+            }
+            $b[] = $ib('archive', 'archive', 'Archive', 'bd dng');
+        }
+
+        return implode('', $b);
+    }
+
+    private function isDate(string $s): bool
+    {
+        return (bool) preg_match('/^(\d{4})-(\d\d)-(\d\d)$/', $s, $m) && checkdate((int) $m[2], (int) $m[3], (int) $m[1]);
+    }
+
+    public function render()
+    {
+        return view('livewire.campaign-page')
+            ->layout('layouts.pms', ['crumb' => new HtmlString('<a class="link" href="'.e(route('work')).'">Campaigns</a>'), 'current' => 'work', 'back' => route('work'),
+                'actions' => new HtmlString($this->headActions())])
+            ->title($this->campaign->name);
+    }
+}

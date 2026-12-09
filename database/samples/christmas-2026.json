@@ -1,0 +1,211 @@
+{
+    "format": "pms-sample",
+    "version": 1,
+    "title": "Christmas 2026 sample: one project and one campaign with full data",
+    "note": "Import after the people, clients and brands are in (Global Settings › Data). People are usernames, brands are name + region. Dates are fixed around Christmas 2026.",
+    "needs": {
+        "people": ["ee.xin", "joe.ho", "wong.wei.yee", "tee.chien.yap", "aaron.tan", "james", "yi.ling", "ryan", "oswald", "tang.sheng", "ky", "sin.yee", "ivan", "jeff.yeoh", "ak", "merlion.jasmine", "straits.hafiz"],
+        "clients": ["Merlion Reach Pte Ltd", "Straits Play Sdn Bhd"],
+        "brands": [["EU9", "SG"], ["77W", "SG"], ["EU9", "MY"], ["DJ8", "MY"]]
+    },
+    "projects": [
+        {
+            "name": "Christmas Microsite 2026",
+            "client": "Merlion Reach Pte Ltd",
+            "description": "A Christmas microsite for EU9 Singapore: 24-door advent calendar, Santa's Lucky Draw, a gift guide and a countdown to Christmas Day, in English, Chinese and Malay. Must be live before 20 December.",
+            "departments": ["WordPress", "Front End"],
+            "template": "Website build",
+            "stage": 4,
+            "dev_stage": 1,
+            "status": "active",
+            "priority": "urgent",
+            "start_date": "2026-11-04",
+            "end_date": "2026-12-19",
+            "opened_by": "ee.xin",
+            "opened_on": "2026-11-02",
+            "members": {
+                "pm": [["ee.xin", "accepted"]],
+                "pic": [["wong.wei.yee", "accepted"], ["tee.chien.yap", "accepted"]],
+                "designer": ["aaron.tan"]
+            },
+            "prerequisites": [
+                {"item": "Signed quotation and scope", "owner": "ext", "due": "2026-11-03", "status": "Done"},
+                {"item": "Christmas brand guide and logo files", "owner": "ext", "due": "2026-11-05", "status": "Done"},
+                {"item": "Staging server and SSL for the microsite", "owner": "tang.sheng", "due": "2026-11-12", "status": "Done"},
+                {"item": "Promotion rules approved by Merlion compliance", "owner": "ext", "due": "2026-12-03", "status": "In progress", "note": "Compliance needs 2 working days. Sent on 30/11."},
+                {"item": "Banner copy in Chinese and Malay", "owner": "ext", "due": "2026-12-02", "status": "Pending"}
+            ],
+            "links": [{"kind": "staging", "url": "https://staging.christmas-eu9sg.example", "by": "tang.sheng", "on": "2026-11-18"}],
+            "requirements": [
+                {"note": "Christmas campaign brief (shared drive)", "url": "https://drive.example.com/eu9sg-christmas-2026-brief", "by": "ee.xin", "on": "2026-11-02"},
+                {"note": "Promotion rules v3 (lucky draw and advent rewards)", "url": "https://drive.example.com/eu9sg-xmas-rules-v3", "by": "ee.xin", "on": "2026-11-27"}
+            ],
+            "milestones": [
+                {
+                    "name": "Christmas theme, content and rules agreed", "stage": 0, "due": "2026-11-10", "owner": "wong.wei.yee", "finished_on": "2026-11-10",
+                    "tasks": [
+                        {"name": "Collect the Christmas content and promotion rules", "assignee": "james", "pic": "wong.wei.yee", "status": "Done", "due": "2026-11-09", "created": "2026-11-04",
+                            "started_at": "2026-11-04 10:15", "submitted_at": "2026-11-08 16:30", "accepted_on": "2026-11-09",
+                            "updates": [["2026-11-05 17:20", "james", 40, "Got the reward list and the event period from Merlion", "update"],
+                                        ["2026-11-08 16:30", "james", 100, "Submitted for review: content sheet with every page and reward", "submit"]]},
+                        {"name": "Moodboard and page list", "assignee": "yi.ling", "pic": "wong.wei.yee", "status": "Done", "due": "2026-11-10", "created": "2026-11-04",
+                            "started_at": "2026-11-05 10:00", "submitted_at": "2026-11-09 15:00", "accepted_on": "2026-11-10"}
+                    ]
+                },
+                {
+                    "name": "Microsite theme and page templates", "stage": 1, "due": "2026-11-20", "owner": "wong.wei.yee", "finished_on": "2026-11-20",
+                    "tasks": [
+                        {"name": "Install the Christmas child theme", "assignee": "tang.sheng", "pic": "wong.wei.yee", "status": "Done", "due": "2026-11-16", "created": "2026-11-10",
+                            "started_at": "2026-11-11 10:00", "submitted_at": "2026-11-14 17:00", "accepted_on": "2026-11-16"},
+                        {"name": "Snowfall header and countdown component", "assignee": "ky", "pic": "tee.chien.yap", "status": "Done", "due": "2026-11-20", "created": "2026-11-10", "rework": 1,
+                            "started_at": "2026-11-12 10:00", "submitted_at": "2026-11-19 16:00", "accepted_on": "2026-11-20",
+                            "updates": [["2026-11-17 16:00", "ky", 100, "Submitted for review: snowfall and countdown on every template", "submit"],
+                                        ["2026-11-18 11:00", "tee.chien.yap", 90, "Returned for rework: Snow makes the page slow on older phones. Stop it when the tab is hidden.", "return"],
+                                        ["2026-11-19 16:00", "ky", 100, "Submitted for review: snow pauses in background tabs, 60 fps on an iPhone 11", "submit"]]}
+                    ]
+                },
+                {
+                    "name": "Christmas pages and games", "stage": 2, "due": "2026-12-08", "owner": "tee.chien.yap",
+                    "tasks": [
+                        {"name": "Advent calendar page (24 doors)", "assignee": "james", "pic": "wong.wei.yee", "status": "In review", "priority": "urgent", "due": "2026-12-02", "created": "2026-11-20",
+                            "started_at": "2026-11-23 10:15", "submitted_at": "2026-12-01 11:30",
+                            "updates": [["2026-11-25 17:20", "james", 40, "Doors 1–12 open on the right day (Singapore time)", "update"],
+                                        ["2026-11-28 17:20", "james", 80, "All 24 doors done; rewards come from the content sheet", "update"],
+                                        ["2026-12-01 11:30", "james", 100, "Submitted for review: every door tested with a fake date", "submit"]],
+                            "extensions": [{"by": "james", "days": 2, "reason_type": "Scope change", "details": "Merlion added a hidden 25th door for Christmas Day.", "old_due": "2026-11-30", "new_due": "2026-12-02", "status": "Approved", "decided_by": "wong.wei.yee", "decided_at": "2026-11-27 11:00", "at": "2026-11-26 17:00"}]},
+                        {"name": "Santa's Lucky Draw form", "assignee": "yi.ling", "pic": "wong.wei.yee", "status": "Rework", "due": "2026-12-03", "created": "2026-11-20", "rework": 1, "progress": 90,
+                            "started_at": "2026-11-24 10:00",
+                            "updates": [["2026-11-27 17:20", "yi.ling", 60, "Form, captcha and thank-you page done", "update"],
+                                        ["2026-11-30 15:00", "yi.ling", 100, "Submitted for review: entries saved and emailed", "submit"],
+                                        ["2026-12-01 10:30", "wong.wei.yee", 90, "Returned for rework: Does not match the requirement. One entry per player per day, and the phone number must be required.", "return"]]},
+                        {"name": "Gift guide product grid", "assignee": "ryan", "pic": "wong.wei.yee", "status": "In progress", "due": "2026-12-05", "created": "2026-11-20", "progress": 60,
+                            "started_at": "2026-11-25 10:00",
+                            "updates": [["2026-11-27 17:20", "ryan", 30, "Grid with filters by price", "update"],
+                                        ["2026-11-30 17:20", "ryan", 60, "Product cards link to the promotion pages; waiting for the last 8 photos", "update"]]},
+                        {"name": "Countdown to Christmas banner", "assignee": "sin.yee", "pic": "tee.chien.yap", "status": "In progress", "due": "2026-12-04", "created": "2026-11-21", "progress": 50,
+                            "started_at": "2026-11-26 10:00",
+                            "flag": {"category": "Waiting for the client", "note": "Merlion has not sent the banner copy in Chinese and Malay. Asked on 27/11 and 30/11.", "since": "2026-11-30", "by": "sin.yee"},
+                            "updates": [["2026-11-27 17:20", "sin.yee", 50, "English banner and timer done", "update"]]},
+                        {"name": "Mobile layout for every Christmas page", "assignee": "ivan", "pic": "tee.chien.yap", "status": "In progress", "due": "2026-11-30", "created": "2026-11-20", "progress": 70,
+                            "started_at": "2026-11-23 10:00",
+                            "updates": [["2026-11-26 17:20", "ivan", 40, "Home, gift guide and FAQ fit on phones", "update"],
+                                        ["2026-11-29 17:20", "ivan", 70, "Advent calendar grid needs a new layout under 400 px", "update"]],
+                            "extensions": [{"by": "ivan", "days": 3, "reason_type": "Dependency late / incomplete", "details": "The advent calendar was only finished on 28/11, so its phone layout could not start earlier.", "old_due": "2026-11-30", "new_due": "2026-12-03", "status": "Pending", "at": "2026-11-30 17:30"}]},
+                        {"name": "Snow animation performance check", "assignee": "ky", "pic": "tee.chien.yap", "status": "Done", "due": "2026-11-29", "created": "2026-11-21",
+                            "started_at": "2026-11-26 10:00", "submitted_at": "2026-11-28 15:00", "accepted_on": "2026-11-29"},
+                        {"name": "Translate the pages to Chinese and Malay", "assignee": "james", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-07", "created": "2026-11-28", "group": "xmas-translate"},
+                        {"name": "Translate the pages to Chinese and Malay", "assignee": "yi.ling", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-07", "created": "2026-11-28", "group": "xmas-translate"},
+                        {"name": "Christmas FAQ and terms page", "assignee": "oswald", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-04", "created": "2026-11-28"}
+                    ]
+                },
+                {
+                    "name": "Design hand-off: banners and icons", "stage": 2, "due": "2026-11-28", "owner": "tee.chien.yap",
+                    "tasks": [
+                        {"name": "Collect the banner set (1920×600 and 750×400) from the designer", "assignee": "sin.yee", "pic": "tee.chien.yap", "status": "In progress", "due": "2026-11-28", "created": "2026-11-18", "progress": 50,
+                            "started_at": "2026-11-20 10:00",
+                            "updates": [["2026-11-24 17:20", "sin.yee", 50, "Desktop banners received from Aaron; mobile sizes still missing", "update"]]}
+                    ]
+                },
+                {
+                    "name": "Connected to the promotion engine and analytics", "stage": 3, "due": "2026-12-11", "owner": "tang.sheng",
+                    "tasks": [
+                        {"name": "Save lucky draw entries to the promotion engine", "assignee": "tang.sheng", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-10", "created": "2026-11-28"},
+                        {"name": "Analytics events for every game", "assignee": "ryan", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-11", "created": "2026-11-28"}
+                    ]
+                },
+                {
+                    "name": "Client testing with Merlion compliance", "stage": 4, "due": "2026-12-16", "owner": "wong.wei.yee",
+                    "tasks": [
+                        {"name": "Test case list for the client", "assignee": "james", "pic": "wong.wei.yee", "status": "Not started", "due": "2026-12-12", "created": "2026-11-28"}
+                    ]
+                },
+                {"name": "Christmas microsite live", "stage": 5, "due": "2026-12-19", "owner": "wong.wei.yee", "tasks": []}
+            ],
+            "activity": [
+                {"at": "2026-11-02 09:30", "by": "ee.xin", "action": "Created", "detail": "Christmas Microsite 2026 · Merlion Reach Pte Ltd"},
+                {"at": "2026-11-02 11:00", "by": "wong.wei.yee", "action": "Confirmed", "detail": "as PIC"},
+                {"at": "2026-11-02 11:20", "by": "tee.chien.yap", "action": "Confirmed", "detail": "as PIC"},
+                {"at": "2026-11-03 14:00", "by": "ee.xin", "action": "Started", "detail": "by Ee Xin (Project Manager) · Waiting to start → Planning"},
+                {"at": "2026-11-10 17:45", "by": "wong.wei.yee", "action": "Stage moved", "detail": "Preparation → Foundation · every milestone in Preparation is done"},
+                {"at": "2026-11-20 17:45", "by": "tee.chien.yap", "action": "Stage moved", "detail": "Foundation → Features · every milestone in Foundation is done"}
+            ]
+        }
+    ],
+    "campaigns": [
+        {
+            "name": "12 Days of Christmas 2026",
+            "description": "Christmas events for the Singapore and Malaysia brands of Merlion Reach and Straits Play: an advent calendar through December, then a Lucky Spin, gift boxes and a turnover leaderboard from Christmas Eve to 5 January.",
+            "start_date": "2026-12-01",
+            "end_date": "2027-01-05",
+            "status": "active",
+            "priority": "urgent",
+            "opened_by": "joe.ho",
+            "opened_on": "2026-11-16",
+            "members": [["joe.ho", "pm"], ["tee.chien.yap", "pic"], ["aaron.tan", "designer"]],
+            "brands": [
+                {"brand": "EU9", "region": "SG", "go_live_at": "2026-12-24 18:00", "deadline_at": "2026-12-21 18:00"},
+                {"brand": "77W", "region": "SG", "go_live_at": "2026-12-24 18:00", "deadline_at": "2026-12-21 18:00"},
+                {"brand": "EU9", "region": "MY", "go_live_at": "2026-12-24 18:00", "deadline_at": "2026-12-22 18:00"},
+                {"brand": "DJ8", "region": "MY", "go_live_at": "2026-12-24 18:00", "deadline_at": "2026-12-22 18:00"}
+            ],
+            "features": ["Advent Calendar", "Lucky Spin", "Christmas Gift Box", "Turnover Leaderboard"],
+            "prerequisites": [
+                {"item": "Reward budget approved by each client", "owner": "ext", "due": "2026-11-25", "status": "Done"},
+                {"item": "Christmas banner set from the designer", "owner": "aaron.tan", "due": "2026-11-28", "status": "Done"},
+                {"item": "Malaysia promotion permit (DJ8)", "owner": "ext", "due": "2026-12-10", "status": "In progress", "note": "Straits Play is applying; needed before Lucky Spin goes live on DJ8."}
+            ],
+            "requirements": [{"note": "Campaign brief and reward budget per brand", "url": "https://drive.example.com/12-days-of-christmas-2026", "by": "joe.ho", "on": "2026-11-16"}],
+            "requirement_sets": {
+                "advent": {"objective": "Bring players back every day from 1 to 24 December.", "mechanics": "One door opens each day at 00:00 (local time). Opening a door gives that day's reward; missing a day does not lock later doors.", "period": "1/12 00:00 – 24/12 23:59", "rewards": "Daily free credit or free spins; door 24: a bigger Christmas Eve prize. Budget per brand in the brief.", "audience": "All active members", "languages": "English and Chinese (SG); English, Chinese and Malay (MY)", "assets": "Door artwork 24 + 1 from Aaron, in the shared folder.", "notes": "One reward per player per day."},
+                "spin": {"objective": "Raise deposits from Christmas Eve to New Year.", "mechanics": "Every deposit of 100 or more gives one spin; at most 5 spins a day.", "period": "24/12 18:00 – 5/1 23:59", "rewards": "Free credit 5–388, free spins, and one grand prize per brand.", "audience": "Members level 2 and above", "languages": "English and Chinese", "assets": "Wheel artwork and sounds from Aaron.", "notes": "Spins expire at the end of the event."},
+                "gift": {"objective": "Reward loyal players on Christmas Day.", "mechanics": "Players who log in on 7 of the 12 days open a gift box with a random reward.", "period": "25/12 – 5/1", "rewards": "Gift box: credit, free spins or a VIP point bonus.", "audience": "All active members", "languages": "English and Chinese", "assets": "Gift box animation.", "notes": "One box per player."},
+                "board": {"objective": "Drive turnover in the holiday week.", "mechanics": "Top 50 players by turnover win prizes; the board updates every hour.", "period": "24/12 18:00 – 31/12 23:59", "rewards": "Prize pool per brand in the brief.", "audience": "All members", "languages": "English, Chinese and Malay", "assets": "Leaderboard banner.", "notes": "Turnover from slots and live games only."}
+            },
+            "brand_tasks": [
+                {"feature": "Advent Calendar", "brand": "EU9", "region": "SG", "stage": "Live", "publish_at": "2026-12-01 00:00", "pic": "tee.chien.yap", "people": ["ky", "aaron.tan"],
+                    "staging_url": "https://staging.eu9sg.example/advent", "live_url": "https://www.eu9sg.example/advent", "lived_at": "2026-12-01 00:05",
+                    "requirements": [{"set": "advent", "by": "merlion.jasmine", "at": "2026-11-18 11:00"}], "client_ok": {"by": "merlion.jasmine", "at": "2026-11-27 15:00"},
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-19 10:00", "tee.chien.yap", "To do → In progress"], ["2026-11-25 16:00", "tee.chien.yap", "In progress → Client testing"], ["2026-11-27 15:00", "merlion.jasmine", "Client approved"], ["2026-11-28 10:00", "tee.chien.yap", "Client testing → Scheduled"], ["2026-12-01 00:05", "tee.chien.yap", "Scheduled → Live"]]},
+                {"feature": "Advent Calendar", "brand": "77W", "region": "SG", "stage": "Scheduled", "publish_at": "2026-12-02 10:00", "pic": "tee.chien.yap", "people": ["ky"],
+                    "staging_url": "https://staging.77w.example/advent",
+                    "requirements": [{"set": "advent", "by": "merlion.jasmine", "at": "2026-11-18 11:10"}], "client_ok": {"by": "merlion.jasmine", "at": "2026-11-30 14:00"},
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-20 10:00", "tee.chien.yap", "To do → In progress"], ["2026-11-28 16:00", "tee.chien.yap", "In progress → Client testing"], ["2026-11-30 14:00", "merlion.jasmine", "Client approved"], ["2026-11-30 16:00", "tee.chien.yap", "Client testing → Scheduled"]]},
+                {"feature": "Advent Calendar", "brand": "EU9", "region": "MY", "stage": "Client testing", "publish_at": "2026-12-03 10:00", "pic": "tee.chien.yap", "people": ["sin.yee"],
+                    "staging_url": "https://staging.eu9my.example/advent",
+                    "requirements": [{"set": "advent", "by": "straits.hafiz", "at": "2026-11-19 10:00"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-21 10:00", "tee.chien.yap", "To do → In progress"], ["2026-11-30 17:00", "tee.chien.yap", "In progress → Client testing"]]},
+                {"feature": "Advent Calendar", "brand": "DJ8", "region": "MY", "stage": "In progress", "publish_at": "2026-12-04 10:00", "pic": "tee.chien.yap", "people": ["ivan"],
+                    "requirements": [{"set": "advent", "by": "straits.hafiz", "at": "2026-11-19 10:05"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-24 10:00", "tee.chien.yap", "To do → In progress"]]},
+                {"feature": "Lucky Spin", "brand": "EU9", "region": "SG", "stage": "Client testing", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": ["jeff.yeoh", "aaron.tan"],
+                    "staging_url": "https://staging.eu9sg.example/lucky-spin",
+                    "requirements": [{"set": "spin", "by": "merlion.jasmine", "at": "2026-11-20 11:00"}, {"set": "spin", "by": "merlion.jasmine", "at": "2026-11-29 10:00", "change": {"rewards": "Free credit 8–888, free spins, and one grand prize per brand (budget raised on 29/11)."}}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-23 10:00", "tee.chien.yap", "To do → In progress"], ["2026-11-29 10:00", "merlion.jasmine", "Requirements updated to version 2"], ["2026-11-30 16:00", "tee.chien.yap", "In progress → Client testing"]]},
+                {"feature": "Lucky Spin", "brand": "77W", "region": "SG", "stage": "In progress", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": ["ak"],
+                    "requirements": [{"set": "spin", "by": "merlion.jasmine", "at": "2026-11-20 11:05"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-26 10:00", "tee.chien.yap", "To do → In progress"]]},
+                {"feature": "Lucky Spin", "brand": "EU9", "region": "MY", "stage": "To do", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": [],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"]]},
+                {"feature": "Lucky Spin", "brand": "DJ8", "region": "MY", "stage": "On hold", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": ["ivan"],
+                    "hold_since": "2026-11-28", "note": "Waiting for the Malaysia promotion permit before the wheel can go live.",
+                    "requirements": [{"set": "spin", "by": "straits.hafiz", "at": "2026-11-21 10:00"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-24 10:00", "tee.chien.yap", "To do → In progress"], ["2026-11-28 15:00", "tee.chien.yap", "In progress → On hold · Waiting for the Malaysia promotion permit"]]},
+                {"feature": "Christmas Gift Box", "brand": "EU9", "region": "SG", "stage": "In progress", "publish_at": "2026-12-25 00:00", "pic": "tee.chien.yap", "people": ["ky", "aaron.tan"],
+                    "requirements": [{"set": "gift", "by": "merlion.jasmine", "at": "2026-11-22 10:00"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-30 10:00", "tee.chien.yap", "To do → In progress"]]},
+                {"feature": "Christmas Gift Box", "brand": "EU9", "region": "MY", "stage": "To do", "publish_at": "2026-12-25 00:00", "pic": "tee.chien.yap", "people": [],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"]]},
+                {"feature": "Turnover Leaderboard", "brand": "77W", "region": "SG", "stage": "To do", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": [],
+                    "requirements": [{"set": "board", "by": "merlion.jasmine", "at": "2026-11-25 10:00"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"]]},
+                {"feature": "Turnover Leaderboard", "brand": "DJ8", "region": "MY", "stage": "In progress", "publish_at": "2026-12-24 18:00", "pic": "tee.chien.yap", "people": ["sin.yee"],
+                    "requirements": [{"set": "board", "by": "straits.hafiz", "at": "2026-11-25 11:00"}],
+                    "logs": [["2026-11-16 10:00", "joe.ho", "Created"], ["2026-11-29 10:00", "tee.chien.yap", "To do → In progress"]]}
+            ],
+            "activity": [
+                {"at": "2026-11-16 10:00", "by": "joe.ho", "action": "Created", "detail": "12 Days of Christmas 2026 · 4 features · 12 brand tasks"},
+                {"at": "2026-12-01 00:05", "by": "tee.chien.yap", "action": "Went live", "detail": "Advent Calendar · EU9 (SG)"}
+            ]
+        }
+    ]
+}

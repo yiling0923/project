@@ -1,0 +1,160 @@
+{{-- Campaign page popups (mock goNext testing, scheduleGoLive, rollHold, editRoll, reqHistory, shareReqLink, quickAdd, addFeature, addBrands,
+     editBrandDates, renameCampFeature, cg*Popup, rolesModal) --}}
+@php
+    use App\Models\Rollout;
+    use App\Models\RolloutRequirement;
+    use App\Support\WorkPeople;
+    $req = '<b class="req">*</b>';
+    $r = $this->roll;
+    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
+@endphp
+@if (in_array($modal, $kinds, true))
+    <div class="overlay" id="overlay" wire:key="ov-cp-{{ $modal }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()" style="z-index:90">
+    @if ($modal === 'roles')
+        <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <div class="modal-h"><span class="modal-ico"><x-ic name="user-cog" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">People &amp; roles · {{ $c->name }}</h3></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles])</div>
+            @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="button" class="btn" wire:click="saveRoles" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
+        </div>
+    @elseif ($modal === 'history' && $r)
+        @php $V = $r->requirements->values(); @endphp
+        <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <div class="modal-h"><span class="modal-ico"><x-ic name="history" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Change history</h3><div class="small muted">{{ $r->title }} · {{ $r->brand?->label() }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            <p class="small muted">Every saved version, newest first, with who changed it and when. Old text is struck through; new text is highlighted. Versions can't be edited or deleted.</p>
+            <div class="vers">@forelse ($V->reverse() as $i => $v)
+                @php
+                    $prev = $i ? $V[$i - 1]->fields : [];
+                    $ch = collect(RolloutRequirement::FIELDS)->filter(fn ($l, $k) => $i ? ($prev[$k] ?? '') !== ($v->fields[$k] ?? '') : ! empty($v->fields[$k]))->map(fn ($l, $k) => [$l, $prev[$k] ?? '', $v->fields[$k] ?? '']);
+                @endphp
+                <div class="ver"><div class="ver-h"><span class="chip c-blue">v{{ $i + 1 }}</span><b class="small">{{ $v->user?->name ?? '—' }}</b><span class="xs muted">{{ $fmtDT($v->created_at) }}@if (! $i){{ $v->copied_from_rollout_id ? ' · copied from '.(Rollout::find($v->copied_from_rollout_id)?->brand?->label() ?? '') : ' · first version' }}@endif</span></div>
+                    @forelse ($ch as [$l, $was, $now])<div class="diff"><div class="diff-f">{{ $l }}</div>@if ($was !== '')<del>{{ $was }}</del>@endif<ins>@if ($now !== ''){{ $now }}@else<i>(cleared)</i>@endif</ins></div>@empty<p class="xs muted">No changes.</p>@endforelse</div>
+            @empty<p class="small muted">No versions yet.</p>@endforelse</div>
+            <div class="modal-f"><button type="button" class="btn" wire:click="closeModal"><x-ic name="check" />Close</button></div>
+        </div>
+    @elseif ($modal === 'share' && $r)
+        @php $cl = $r->brand?->client; $pics = $cl ? $cl->contacts()->with('user')->get()->filter(fn ($p) => $p->user && $p->user->is_active) : collect(); @endphp
+        <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <div class="modal-h"><span class="modal-ico"><x-ic name="link" /></span><h3 id="cp-title">Share the requirements form</h3><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            <p class="small">Send this link to <b>{{ $cl?->name }}</b>. Their people sign in with their username and password, then see the form for <b>{{ $r->title }} · {{ $r->brand?->label() }}</b> only.</p>
+            <div class="copyrow"><input class="input mono" id="rl-url" readonly value="{{ route('requirements', $r) }}" onclick="this.select()"><button type="button" class="btn" x-on:click="navigator.clipboard.writeText(document.getElementById('rl-url').value).then(() => toast('Link copied', 'copy'))"><x-ic name="copy" />Copy</button></div>
+            <div class="xs muted">Who can open it: {{ $pics->isNotEmpty() ? $pics->map(fn ($p) => $p->user->name.($p->user->locked_at ? ' (locked)' : ''))->implode(', ') : 'nobody yet. Add a PIC on the Clients page.' }}</div>
+            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button></div>
+        </div>
+    @else
+        @php
+            [$title, $sub, $icon, $submit, $ok, $okIcon] = match ($modal) {
+                'testing' => ['Send to client for testing', $r?->title.' · '.$r?->brand?->label(), 'flask-conical', 'saveTesting', 'Send', 'flask-conical'],
+                'schedule' => ['Schedule go-live', $r?->title.' · '.$r?->brand?->label(), 'calendar-clock', 'saveSchedule', 'Schedule', 'calendar-clock'],
+                'hold-roll' => ['Put on hold', $r?->title.' · '.$r?->brand?->label(), 'pause', 'saveHold', 'Put on hold', 'pause'],
+                'edit-roll' => [($f['start'] ?? false) ? 'Add member · '.$r?->title : 'Edit · '.$r?->title.' · '.$r?->brand?->label(), ($f['start'] ?? false) ? $r?->brand?->label() : '', ($f['start'] ?? false) ? 'user-plus' : 'square-pen', 'saveEditRoll', ($f['start'] ?? false) ? 'Save and start work' : 'Save', ($f['start'] ?? false) ? 'play' : 'check'],
+                'quick' => ['Add '.($c->features->firstWhere('id', (int) ($f['fid'] ?? 0))?->name).' for '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), '', 'copy-plus', 'saveQuickAdd', 'Add', 'plus'],
+                'feature' => ['Add feature', '', 'layers', 'saveFeature', 'Add feature', 'check'],
+                'brands' => ['Add brand to campaign', $c->name, 'store', 'saveBrands', 'Add', 'check'],
+                'dates' => ['Dates · '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), $c->name, 'calendar', 'saveBrandDates', 'Save', 'check'],
+                'rename' => ['Rename feature', $c->name, 'pencil', 'saveRenameFeature', 'Save', 'check'],
+                'bulk-status' => ['Set status · '.count($sel).' brand tasks', '', 'list-checks', 'saveBulk', 'Set status', 'check'],
+                'bulk-shift' => ['Move go-live', count($sel).' brand tasks', 'calendar-range', 'saveBulk', 'Move', 'check'],
+                'bulk-assign' => ['Assign '.count($sel).' brand tasks', '', 'user-plus', 'saveBulk', 'Assign', 'check'],
+                'bulk-hold' => ['Put on hold', count($sel).' brand tasks', 'pause', 'saveBulk', 'Put on hold', 'pause'],
+            };
+        @endphp
+        <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cp-title" wire:submit="{{ $submit }}" novalidate>
+            <div class="modal-h"><span class="modal-ico"><x-ic :name="$icon" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $title }}</h3>@if ($sub)<div class="small muted">{{ $sub }}</div>@endif</div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            <div class="fgrid">
+            @switch($modal)
+                @case('testing')
+                    <div class="note full"><x-ic name="info" /><span>Add the test site link so the client can try it.</span></div>
+                    <div class="full"><label for="cp-url">Test site link {!! $req !!}</label><input class="input" id="cp-url" maxlength="500" placeholder="https://staging…" wire:model="f.url" autofocus></div>
+                    @break
+                @case('schedule')
+                    <div class="note full"><x-ic name="info" /><span>It goes live at this time. Everyone on the task and the client are told.@unless ($r?->client_ok_at) The client hasn't approved it in the app yet. Go ahead only if they agreed another way.@endunless</span></div>
+                    <div><label for="cp-d">Date {!! $req !!}</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
+                    <div><label for="cp-t">Time {!! $req !!}</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
+                    @break
+                @case('hold-roll')
+                    <div class="full"><label for="cp-n">Why is it on hold? {!! $req !!}</label><textarea class="input" id="cp-n" rows="3" maxlength="2000" placeholder="e.g. Waiting for the client to confirm the game provider" wire:model="f.note" autofocus></textarea></div>
+                    @break
+                @case('edit-roll')
+                    @if ($f['start'] ?? false)<div class="note full"><x-ic name="info" /><span>Pick who works on it. Saving starts the work.</span></div>@endif
+                    {{-- PIC first; "Who works on it" lists that PIC's department (user 2026-11-25) --}}
+                    @if ($a->canAssign($c))
+                        @php $pics = $this->rollPicOptions(); @endphp
+                        <div class="full"><label for="cp-pic">PIC {!! $req !!}</label>
+                            <x-pick id="cp-pic" :options="$pics" model="f.pic" :live="true" />
+                            <div class="xs muted" style="margin-top:4px">One of this campaign's PICs.</div></div>
+                    @elseif ($r?->pic)
+                        <div class="note full"><x-ic name="info" /><span>PIC: {{ $r->pic->name }}</span></div>
+                    @endif
+                    <div class="full"><label for="cp-title-in">Name the brand uses {!! $req !!}</label><input class="input" id="cp-title-in" maxlength="150" wire:model="f.title"></div>
+                    <div><label for="cp-d">Go-live date</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
+                    <div><label for="cp-t">Go-live time</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
+                    <div><label for="cp-stg">Test site link</label><input class="input" id="cp-stg" maxlength="500" placeholder="https://staging…" wire:model="f.staging"></div>
+                    <div><label for="cp-prod">Live site link</label><input class="input" id="cp-prod" maxlength="500" placeholder="https://…" wire:model="f.prod"></div>
+                    @if ($a->canAssign($c))
+                        @if (($f['pic'] ?? '') === '')
+                            <div class="full"><label>Who works on it @if ($f['start'] ?? false){!! $req !!}@endif</label><div class="note"><x-ic name="info" /><span>Pick the PIC first. This lists the people of the PIC's department.</span></div></div>
+                        @else
+                            <div class="full" wire:key="cp-who-{{ $f['pic'] }}">
+                                @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Who works on it', 'req' => (bool) ($f['start'] ?? false),
+                                    'options' => $this->rollWhoOptions(), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'Not assigned yet', 'help' => "People of the PIC's department."])
+                            </div>
+                        @endif
+                    @else
+                        <div class="note full"><x-ic name="info" /><span>Who works on it: {{ $r?->people->pluck('name')->implode(', ') ?: 'nobody yet' }}. Only the Project Manager, PIC or designer can assign people.</span></div>
+                    @endif
+                    <div class="full"><label for="cp-note">Note</label><textarea class="input" id="cp-note" rows="2" maxlength="2000" wire:model="f.note"></textarea></div>
+                    @break
+                @case('quick')
+                    @php $src = ($f['src'] ?? null) ? $c->rollouts->firstWhere('id', (int) $f['src']) : null; @endphp
+                    <div class="note full"><x-ic name="info" /><span>{{ $src ? 'Copied from '.$src->brand?->label().'. Usually only the frontend masking changes.' : 'A new brand task.' }}</span></div>
+                    <div class="full"><label for="cp-qt">Name the brand uses {!! $req !!}</label><input class="input" id="cp-qt" maxlength="150" wire:model="f.title" autofocus></div>
+                    <div><label for="cp-d">Go-live date</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
+                    <div><label for="cp-t">Time</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
+                    @if ($src && $src->requirements->isNotEmpty())<div class="full"><label for="cp-copy">Requirements</label><select class="input" id="cp-copy" wire:model="f.copy"><option value="yes">Start from the same requirements</option><option value="no">Start empty</option></select></div>@endif
+                    @break
+                @case('feature')
+                    @php $sameF = $this->sameFeature((string) ($f['name'] ?? '')); $taken = $this->featureBrands((string) ($f['name'] ?? '')); @endphp
+                    <div class="full"><label for="af-n">Feature {!! $req !!}</label><input class="input" id="af-n" list="af-lib" maxlength="100" placeholder="e.g. Chest Open" autocomplete="off" wire:model.live.debounce.300ms="f.name" autofocus>
+                        <datalist id="af-lib">@foreach ($this->libraryNames() as $n)<option value="{{ $n }}">@endforeach</datalist></div>
+                    <div class="full"><label>Which brands get it?</label><div class="wz-chips">@foreach ($this->markets as $b)@php $on = in_array((string) $b->id, $f['ms'] ?? [], true); $has = in_array($b->id, $taken, true); @endphp<label class="check-row {{ $on && ! $has ? 'on' : '' }} {{ $has ? 'off' : '' }}" @if ($has) data-tip="Already has {{ $sameF?->name }}" @endif><input type="checkbox" value="{{ $b->id }}" wire:model.live="f.ms" @disabled($has)>{{ $b->label() }}@if ($has) <small class="muted">· already has it</small>@endif</label>@endforeach</div>
+                        @if ($sameF)<div class="note" style="margin-top:8px"><x-ic name="info" /><span><b>{{ $sameF->name }}</b> is already on the grid. It goes into the same row, in the empty boxes of the brands you tick.</span></div>@endif</div>
+                    <div><label for="af-dd">Go-live date</label><input class="input" id="af-dd" type="date" wire:model="f.d"></div>
+                    <div><label for="af-h">Time</label><input class="input" id="af-h" type="time" wire:model="f.t"></div>
+                    @break
+                @case('brands')
+                    @include('livewire.partials.people-pick', ['field' => 'brands', 'label' => 'Brands', 'req' => true, 'options' => $this->brandOptions(), 'value' => $f['brands'] ?? [], 'add' => 'Add a brand…', 'empty' => 'No brand chosen yet'])
+                    <div class="note full"><x-ic name="info" /><span>A new column appears on the grid. Click + in it to add features for that brand.</span></div>
+                    @break
+                @case('dates')
+                    <div><label for="bd-ld">Go-live date</label><input class="input" id="bd-ld" type="date" wire:model="f.ld"></div>
+                    <div><label for="bd-lt">Go-live time</label><input class="input" id="bd-lt" type="time" wire:model="f.lt"></div>
+                    <div><label for="bd-dd">Deadline date</label><input class="input" id="bd-dd" type="date" wire:model="f.dd"></div>
+                    <div><label for="bd-dt">Deadline time</label><input class="input" id="bd-dt" type="time" wire:model="f.dt"></div>
+                    <div class="note full"><x-ic name="info" /><span>Brand tasks without their own go-live use this date. The deadline is when everything for this brand must be ready.</span></div>
+                    @break
+                @case('rename')
+                    <div class="full"><label for="rf-n">Feature name {!! $req !!}</label><input class="input" id="rf-n" maxlength="100" wire:model="f.name" autofocus><div class="xs muted" style="margin-top:4px">Brand tasks keep the name each brand uses.</div></div>
+                    @break
+                @case('bulk-status')
+                    <div class="full"><label for="bs-s">Status {!! $req !!}</label><select class="input" id="bs-s" wire:model="f.s">@foreach (array_diff(Rollout::STAGES, ['On hold']) as $s)<option value="{{ $s }}">{{ $s }}</option>@endforeach</select></div>
+                    <div class="note full"><x-ic name="info" /><span>Brand tasks with no go-live date are skipped when you choose Scheduled.</span></div>
+                    @break
+                @case('bulk-shift')
+                    <div class="full"><label for="bs-n">Days (use a minus for earlier, e.g. -2) {!! $req !!}</label><input class="input" id="bs-n" type="number" wire:model="f.n"></div>
+                    <div class="note full"><x-ic name="info" /><span>Moves the go-live of the selected brand tasks that are not live yet.</span></div>
+                    @break
+                @case('bulk-assign')
+                    @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Add these people', 'req' => true, 'options' => WorkPeople::everyone()->map(fn ($u) => WorkPeople::option($u)), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'No one chosen yet', 'help' => 'They are added to each selected brand task.'])
+                    @break
+                @case('bulk-hold')
+                    <div class="full"><label for="bh-n">Why are they on hold? {!! $req !!}</label><textarea class="input" id="bh-n" rows="3" maxlength="2000" placeholder="e.g. Waiting for the client to confirm" wire:model="f.note" autofocus></textarea></div>
+                    @break
+            @endswitch
+            </div>
+            @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic :name="$okIcon" />{{ $ok }}</button></div>
+        </form>
+    @endif
+    </div>
+@endif

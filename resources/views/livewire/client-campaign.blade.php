@@ -1,0 +1,234 @@
+{{--
+    Client › one campaign — PMS-live campaign page markup and classes (campaign-page, campaign-overview, campaign-grid, rollout-drawer),
+    showing what the Meridian mockup shows a client: only their brands, read only, nothing internal. docs/ui-standards.md #22.
+--}}
+@php
+    use App\Models\Rollout;
+    use App\Models\RolloutRequirement;
+    use App\Support\Icon;
+    use App\Support\RolloutRules as RR;
+    $c = $this->campaign;
+    $me = $this->me;
+    $all = $this->rolls;
+    $cols = $this->cols;
+    $act = $all->where('stage', '!=', 'On hold');
+    $liveN = $act->where('stage', 'Live')->count();
+    $fmtDT = fn ($d) => $d ? $d->format('d/m/y H:i') : '—';
+    $stageChip = fn ($s) => '<span class="chip st-chip" style="--c:'.RR::COLOR[$s].'">'.Icon::svg(RR::ICON[$s]).e($s).'</span>';
+    [$cs, $cc] = $c->status === 'paused' ? ['On hold', 'c-orange'] : ($act->isNotEmpty() && $liveN === $act->count() ? ['Complete', 'c-green'] : ['In progress', 'c-blue']);
+    $team = $c->team();
+@endphp
+<div>
+    <section class="card pad phead">
+        <div class="wc" style="margin-top:0"><span class="kind camp">Campaign</span><span class="chip {{ $cc }}">{{ $cs }}</span></div>
+        <div class="small muted">{{ $me->clientContact?->client?->name }} · {{ $c->start_date->format('d/m/y') }} → {{ $c->end_date->format('d/m/y') }} · {{ $all->pluck('campaign_feature_id')->unique()->count() }} features · {{ $cols->count() }} {{ $cols->count() === 1 ? 'brand' : 'brands' }}</div>
+        @if ($c->description)<p class="small">{{ $c->description }}</p>@endif
+        @if ($act->isNotEmpty() && $liveN === $act->count())<div class="alert ok" style="margin-top:10px"><x-ic name="party-popper" /><div><b>Everything is live.</b> Every brand task for your brands has gone live.</div></div>@endif
+    </section>
+    @if ($c->status === 'paused')<div class="alert warn"><x-ic name="pause" /><div><b>This campaign is on hold.</b> Your account manager will tell you when it starts again.</div></div>@endif
+
+    <div class="ptabs" role="tablist">
+        @foreach (\App\Livewire\ClientCampaign::TABS as [$k, $icon, $l])
+            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'grid')<span class="n">{{ $all->count() }}</span>@endif</button>
+        @endforeach
+    </div>
+
+    @if ($tab === 'overview')
+        {{-- Campaign stages (campStagesCard) for this client's brand tasks --}}
+        @php
+            $flow = array_slice(Rollout::STAGES, 0, 5);
+            $first = $act->reduce(fn ($m, $r) => min($m, array_search($r->stage, $flow, true)), 99);
+            $hold = $all->where('stage', 'On hold')->count();
+        @endphp
+        <section class="card pad">
+            <div class="sh"><div><h3>Campaign stages</h3><div class="small muted">Where your brand tasks are now</div></div></div>
+            <div class="stp">
+                @foreach ($flow as $i => $s)
+                    @php $n = $all->where('stage', $s)->count(); $st = $act->isEmpty() ? 'next' : ($i < $first ? 'done' : ($i === $first ? ($s === 'Live' ? 'done' : 'now') : 'next')); @endphp
+                    <div class="st {{ $st }}"><span class="sd">@if ($st === 'done')<x-ic name="check" />@else{{ $i + 1 }}@endif</span>
+                        <div class="stt"><small>{{ ['done' => 'Done', 'now' => 'In progress', 'next' => 'Next'][$st] }}</small><b>{{ $s }}</b><span>{{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }}</span></div></div>
+                @endforeach
+            </div>
+            <div class="segbar">@foreach (Rollout::STAGES as $s)@php $n = $all->where('stage', $s)->count(); @endphp @if ($n)<i style="flex:{{ $n }};background:{{ RR::COLOR[$s] }}" data-tip="{{ $s }}: {{ $n }}"></i>@endif @endforeach</div>
+            <div class="xs muted st-how"><x-ic name="info" />Your part is complete when every brand task is Live.@if ($hold) {{ $hold }} on hold.@endif</div>
+        </section>
+
+        <div class="two-col">
+            {{-- Who runs it (campTeamCard): name and role only --}}
+            <section class="card pad sm-card">
+                <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs this campaign</div></div></div>
+                <div class="team">
+                    @forelse ($team as [$u, $role])
+                        <div class="tile pt"><span class="av" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><div class="pi"><b>{{ $u->name }}</b><span>{{ $role }}</span></div></div>
+                    @empty
+                        <p class="small muted">Nobody yet.</p>
+                    @endforelse
+                </div>
+            </section>
+            {{-- Schedule and progress (campScheduleCard) --}}
+            @php
+                $total = max(1, $c->start_date->diffInDays($c->end_date));
+                $pct = (int) min(100, max(0, round($c->start_date->diffInDays(today(), false) / $total * 100)));
+                $left = (int) today()->diffInDays($c->end_date, false);
+                $next = $act->filter(fn ($r) => $r->stage !== 'Live' && $r->publish_at)->sortBy(fn ($r) => $r->publish_at->timestamp)->first();
+            @endphp
+            <section class="card pad sm-card">
+                <div class="sh"><div><h3>Schedule and progress</h3></div><div class="sh-r"><span class="chip sm c-sky">{{ $left < 0 ? 'ended '.-$left.' days ago' : $left.' '.($left === 1 ? 'day' : 'days').' left' }}</span></div></div>
+                <div class="mini-sch"><span class="xs"><b>{{ $c->start_date->format('d/m/y') }}</b></span><div class="sch-b sm"><i class="sch-f" style="width:{{ $pct }}%"></i><span class="sch-t" style="left:{{ $pct }}%" data-tip="Today · {{ $pct }}% of the time has passed"></span></div><span class="xs"><b>{{ $c->end_date->format('d/m/y') }}</b></span></div>
+                <div class="mini-k">
+                    <div><span class="k">Live</span><b>{{ $liveN }} of {{ $act->count() }}</b></div>
+                    <div><span class="k">In progress</span><b>{{ $all->whereIn('stage', ['In progress', 'Client testing', 'Scheduled'])->count() }}</b></div>
+                    <div><span class="k">Next go-live</span><b class="small">{{ $next ? $fmtDT($next->publish_at) : '—' }}</b>@if ($next)<span class="xs muted">{{ $next->brand?->label() }} · {{ $next->feature?->name }}</span>@endif</div>
+                </div>
+            </section>
+        </div>
+    @else
+        {{-- Brand tasks (cgToolbar / cgGrid / cgList), only this client's brands --}}
+        @php
+            $match = $this->filtered() ? $this->matches()->pluck('id')->flip() : null;
+            $FILTERS = [
+                ['stage', 'Status', collect(Rollout::STAGES)->filter(fn ($s) => $all->contains('stage', $s))->map(fn ($s) => [$s, $s])->values()],
+                ['brand', 'Brand', $cols->map(fn ($b) => [(string) $b->id, $b->label()])],
+                ['feature', 'Feature', $c->features->filter(fn ($fe) => $all->contains('campaign_feature_id', $fe->id))->map(fn ($fe) => [(string) $fe->id, $fe->name])->values()],
+            ];
+            $active = collect($FILTERS)->filter(fn ($x) => ! empty($flt[$x[0]]));
+        @endphp
+        <section class="card cg-bar">
+            <div class="cg-row">
+                <div class="search"><x-ic name="search" /><input wire:model.live.debounce.150ms="q" placeholder="Search brand tasks" aria-label="Search brand tasks" autocomplete="off">
+                    <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button></div>
+                {{-- the 3 filters sit in the toolbar, always visible (no "Filters" button; user 2026-11-23, ui-standards #22) --}}
+                @foreach ($FILTERS as [$k, $label, $opts])
+                    <select class="input sel {{ ! empty($flt[$k]) ? 'on' : '' }}" aria-label="{{ $label }}" wire:change="setFilter('{{ $k }}', $event.target.value)">
+                        <option value="">{{ ['stage' => 'All statuses', 'brand' => 'All brands', 'feature' => 'All features'][$k] }}</option>@foreach ($opts as [$v, $l])<option value="{{ $v }}" @selected(($flt[$k] ?? '') === $v)>{{ $l }}</option>@endforeach
+                    </select>
+                @endforeach
+                <span class="cg-sp"></span>
+                <div class="kseg" role="group" aria-label="View">@foreach ([['grid', 'layout-grid', 'Grid'], ['list', 'list', 'List']] as [$k, $i, $l])<button type="button" class="{{ $mode === $k ? 'on' : '' }}" aria-pressed="{{ $mode === $k ? 'true' : 'false' }}" wire:click="setMode('{{ $k }}')"><x-ic :name="$i" />{{ $l }}</button>@endforeach</div>
+            </div>
+            @if ($this->filtered())
+                <div class="fchips">@foreach ($active as [$k, $label, $opts])<button type="button" class="fchip" wire:click="setFilter('{{ $k }}', '')">{{ $label }}: {{ collect($opts)->firstWhere(0, $flt[$k])[1] ?? $flt[$k] }}<x-ic name="x" /></button>@endforeach
+                    <span class="small muted">{{ $this->matches()->count() }} of {{ $all->count() }} brand tasks match</span><button type="button" class="link small" wire:click="clearFilters">Clear all</button></div>
+            @endif
+        </section>
+
+        @if ($mode === 'list')
+            @php $rows = $this->matches()->sortBy(fn ($r) => $r->stage === 'On hold' ? '~' : ($r->publish_at?->format('Y-m-d H:i') ?? '}'))->values(); @endphp
+            @if ($rows->isEmpty())
+                <div class="card"><div class="empty"><span class="big"><x-ic name="search-x" /></span><h3>No brand tasks match</h3><p class="muted small">Try clearing the search or a filter.</p></div></div>
+            @else
+                <section class="card"><div class="scroll mcards"><table class="tbl cgl mcards"><thead><tr><th>Brand task</th><th>Brand</th><th>Status</th><th>Go-live</th><th>Feature</th></tr></thead><tbody>
+                    @foreach ($rows as $r)
+                        <tr class="rlink mrow" wire:key="ccl-{{ $r->id }}" wire:click="viewRoll({{ $r->id }})">
+                            <td><b>{{ $r->title }}</b>@if ($r->needsRequirements())<div class="xs" style="color:var(--violet)"><x-ic name="file-question" /> needs requirements</div>@endif</td>
+                            <td class="nowrap">{{ $r->brand?->label() }}</td>
+                            <td>{!! $stageChip($r->stage) !!}</td>
+                            <td class="nowrap">@if ($r->stage === 'On hold')<span class="muted">On hold</span>@elseif ($r->stage === 'Live'){{ $fmtDT($r->lived_at ?? $r->publish_at) }}@elseif ($r->publish_at){{ $fmtDT($r->publish_at) }}@else<span class="muted">Not set</span>@endif</td>
+                            <td class="small">{{ $r->feature?->name }}</td>
+                            <td class="mc" colspan="5">
+                                <div class="mc-top"><span class="mc-t"><b>{{ $r->title }}</b><small>{{ $r->brand?->label() }} · {{ $r->feature?->name }}</small></span>{!! $stageChip($r->stage) !!}</div>
+                                <div class="mc-mid"><div class="mc-meta"><span>Go-live {{ $r->stage === 'On hold' ? 'on hold' : $fmtDT($r->stage === 'Live' ? ($r->lived_at ?? $r->publish_at) : $r->publish_at) }}@if ($r->needsRequirements())<br>Requirements needed @endif</span></div></div>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody></table></div></section>
+            @endif
+        @else
+            @php $feats = $c->features->filter(fn ($fe) => $all->contains(fn ($r) => $r->campaign_feature_id === $fe->id && (! $match || $match->has($r->id))))->values(); @endphp
+            @if ($feats->isEmpty())
+                <div class="card"><div class="empty"><span class="big"><x-ic name="search-x" /></span><h3>No brand tasks match</h3><p class="muted small">Try clearing the search or a filter.</p></div></div>
+            @else
+                <section class="card cg-desk"><div class="scroll drag"><table class="cgrid">
+                    <thead><tr><th class="corner">Feature</th>
+                        @foreach ($cols as $b)
+                            @php $d = $this->brandDates($b->id); @endphp
+                            <th wire:key="cch-{{ $b->id }}"><div class="bh"><span class="brand" data-tip="{{ $b->label() }}&#10;Go-live: {{ $fmtDT($d?->go_live_at) }}&#10;Deadline: {{ $fmtDT($d?->deadline_at) }}">{{ $b->label() }}</span></div></th>
+                        @endforeach
+                    </tr></thead>
+                    <tbody>
+                        @foreach ($feats as $fe)
+                            @php $rs = $all->where('campaign_feature_id', $fe->id); @endphp
+                            <tr wire:key="ccf-{{ $fe->id }}"><th class="feat"><div class="fn"><div class="fn-t"><b>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div></div></th>
+                                @foreach ($cols as $b)
+                                    @php $r = $rs->firstWhere('brand_id', $b->id); @endphp
+                                    <td>
+                                        @if ($r)
+                                            @php $date = $r->stage === 'On hold' ? '' : ($r->stage === 'Live' ? $fmtDT($r->lived_at ?? $r->publish_at) : ($r->publish_at ? $fmtDT($r->publish_at) : '')); @endphp
+                                            <button type="button" class="cell {{ $match && ! $match->has($r->id) ? 'dim' : '' }}" style="--c:{{ RR::COLOR[$r->stage] }}" aria-label="{{ $r->title }} · {{ $b->label() }} · {{ $r->stage }}" wire:click="viewRoll({{ $r->id }})">
+                                                <span class="cell-s"><x-ic :name="RR::ICON[$r->stage]" />{{ $r->stage }}</span><span class="cell-d">{!! $date !== '' ? e($date) : '&nbsp;' !!}</span>
+                                                @if ($r->needsRequirements())<span class="cell-flag" data-tip="Requirements still needed"><x-ic name="file-question" /></span>@endif</button>
+                                        @else
+                                            <span class="cell none"></span>
+                                        @endif
+                                    </td>
+                                @endforeach
+                            </tr>
+                        @endforeach
+                    </tbody></table></div></section>
+                {{-- phones: one card per feature, brands as small tiles (3 a row) — no sideways scroll, nothing covered (ui-standards #23) --}}
+                <div class="cg-m">
+                    @foreach ($feats as $fe)
+                        @php $rs = $all->where('campaign_feature_id', $fe->id); @endphp
+                        <section class="card cg-mf" wire:key="ccm-{{ $fe->id }}">
+                            <div class="cg-mh fn"><div class="fn-t"><b>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div></div>
+                            <div class="cg-tiles">
+                                @foreach ($cols as $b)
+                                    @php $r = $rs->firstWhere('brand_id', $b->id); @endphp
+                                    @if ($r)
+                                        @php $dt = $r->stage === 'On hold' ? null : ($r->stage === 'Live' ? ($r->lived_at ?? $r->publish_at) : $r->publish_at); @endphp
+                                        <button type="button" class="cell {{ $match && ! $match->has($r->id) ? 'dim' : '' }}" style="--c:{{ RR::COLOR[$r->stage] }}" aria-label="{{ $r->title }} · {{ $b->label() }} · {{ $r->stage }}" wire:click="viewRoll({{ $r->id }})">
+                                            <span class="cell-b">{{ $b->name }} <small>{{ $b->region }}</small></span><span class="cell-s"><x-ic :name="RR::ICON[$r->stage]" />{{ $r->stage }}</span><span class="cell-d">{{ $dt?->format('d/m') ?? ' ' }}</span>
+                                            @if ($r->needsRequirements())<span class="cell-flag" data-tip="Requirements still needed"><x-ic name="file-question" /></span>@endif</button>
+                                    @else
+                                        <span class="cell none" aria-label="{{ $fe->name }} is not planned for {{ $b->label() }}"><span class="cell-b">{{ $b->name }} <small>{{ $b->region }}</small></span></span>
+                                    @endif
+                                @endforeach
+                            </div>
+                        </section>
+                    @endforeach
+                </div>
+            @endif
+        @endif
+    @endif
+
+    {{-- Brand-task drawer, client version (Meridian viewRoll for a client): no client, team, copied-from, activity or change buttons --}}
+    @if ($r = $this->roll)
+        @php
+            $req = $r->requirements->last();
+            $ix = array_search($r->stage, Rollout::STAGES, true);
+            $edit = $r->stage !== 'Live';
+            $safe = fn ($u) => $u && preg_match('#^https?://#i', $u);
+        @endphp
+        <div class="overlay dr" id="overlay" wire:key="cdr-{{ $r->id }}" x-data x-on:mousedown.self="$wire.closeDrawer()" x-on:keydown.escape.window="$wire.closeDrawer()">
+            <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+                <div class="modal-h">{!! $stageChip($r->stage) !!}<div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $r->title }}</h3><div class="xs muted">{{ $r->brand?->label() }} · {{ $r->feature?->name }} · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeDrawer" /></div>
+                <div class="dr-body">
+                    @if ($r->stage !== 'On hold')
+                        <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
+                    @else
+                        <div class="alert warn"><x-ic name="pause" /><div><b>On hold since {{ $r->hold_since?->format('d/m/y') }}.</b></div></div>
+                    @endif
+                    @if ($r->stage === 'Client testing')
+                        <div class="alert info"><x-ic name="flask-conical" /><div style="flex:1"><b>{{ $r->client_ok_at ? 'You approved it.' : 'Ready for you to test.' }}</b>@if (! $r->client_ok_at && $safe($r->staging_url)) Open the <a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">test site</a>, then tell us if it's good to go.@endif
+                            @unless ($r->client_ok_at)<div class="wc"><a class="btn sm" href="{{ route('requirements', $r) }}"><x-ic name="badge-check" />Test and approve</a></div>@endunless</div></div>
+                    @endif
+                    <div class="sec-h"><x-ic name="info" />Details</div>
+                    <dl class="dl">
+                        <dt>Go-live</dt><dd>@if ($r->stage === 'Live')<span style="color:#128a79">Went live {{ $fmtDT($r->lived_at ?? $r->publish_at) }}</span>@elseif ($r->publish_at){{ $fmtDT($r->publish_at) }}@else<span class="muted">Not set</span>@endif</dd>
+                        <dt>Test site</dt><dd>@if ($safe($r->staging_url))<a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">{{ $r->staging_url }}</a>@else—@endif</dd>
+                        <dt>Live site</dt><dd>@if ($safe($r->live_url))<a class="link" href="{{ $r->live_url }}" target="_blank" rel="noopener noreferrer">{{ $r->live_url }}</a>@else—@endif</dd>
+                        @if ($r->note && $r->stage !== 'On hold')<dt>Note</dt><dd>{{ $r->note }}</dd>@endif
+                    </dl>
+                    <div class="sec-h"><x-ic name="file-pen-line" />Requirements @if ($r->needsRequirements())<span class="chip sm c-violet"><x-ic name="file-question" />Still needed</span>@endif</div>
+                    @if ($req)
+                        <dl class="dl">@foreach (RolloutRequirement::FIELDS as $k => $l)@if (! empty($req->fields[$k]))<dt>{{ $l }}</dt><dd style="white-space:pre-line">{{ $req->fields[$k] }}</dd>@endif @endforeach</dl>
+                        <p class="xs muted">Version {{ $r->requirements->count() }} · {{ $req->user?->name ?? '—' }} · {{ $fmtDT($req->created_at) }}</p>
+                    @else
+                        <p class="small muted">No requirements yet.</p>
+                    @endif
+                    <div class="wc"><a class="btn sm {{ $req ? 'sec' : '' }}" href="{{ route('requirements', $r) }}"><x-ic :name="$edit ? 'file-pen-line' : 'eye'" />{{ ! $edit ? 'View requirements' : ($req ? 'Update requirements' : 'Fill in requirements') }}</a></div>
+                </div>
+            </aside>
+        </div>
+    @endif
+</div>

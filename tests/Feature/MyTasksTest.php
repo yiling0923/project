@@ -1,0 +1,230 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\TaskStatus;
+use App\Livewire\TaskList;
+use App\Models\Task;
+use App\Models\User;
+use Database\Seeders\PmsDemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class MyTasksTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(PmsDemoSeeder::class);
+    }
+
+    private function user(string $username): User
+    {
+        return User::where('username', $username)->firstOrFail();
+    }
+
+    private function task(string $name, string $who): Task
+    {
+        return Task::where('name', $name)->where('assignee_id', $this->user($who)->id)->firstOrFail();
+    }
+
+    public function test_sign_in_with_username_and_see_my_tasks(): void
+    {
+        $this->post(route('login.store'), ['username' => 'gary', 'password' => 'demo1234'])->assertRedirect('/overview');
+        $this->get('/my-tasks')->assertOk()->assertSee('My tasks')->assertSee('API endpoints')->assertSee('TSK-003');
+    }
+
+    public function test_guest_is_sent_to_login(): void
+    {
+        $this->get('/my-tasks')->assertRedirect('/login');
+        $this->get('/login')->assertOk()->assertSee('Every project has a manager and a person in charge.');
+    }
+
+    public function test_tabs_search_and_sort(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $c = Livewire::test(TaskList::class, ['scope' => 'mine']);
+        $this->assertSame(6, $c->get('allTasks')->count());           // Gary has 6 tasks in the mock
+        $this->assertSame(1, $c->instance()->counts['blocked']);   // Email templates
+        $this->assertSame(1, $c->instance()->counts['review']);    // Auth token refresh
+        $c->set('q', 'webhook')->assertSee('Payment webhook')->assertDontSee('Search API');
+        $c->call('clearSearch')->assertSee('Search API');
+        $c->call('setTab', 'review')->assertSee('Auth token refresh')->assertDontSee('Search API');
+        $c->call('setTab', 'all')->call('sortBy', 'name')->assertSet('dir', 1)->call('sortBy', 'name')->assertSet('dir', -1);
+    }
+
+    /* Phones (2026-11-22): every row also has a card cell, the headers are replaced by a Sort select, no sideways scroll */
+    public function test_phone_cards_and_sort_select(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $c = Livewire::test(TaskList::class, ['scope' => 'mine']);
+        $html = $c->html();
+        $this->assertStringContainsString('class="scroll mcards"', $html);
+        $this->assertSame($c->get('rows')->count(), substr_count($html, '<td class="mc"'));   // one card per row
+        $this->assertStringContainsString('class="input sel m-only" aria-label="Sort"', $html);
+
+        $c->call('sortPick', 'due:-1')->assertSet('sort', 'due')->assertSet('dir', -1)->assertSet('page', 1);
+        $c->call('sortPick', 'password:1')->assertSet('sort', 'due');   // unknown keys are ignored
+    }
+
+    public function test_write_update_and_submit(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $t = $this->task('Search API', 'gary');
+        // Not started: Start first (2026-11-24), the update popup does not open before that
+        Livewire::test(TaskList::class, ['scope' => 'mine'])
+            ->call('open', 'update', $t->id)->assertSet('modal', null)
+            ->call('open', 'start', $t->id)->assertSet('modal', null)->assertDispatched('toast');
+        Livewire::test(TaskList::class, ['scope' => 'mine'])
+            ->call('open', 'update', $t->id)->set('f.pct', 40)->set('f.note', 'Hi')->call('save')->assertSet('err', 'Please say a little more about what was done.')
+            ->set('f.note', 'Index and query endpoint done')->call('save')->assertSet('modal', null)->assertDispatched('toast');
+        $t->refresh();
+        $this->assertSame(TaskStatus::InProgress, $t->status);
+        $this->assertSame(40, $t->progress);
+
+        Livewire::test(TaskList::class, ['scope' => 'mine'])
+            ->call('open', 'submit', $t->id)->set('f.note', 'All done and tested')->set('f.links', 'not-a-link')->call('save')
+            ->assertSet('err', 'This link must start with http:// or https:// : not-a-link')
+            ->set('f.links', 'https://example.test/pr/1')->call('save')->assertSet('modal', null);
+        $this->assertSame(TaskStatus::InReview, $t->refresh()->status);
+    }
+
+    /* Reopen was taken away (user 2026-11-25): a Done task stays Done */
+    public function test_reviewer_accepts_and_done_cannot_be_reopened(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));
+        $auth = $this->task('Auth token refresh', 'gary');
+        $c = Livewire::test(TaskList::class, ['scope' => 'review']);
+        $c->call('open', 'accept', $auth->id)->assertSet('modal', 'accept')->call('save');
+        $this->assertSame(TaskStatus::Done, $auth->refresh()->status);
+
+        $c->call('open', 'reopen', $auth->id)->assertSet('modal', null)->assertDontSee('Reopen (send it back to them)');
+        $this->assertSame(TaskStatus::Done, $auth->refresh()->status);
+        $this->assertNotContains('reopen', array_column((new \App\Support\TaskRules($this->user('gan.siong.yi')))->actions($auth), 2));
+    }
+
+    public function test_return_the_work(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));
+        $auth = $this->task('Auth token refresh', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'review'])
+            ->call('open', 'return', $auth->id)->set('f.cat', 'Bugs found')->set('f.reason', 'Token expires too early')->call('save')
+            ->assertSet('modal', null);
+        $this->assertSame(TaskStatus::Rework, $auth->refresh()->status);
+        $this->assertSame(90, $auth->progress);
+    }
+
+    public function test_extension_request_and_approval(): void
+    {
+        $t = $this->task('Search API', 'gary');
+        $this->actingAs($this->user('gary'));
+        Livewire::test(TaskList::class, ['scope' => 'mine'])
+            ->call('open', 'ext', $t->id)->set('f.days', '40')->set('f.details', 'Need more time')->call('save')->assertSet('err', 'Extra days must be between 1 and 30.')
+            ->set('f.days', '3')->call('save')->assertSet('modal', null);
+        $this->assertNotNull($t->refresh()->pendingExtension);
+
+        $this->actingAs($this->user('gan.siong.yi'));
+        $due = $t->due_date->copy()->addDays(3)->toDateString();
+        Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'extDecide', $t->id)->call('save', 'approve')->assertSet('modal', null);
+        $this->assertSame($due, $t->refresh()->due_date->toDateString());
+    }
+
+    /* 🚩 Flag (user 2026-11-25): Record delay / blocker is gone — the PM flags with the same two fields as staff */
+    public function test_the_pm_flags_and_clears_it_and_record_delay_is_gone(): void
+    {
+        $t = $this->task('API endpoints', 'gary');
+        $this->actingAs($this->user('gan.siong.yi'));
+        $c = Livewire::test(TaskList::class, ['scope' => 'review']);
+        $a = array_column($c->instance()->rules->actions($t), 2);
+        $this->assertContains('block', $a);
+        $this->assertNotContains('delay', $a);
+        $c->call('open', 'delay', $t->id)->assertSet('modal', null);   // the old popup is refused
+
+        $was = $t->status;
+        $c->call('open', 'block', $t->id)->assertSee('Cause')->assertSee('What happened')
+            ->assertDontSee('Responsible (caused the delay)')->assertDontSee('Date it happened')->assertDontSee('Flag this task?')
+            ->set('f.cat', 'Incomplete or wrong work')->set('f.note', 'Waiting for the payment gateway keys')->call('save')->assertSet('modal', null);
+        $this->assertSame($was, $t->refresh()->status);
+        $this->assertTrue($t->isFlagged());
+        $this->assertDatabaseMissing('task_delays', ['task_id' => $t->id]);
+
+        // Gary did not raise it and is not a lead: he cannot clear it, but he keeps working (Request extension stays)
+        $this->actingAs($this->user('gary'));
+        $this->assertNotContains('unblock', array_column(Livewire::test(TaskList::class, ['scope' => 'mine'])->instance()->rules->actions($t->refresh()), 2));
+        $this->assertContains('ext', array_column(Livewire::test(TaskList::class, ['scope' => 'mine'])->instance()->rules->actions($t), 2));
+        $this->actingAs($this->user('gan.siong.yi'));
+        Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'unblock', $t->id)->call('save')->assertSet('modal', null);
+        $this->assertFalse($t->refresh()->isFlagged());
+    }
+
+    /* 2026-11-24: History in View task is closed by default; a Back button on every page but home */
+    public function test_history_switch_and_back_button(): void
+    {
+        $t = $this->task('API endpoints', 'gary');
+        $this->actingAs($this->user('gan.siong.yi'));
+        \App\Models\ActivityLog::create(['project_id' => $t->project_id, 'task_id' => $t->id, 'action' => 'Started', 'detail' => $t->name]);   // so History shows
+
+        // View task: History is behind a switch that starts off
+        $html = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'view', $t->id)->html();
+        $this->assertStringContainsString('aria-label="Show history"', $html);
+        $this->assertMatchesRegularExpression('/<ol x-show="open" style="display:none/', $html);
+
+        // Back = one level up (2026-11-24): a project page goes to Projects & Campaigns; menu pages have no Back
+        $this->get(route('project', $t->project))->assertSee('class="icon-btn bd back-btn" href="'.route('work').'"', false);
+        $this->get('/work')->assertDontSee('aria-label="Back to the previous page"', false);
+        $this->get('/my-tasks')->assertDontSee('aria-label="Back to the previous page"', false);
+        $this->get('/overview')->assertDontSee('aria-label="Back to the previous page"', false);
+    }
+
+    public function test_edit_task(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));
+        $t = $this->task('Search API', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'review'])
+            ->call('open', 'edit', $t->id)->set('f.name', 'Search API v2')->call('save')->assertSet('err', 'Fill in "Reason for the change".')
+            ->set('f.reason', 'Clearer name')->call('save')->assertSet('modal', null);
+        $this->assertSame('Search API v2', $t->refresh()->name);
+    }
+
+    /* Edit task (user 2026-11-25): "Reviewer" is now "PIC" (only the project's PICs) and Assigned to follows the PIC's department. */
+    public function test_edit_task_pic_and_assigned_to_follow_the_rule(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));
+        $t = $this->task('Search API', 'gary');
+        $p = $t->project;
+        $dept = \App\Models\User::with('employee')->find($t->reviewer_id)->employee?->department_id;
+        $outsider = \App\Support\Org::staff()->first(fn ($u) => $u->employee->department_id && $u->employee->department_id !== $dept);
+
+        $c = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'edit', $t->id)
+            ->assertSeeInOrder(['Task name', 'Milestone', 'PIC', 'Due date', 'Priority', 'Assigned to']);
+        $i = $c->instance();
+        $this->assertTrue($i->picOptions->pluck('id')->every(fn ($id) => in_array($id, $p->roleIds('pic'), true) || $id === $t->reviewer_id));
+        $this->assertTrue($i->assigneeOptions->every(fn ($o) => $o['id'] === $t->assignee_id
+            || \App\Models\User::with('employee')->find($o['id'])->employee->department_id === $dept));
+
+        // not a PIC of this project → refused; someone from another department → refused
+        $c->set('f.reason', 'Move it')->set('f.rev', (string) $outsider->id)->call('save')->assertSet('err', 'Pick the PIC from the list (one of this project\'s PICs).');
+        $c->set('f.rev', (string) $t->reviewer_id)->set('f.who', (string) $outsider->id)->call('save')->assertSet('err', 'Assigned to must be someone in the PIC\'s department.');
+        $this->assertSame($p->tasks()->find($t->id)->assignee_id, $t->assignee_id);
+    }
+
+    public function test_staff_cannot_open_popups_on_other_peoples_tasks(): void
+    {
+        $this->actingAs($this->user('ivan'));
+        $t = $this->task('Search API', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'edit', $t->id)->assertSet('modal', null);
+    }
+
+    public function test_select_all_and_bulk_start(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $c = Livewire::test(TaskList::class, ['scope' => 'mine'])->call('selectPage', true);
+        $this->assertCount(6, $c->get('sel'));
+        $c->call('bulkOpen', 'start');
+        $this->assertSame(TaskStatus::InProgress, $this->task('Search API', 'gary')->status);
+        $c->assertSet('sel', []);
+    }
+}

@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMS-live Database Upgrade Guide</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Print-only runbook (A4 portrait). PMS-live blues; green / amber / red only for safe / careful / risky. */
+:root { --ink:#14233f; --muted:#5b6b86; --line:#dbe6f5; --soft:#f4f8fd; --navy:#1c3358;
+  --ok:#0b6f62; --ok-bg:#d9f4ee; --warn:#8a5a00; --warn-bg:#fff1cf; --bad:#b42323; --bad-bg:#fde4e4;
+  --font:'Inter', system-ui, sans-serif; --mono:'JetBrains Mono', Consolas, monospace; color-scheme: light; }
+@page { size: A4 portrait; margin: 13mm 12mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 11px/1.55 var(--font); }
+h1 { font-size: 24px; margin: 0 0 4px; line-height: 1.2; }
+h2 { font-size: 16px; margin: 0; line-height: 1.25; display: flex; gap: 10px; align-items: center; }
+h3 { font-size: 12.5px; margin: 0; }
+p { margin: 0; }
+code { font-family: var(--mono); font-size: .88em; }
+.n { font: 700 11.5px/1 var(--mono); color: #fff; background: var(--navy); border-radius: 5px; padding: 4px 7px; }
+.sub { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+section.page { break-before: page; margin-top: 0; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; break-inside: avoid; display: flex; flex-direction: column; gap: 5px; }
+.box.note { background: #fffaf0; border-color: #f0d58a; }
+.v { display: grid; grid-template-columns: 82px 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; break-inside: avoid; }
+.tag { display: inline-block; font: 700 10px/1 var(--font); padding: 5px 7px; border-radius: 6px; text-align: center; white-space: nowrap; }
+.ok { color: var(--ok); background: var(--ok-bg); } .warn { color: var(--warn); background: var(--warn-bg); } .bad { color: var(--bad); background: var(--bad-bg); }
+table { width: 100%; border-collapse: collapse; font-size: 10.3px; }
+th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+th { font-size: 9.3px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--soft); }
+tr { break-inside: avoid; }
+pre { margin: 0; font: 9.6px/1.5 var(--mono); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; break-inside: avoid; }
+ul, ol { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 10.5px; }
+.facts b { color: var(--ink); }
+.check { list-style: none; padding-left: 0; }
+.check li { display: block; position: relative; padding-left: 22px; }
+.check li::before { content: ""; position: absolute; left: 0; top: 2px; width: 11px; height: 11px; border: 1.5px solid var(--muted); border-radius: 3px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.foot { margin-top: 16px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9.5px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PMS-live Database Upgrade and Migration Guide</h1>
+  <p class="sub">What happens to our data when we upgrade, downgrade, or move the database to another server or another engine (MariaDB ⇄ MySQL), and the safe way to do each one.</p>
+  <div class="facts" style="margin-top:6px"><span>Current local database: <b>MariaDB 10.11.16</b> (XAMPP)</span><span><b>51</b> tables · <b>88</b> foreign keys</span><span>App: Laravel 13 · uploaded files in <code>storage/app/private</code></span><span>Prepared 23 Nov 2026</span></div>
+</header>
+
+<section>
+  <h2>Summary</h2>
+  <div class="v"><span class="tag ok">SAFE</span><div><b>Changing the version does not delete data by itself.</b> Data is lost or damaged only by the <i>method</i>: copying the raw data folder between versions, exporting while users are still writing, an import that fails half way and nobody notices, or deleting the old copy before checking the new one.</div></div>
+  <div class="v"><span class="tag ok">SAFE</span><div><b>Small updates in the same series</b> (MariaDB 10.11.16 → 10.11.20) are done in place. Back up first.</div></div>
+  <div class="v"><span class="tag warn">CAREFUL</span><div><b>Major upgrades</b> (MySQL 8.3 → 8.4, MariaDB 10.11 → 11.x) are supported in place, but defaults and query plans can change. Try them on a copy and run the tests first.</div></div>
+  <div class="v"><span class="tag bad">RISKY</span><div><b>Downgrades</b> (newer → older) and <b>engine switches</b> (MariaDB ⇄ MySQL) cannot be done in place. Use a logical export (dump) and import into an empty database, then compare row counts.</div></div>
+  <div class="v"><span class="tag bad">DECIDE</span><div><b>MySQL 8.3 reached end of support on 30 Apr 2024.</b> Recommendation: use <b>MariaDB 10.11 LTS everywhere</b> (local, test, live). Local already runs it, so no conversion is needed. If MySQL is required, use <b>8.4 LTS</b>.</div></div>
+</section>
+
+<section>
+  <h2><span class="n">1</span>Versions in scope</h2>
+  <table>
+    <thead><tr><th>Version</th><th>Type</th><th>Released</th><th>Supported until</th><th>Advice</th></tr></thead>
+    <tbody>
+      <tr><td><b>MariaDB 10.11</b></td><td>LTS</td><td>16 Feb 2023</td><td><b>16 Feb 2028</b></td><td><span class="tag ok">USE</span> local is 10.11.16, latest 10.11.20</td></tr>
+      <tr><td>MySQL 8.4</td><td>LTS</td><td>30 Apr 2024</td><td>30 Apr 2029 (extended 30 Apr 2032)</td><td>Use only if MySQL is required</td></tr>
+      <tr><td>MySQL 8.3</td><td>Innovation (short-term)</td><td>16 Jan 2024</td><td><b>30 Apr 2024 (ended)</b></td><td><span class="tag bad">AVOID</span> no security fixes</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">Dates from endoflife.date, checked 23 Nov 2026.</p>
+</section>
+
+<section>
+  <h2><span class="n">2</span>The four situations</h2>
+  <table>
+    <thead><tr><th>Situation</th><th>Example</th><th>In place?</th><th>Risk</th><th>How to do it</th></tr></thead>
+    <tbody>
+      <tr><td><b>Minor update</b> (same series)</td><td>MariaDB 10.11.16 → 10.11.20</td><td>Yes</td><td><span class="tag ok">LOW</span></td><td>Back up → update → run <code>mariadb-upgrade</code> → open the app and test</td></tr>
+      <tr><td><b>Major upgrade</b></td><td>MySQL 8.3 → 8.4; MariaDB 10.11 → 11.4</td><td>Yes (supported)</td><td><span class="tag warn">MEDIUM</span></td><td>Upgrade a <b>copy</b> first, run the full test suite, read the release notes, then upgrade live</td></tr>
+      <tr><td><b>Downgrade</b> (newer → older)</td><td>MySQL 8.4 → 8.3; MariaDB 11.4 → 10.11</td><td><b>No</b></td><td><span class="tag bad">HIGH</span></td><td>Export (dump) from the newer server → import into an <b>empty</b> database on the older one</td></tr>
+      <tr><td><b>Move server / switch engine</b></td><td>Local → live host; MariaDB ⇄ MySQL</td><td><b>Never copy the data folder</b></td><td><span class="tag warn">MEDIUM</span></td><td>Dump and import into an empty database. Our schema works on both engines; switching engine needs two small edits (step 6)</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">3</span>What really causes data loss, and how to prevent it</h2>
+  <table>
+    <thead><tr><th>#</th><th>Cause</th><th>What goes wrong</th><th>Prevention</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Copying the raw <code>data</code> folder to a different version or engine</td><td>The server will not start, or tables are damaged</td><td>Always use a logical dump</td></tr>
+      <tr><td>2</td><td>Exporting while people are still using the app</td><td>The export misses the last changes</td><td><code>php artisan down</code> first; dump with <code>--single-transaction</code></td></tr>
+      <tr><td>3</td><td>Import stops half way and nobody notices</td><td>Some tables are missing rows</td><td>Compare <code>COUNT(*)</code> for every table on both sides</td></tr>
+      <tr><td>4</td><td>Servers use different time zones</td><td><code>created_at</code> values shift by hours (see section 6)</td><td>Fix the DB connection time zone to UTC before go-live</td></tr>
+      <tr><td>5</td><td>Uploaded files are forgotten</td><td>Requirement files and prerequisite files are missing</td><td>Copy <code>storage/app/private</code> together with the database</td></tr>
+      <tr><td>6</td><td>Old copy deleted before checking the new one</td><td>No way back if something is wrong</td><td>Keep the old database and the dump until the new one is verified</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">4</span>Safe procedure (upgrade, downgrade or move)</h2>
+  <ol>
+    <li><b>Back up, and prove the backup restores</b> (restore it into a scratch database once).</li>
+    <li><b>Stop writes:</b> put the app in maintenance mode.
+<pre>php artisan down</pre></li>
+    <li><b>Export the data</b> (local XAMPP on Windows; on a Linux host use <code>mariadb-dump</code> or <code>mysqldump</code> with the same options):
+<pre>D:\Users\lcw\xampp\mysql\bin\mysqldump.exe -u root --single-transaction --routines --triggers --hex-blob ^
+    --default-character-set=utf8mb4 pms &gt; pms-before-move.sql</pre></li>
+    <li><b>Copy the uploaded files:</b> the whole <code>storage/app/private</code> folder.</li>
+    <li><b>Create an empty database</b> with the same character set as the app:
+<pre>CREATE DATABASE pms_live CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;</pre></li>
+    <li><b>Load it</b>, depending on the target:
+      <ul>
+        <li><b>Same engine (any version):</b> import the dump directly.
+<pre>mariadb -u USER -p pms_live &lt; pms-before-move.sql</pre></li>
+        <li><b>MariaDB → MySQL:</b> recent MariaDB dumps start with the line <code>/*M!999999\- enable the sandbox mode */</code>, which the MySQL client rejects. Delete that first line, then import. JSON columns arrive as <code>LONGTEXT</code> with a <code>json_valid</code> check, which Laravel reads the same way.</li>
+        <li><b>MySQL → MariaDB:</b> dump one database without <code>--databases</code>, so the file has no <code>CREATE DATABASE</code> line (MySQL writes a MySQL-only <code>ENCRYPTION</code> option there). Create the database yourself (step 5), then import.</li>
+        <li><b>Do not</b> run <code>php artisan migrate</code> on the target before importing: migrations already insert roles, permissions and the <code>migrations</code> list, and the import would then fail on duplicate rows.</li>
+        <li>After importing, <code>php artisan migrate:status</code> must show every migration as <b>Ran</b>.</li>
+      </ul></li>
+    <li><b>Compare row counts</b> for every table on both sides (they must match):
+<pre>SELECT table_name, table_rows FROM information_schema.tables WHERE table_schema = 'pms_live';   -- estimate
+SELECT COUNT(*) FROM tasks;   -- exact, repeat for the important tables</pre></li>
+    <li><b>Point the app at the new database</b> (<code>.env</code>: <code>DB_CONNECTION</code>, <code>DB_HOST</code>, <code>DB_DATABASE</code>), clear caches, bring it back:
+<pre>php artisan config:clear
+php artisan up</pre></li>
+    <li><b>Test:</b> sign in as staff and as a client, open a project and a campaign, check that dates and times are right, download one uploaded file.</li>
+    <li><b>Keep the old database and the dump</b> until the new one has run without problems for a while.</li>
+  </ol>
+  <p class="sub">Primary keys and their counters are carried over by the dump: ids keep their numbers and new rows continue after the highest id.</p>
+</section>
+
+<section>
+  <h2><span class="n">5</span>MariaDB 10.11 vs MySQL 8.3 in PMS-live</h2>
+  <div class="cols">
+    <div class="box">
+      <h3><span class="tag ok">CHECKED, NO PROBLEM</span></h3>
+      <ul>
+        <li>Raw SQL in the code is standard only: <code>LOWER(name) = ?</code> and one <code>COUNT(*) … GROUP BY</code>.</li>
+        <li>JSON columns are read and written by PHP only; no JSON SQL functions. MySQL's binary JSON vs MariaDB's text JSON makes no difference.</li>
+        <li>Migrations use no engine-specific features (no full-text, generated columns or raw statements).</li>
+        <li>Laravel sets <code>utf8mb4</code> / <code>utf8mb4_unicode_ci</code> and strict mode on both connections.</li>
+        <li>Columns named <code>key</code> and <code>group</code> are reserved words, but Laravel always quotes them.</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3><span class="tag warn">WATCH</span></h3>
+      <ul>
+        <li><b>Time zone</b>: the main risk, see section 6.</li>
+        <li><b>MySQL 8 login method</b> (<code>caching_sha2_password</code>): PHP may fail to connect to a remote MySQL without SSL. Use SSL (<code>MYSQL_ATTR_SSL_CA</code>) or run the database on the same host.</li>
+        <li><b><code>DB_CONNECTION</code></b> must match the engine: <code>mariadb</code> or <code>mysql</code>.</li>
+        <li><b>Collation</b>: MySQL's default <code>utf8mb4_0900_ai_ci</code> does not exist in MariaDB. Always create the database with <code>utf8mb4_unicode_ci</code>.</li>
+        <li><b>Tests have never run on MySQL</b> (they run on SQLite, plus one check on MariaDB). Run the full suite on a MySQL copy before using it.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">6</span>Time zone: the one setting that can corrupt times</h2>
+  <div class="box">
+    <p><b>Found on our local server:</b> MariaDB uses the computer's time zone (<code>SYSTEM</code> = Asia/Singapore, UTC+8). The app runs in <code>UTC</code>. Laravel does not fix the database connection's time zone (no <code>timezone</code> setting in <code>config/database.php</code>).</p>
+    <p><b>Why it matters:</b> <code>TIMESTAMP</code> columns (<code>created_at</code>, <code>updated_at</code>, log times) are converted using the connection's time zone. <code>DATETIME</code> columns (<code>publish_at</code>, <code>locked_at</code>, <code>last_login_at</code>, go-live dates) are stored as written.</p>
+  </div>
+  <table>
+    <thead><tr><th>Step</th><th>Local server (UTC+8)</th><th>New server (UTC)</th></tr></thead>
+    <tbody>
+      <tr><td>App writes <code>created_at = 10:00</code></td><td>Stored internally as 02:00 UTC</td><td>—</td></tr>
+      <tr><td>Dump and import</td><td>Exported as 02:00 UTC</td><td>Imported as 02:00 UTC</td></tr>
+      <tr><td>App reads <code>created_at</code></td><td>10:00 ✔</td><td><b>02:00 ✘ (8 hours off)</b></td></tr>
+      <tr><td>App reads a <code>DATETIME</code> written as 10:00</td><td>10:00</td><td>10:00 (unchanged)</td></tr>
+    </tbody>
+  </table>
+  <div class="box">
+    <h3>Fix (before go-live, small config change, not done yet)</h3>
+<pre>// config/database.php, in both the 'mysql' and 'mariadb' connections
+'timezone' => '+00:00',   // every connection talks to the database in UTC, whatever the server's own time zone</pre>
+    <p>Decide it together with the app's display time zone (today <code>APP</code> time zone is UTC; Malaysia is UTC+8, and the Time report already counts hours wrongly because of it). Apply on a fresh database: existing local demo data written under UTC+8 would shift once.</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">7</span>Recommendations</h2>
+  <ol>
+    <li><b>One engine everywhere: MariaDB 10.11 LTS</b> for local, test and live. Then only take small updates (10.11.x).</li>
+    <li><b>Do not downgrade.</b> If it is unavoidable, use dump and import into an empty database.</li>
+    <li><b>Major upgrades</b> (for example to MariaDB 11.4 LTS) only after a trial on a copy with the full test suite.</li>
+    <li><b>Fix the database time zone to UTC</b> before go-live, and decide the app display time zone.</li>
+    <li><b>Daily automatic backups</b> of the database <i>and</i> <code>storage/app/private</code>; test a restore once a month.</li>
+    <li>If MySQL is required by the host: <b>8.4 LTS, not 8.3</b>; move with dump and import (section 4, step 6), then run the full test suite against it.</li>
+    <li>A brand-new live database with no data to move: create it empty (section 4, step 5) and run <code>php artisan migrate --force</code>.</li>
+  </ol>
+  <div class="box note">
+    <h3>Questions for the senior</h3>
+    <ol>
+      <li>Is live going to be MariaDB 10.11? Where is MySQL 8.3 used? It is out of support; can it be 8.4 LTS or MariaDB 10.11 instead?</li>
+      <li>Can we fix the database connection time zone to UTC (<code>'timezone' =&gt; '+00:00'</code>) and show times in Malaysia time (UTC+8)?</li>
+      <li>Who sets up the live server's backups (database + uploaded files), and is OPcache enabled in its PHP?</li>
+    </ol>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">8</span>Checklist (print and tick)</h2>
+  <div class="cols">
+    <ul class="check">
+      <li>Backup taken and restore tested</li>
+      <li><code>php artisan down</code></li>
+      <li>Dump with <code>--single-transaction</code></li>
+      <li><code>storage/app/private</code> copied</li>
+      <li>Empty database created with <code>utf8mb4_unicode_ci</code></li>
+      <li>Import done; <code>migrate:status</code> shows all Ran</li>
+    </ul>
+    <ul class="check">
+      <li>Row counts match for every table</li>
+      <li><code>.env</code> updated; <code>php artisan config:clear</code></li>
+      <li>Time zone setting confirmed (dates and times look right)</li>
+      <li>Sign-in as staff and as client works; one file downloads</li>
+      <li><code>php artisan up</code></li>
+      <li>Old database and dump kept until verified</li>
+    </ul>
+  </div>
+</section>
+
+<p class="foot">PMS-live · 23 Nov 2026 · Related: docs/db-schema.md, docs/db-schema.sql, docs/reports/db-keys-indexes-versions.pdf · This guide changes nothing by itself; every step above is done by a person, after backup.</p>
+</body>
+</html>

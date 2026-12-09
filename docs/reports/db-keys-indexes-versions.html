@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMS-live DB Keys, Indexes and Versions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Print-only report (A4 portrait). Palette: PMS-live blues; red / amber / green only for good / watch / risk. */
+:root { --ink:#14233f; --muted:#5b6b86; --line:#dbe6f5; --soft:#f4f8fd; --accent:#1f6fe0; --navy:#1c3358;
+  --ok:#0b6f62; --ok-bg:#d9f4ee; --warn:#8a5a00; --warn-bg:#fff1cf; --bad:#b42323; --bad-bg:#fde4e4;
+  --font: 'Inter', 'Microsoft YaHei', 'PingFang SC', sans-serif; --mono: 'JetBrains Mono', Consolas, monospace; color-scheme: light; }
+@page { size: A4 portrait; margin: 13mm 12mm; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 11.5px/1.6 var(--font); }
+h1 { font-size: 24px; margin: 0 0 4px; line-height: 1.2; }
+h2 { font-size: 17px; margin: 0; line-height: 1.25; display: flex; gap: 10px; align-items: center; }
+h3 { font-size: 13px; margin: 0; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.88em; }
+.n { font: 700 12px/1 var(--mono); color: #fff; background: var(--navy); border-radius: 5px; padding: 4px 7px; }
+.sub { color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 9px; margin-top: 16px; }
+section.page { break-before: page; margin-top: 0; }
+.box { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; break-inside: avoid; }
+.verdicts { display: grid; gap: 8px; }
+.v { display: grid; grid-template-columns: 74px 1fr; gap: 10px; align-items: start; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; break-inside: avoid; }
+.tag { font: 700 10.5px/1 var(--font); padding: 5px 7px; border-radius: 6px; text-align: center; }
+.tag.ok { color: var(--ok); background: var(--ok-bg); } .tag.warn { color: var(--warn); background: var(--warn-bg); } .tag.bad { color: var(--bad); background: var(--bad-bg); }
+table { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+th, td { text-align: left; vertical-align: top; padding: 5px 7px; border-bottom: 1px solid var(--line); }
+th { font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); background: var(--soft); }
+tr { break-inside: avoid; }
+td code { white-space: nowrap; }
+pre { margin: 0; font: 10px/1.5 var(--mono); background: var(--soft); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; white-space: pre-wrap; break-inside: avoid; }
+ul, ol { margin: 0; padding-left: 18px; display: grid; gap: 3px; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: 11px; }
+.facts b { color: var(--ink); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.foot { margin-top: 18px; padding-top: 8px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>PMS-live 数据库：Primary Key、Index、版本</h1>
+  <p class="sub">回答 3 个问题：① PK 是不是全部 <code>BIGINT UNSIGNED AUTO_INCREMENT</code>、从几号开始；② 要加哪些 index 让筛选、数字徽章、分页够快；③ MariaDB 10.11 / MySQL 8.3 换版本会不会掉资料。</p>
+  <div class="facts" style="margin-top:6px"><span>资料来源：本地数据库 <b>MariaDB 10.11.16</b>（只读）</span><span><b>51</b> 个表 · <b>88</b> 个 FK</span><span>实测 <b>15</b> 个页面、<b>660</b> 个 SELECT，逐一 <code>EXPLAIN</code></span><span>2026-11-23</span><span>⚠️ 这份只是报告：<b>没有改任何程序、没有建 migration</b></span></div>
+</header>
+
+<section>
+  <h2>结论</h2>
+  <div class="verdicts">
+    <div class="v"><span class="tag ok">✔ 已做到</span><div><b>PK：44 个表是 <code>id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY</code>（所有业务表都在里面），51 个表全部是 InnoDB。</b>另外 7 个是 Laravel 系统表或连接表，本来就不需要数字 id（见第 1 节）。View / Edit / Accept / Return / Reopen 用 <code>WHERE id = ?</code>，实测 EXPLAIN 是 <code>const</code>：直接用 clustered index 找到那一行，是最快的方式。<b>PK 从 1 开始，每次 +1。</b></div></div>
+    <div class="v"><span class="tag ok">✔ 大部分有</span><div><b>Index：88 个 FK 栏位全部都有 index</b>，另外还有 14 个组合 / 单栏 index 和全部 UNIQUE。建议<b>再加 12 个组合 index</b>（第 2.3 节，还没加，要你 OK 才建 migration）。</div></div>
+    <div class="v"><span class="tag warn">! 更要紧</span><div><b>资料变多时，最慢的不会是 index，而是 2 个程序写法：</b>① Audit log 把<b>全部</b>纪录读进 PHP 才分页（index 帮不上）；② 很多重复的小查询（N+1），例如 PM 打开 My tasks 跑了 <b>156</b> 个查询。修这两个比加 index 有用（第 2.5 节）。</div></div>
+    <div class="v"><span class="tag bad">✘ 不要用</span><div><b>MySQL 8.3 已经在 2024-04-30 停止支援</b>（它是 Innovation 版本，不是 LTS）。建议<b>全部用 MariaDB 10.11</b>（LTS，支援到 2028-02-16）。你本地已经是 10.11，<b>不用转换，没有掉资料的风险</b>。换版本本身不会删资料，危险在「搬资料的方法」（第 3 节）。</div></div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="n">1</span>Primary Key（PK）</h2>
+  <div class="box">
+    <h3>44 个表：<code>id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY</code></h3>
+    <p class="sub" style="margin-top:4px">users · roles · permissions · passkeys · remember_tokens · login_histories · security_logs · departments · employees · teams · team_members · clients · client_contacts · brands · brand_domains · projects · project_members · milestones · tasks · task_updates · task_submissions · task_extensions · task_delays · campaigns · campaign_members · campaign_features · campaign_brands · campaign_rollouts · rollout_user · rollout_requirements · rollout_logs · work_links · work_requirements · prerequisites · prerequisite_files · project_templates · prerequisite_templates · feature_library · system_settings · activity_logs · audit_logs · user_notifications · jobs · failed_jobs</p>
+  </div>
+  <table>
+    <thead><tr><th>另外 7 个表</th><th>PK</th><th>为什么这样是对的</th></tr></thead>
+    <tbody>
+      <tr><td><code>permission_role</code></td><td><code>(role_id, permission_id)</code></td><td>连接表：两个 id 合起来就是唯一的，不需要自己的 id。也是 clustered index，一样快。</td></tr>
+      <tr><td><code>sessions</code></td><td><code>id VARCHAR</code></td><td>Laravel 的登录 session，id 是随机字串（不能用 1、2、3，否则可以被猜到）。</td></tr>
+      <tr><td><code>cache</code>、<code>cache_locks</code></td><td><code>key VARCHAR</code></td><td>Laravel cache，用名字找资料。</td></tr>
+      <tr><td><code>password_reset_tokens</code></td><td><code>email VARCHAR</code></td><td>Laravel 忘记密码，一个 email 一笔。</td></tr>
+      <tr><td><code>job_batches</code></td><td><code>id VARCHAR</code></td><td>Laravel 排队工作，id 是 UUID。</td></tr>
+      <tr><td><code>migrations</code></td><td><code>id INT UNSIGNED AUTO_INCREMENT</code></td><td>Laravel 记录跑过的 migration，只有几十笔，INT 已经够。</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">这 7 个表没有被 View / Edit / Accept / Return / Reopen 这些按钮用到。</p>
+
+  <div class="two">
+    <div class="box">
+      <h3>为什么 PK 这样最快（InnoDB clustered index）</h3>
+      <ul>
+        <li>InnoDB 的资料<b>就是照 PK 排好存的</b>，用 <code>id</code> 找一行 = 直接走到那一页。</li>
+        <li>其他 index 后面都会自动带着 PK，所以 <code>(task_id)</code> 其实等于 <code>(task_id, id)</code>。</li>
+        <li>实测：按 id 找一行的查询，EXPLAIN 是 <code>const</code> / <code>eq_ref</code>（最快的两种）。</li>
+        <li>数字 id 一直往上加，新资料都写在最后面，写入也快。</li>
+      </ul>
+    </div>
+    <div class="box">
+      <h3>PK 从几号开始？</h3>
+      <ul>
+        <li><b>从 1 开始，每次 +1</b>（服务器设定 <code>auto_increment_increment = 1</code>、<code>auto_increment_offset = 1</code>，已查过）。</li>
+        <li>现在下一个号码：users <b>61</b> · tasks <b>24</b> · projects <b>8</b> · campaigns <b>2</b> · brand tasks <b>21</b> · login_histories <b>90</b>。</li>
+        <li><b>删掉的号码不会再用</b>，中间有跳号是正常的（例如存档失败、资料被删）。</li>
+        <li>重开服务器号码不会倒退；用 dump 搬资料时，号码也会一起带过去。</li>
+        <li>BIGINT UNSIGNED 最大 18,446,744,073,709,551,615，永远用不完。</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="page">
+  <h2><span class="n">2</span>Index（筛选、排序、数字徽章、分页）</h2>
+  <h3>2.1 现在已经有的</h3>
+  <ul>
+    <li><b>全部 88 个 FK 栏位都有 index</b>（Laravel 建 FK 时自动建）：<code>tasks.project_id</code>、<code>assignee_id</code>、<code>reviewer_id</code>、<code>milestone_id</code>、<code>task_updates.task_id</code>、<code>campaign_rollouts.campaign_id</code>…</li>
+    <li>组合 / 单栏：<code>tasks(assignee_id, status)</code>（My tasks）· <code>tasks(due_date)</code> · <code>projects(status)</code> · <code>campaigns(status)</code> · <code>campaign_rollouts(stage)</code> · <code>activity_logs(project_id, created_at)</code> · <code>audit_logs(action, created_at)</code> · <code>audit_logs(user_id, created_at)</code> · <code>login_histories(event, created_at)</code> · <code>login_histories(user_id, created_at)</code> · <code>user_notifications(user_id, read_at)</code>（铃铛数字）· <code>remember_tokens(user_id, expires_at)</code> · <code>security_logs(user_id, created_at)</code> · <code>users(account_type)</code> + 全部 UNIQUE（username、email、staff_no…）。</li>
+  </ul>
+
+  <h3>2.2 实测结果</h3>
+  <p>用 staff、PM、System Admin、client 4 种账号打开 15 个页面，抓到 143 种 SELECT，逐一 <code>EXPLAIN</code>：</p>
+  <ul>
+    <li>每一个用 FK 筛选的查询，都<b>有合适的 index 可以用</b>（EXPLAIN 的 <code>possible_keys</code> 有它）。</li>
+    <li>有些现在是 <code>ALL</code>（整个表扫过），原因是<b>表太小</b>（例如 tasks 只有 23 笔），MariaDB 判断扫过去比较快。资料变多后，它会<b>自动改用 index</b>，不用改程序。</li>
+    <li>真正没有 index 可用的只有 <code>select * from projects</code> / <code>campaigns</code>（Work 列表故意全部读出来，见 2.5）。</li>
+  </ul>
+
+  <h3>2.3 建议再加的 12 个 index（还没加）</h3>
+  <table>
+    <thead><tr><th>表</th><th>新 index</th><th>画面上哪里用到</th></tr></thead>
+    <tbody>
+      <tr><td><code>tasks</code></td><td><code>(reviewer_id, status)</code></td><td>My tasks「Tasks you review」、Review 的数字、铃铛</td></tr>
+      <tr><td><code>tasks</code></td><td><code>(project_id, status, due_date)</code></td><td>项目 Tasks tab 的 status 筛选 + 按 due date 排序、项目进度数字</td></tr>
+      <tr><td><code>tasks</code></td><td><code>(status, due_date)</code></td><td>Overview / 铃铛的「Late」「Due within 2 days」</td></tr>
+      <tr><td><code>task_extensions</code></td><td><code>(task_id, status)</code></td><td>每个任务有没有 Pending 的 extension（Review extension 按钮）</td></tr>
+      <tr><td><code>projects</code></td><td><code>(is_archived, status)</code></td><td>Work tabs（Archive / On hold / Completed）、Overview 数字</td></tr>
+      <tr><td><code>campaigns</code></td><td><code>(is_archived, status)</code></td><td>同上；client 的 Dashboard / Projects &amp; Campaigns</td></tr>
+      <tr><td><code>campaign_rollouts</code></td><td><code>(campaign_id, stage)</code></td><td>Campaign grid 的 Status 筛选、各 stage 的数字</td></tr>
+      <tr><td><code>activity_logs</code></td><td><code>(campaign_id, created_at)</code></td><td>Campaign 的 Activity tab（按时间排）</td></tr>
+      <tr><td><code>activity_logs</code></td><td><code>(task_id, created_at)</code></td><td>任务 View 里的历史</td></tr>
+      <tr><td><code>audit_logs</code></td><td><code>(created_at)</code></td><td>Audit log 预设「最新在上面」+ 分页（要配合 2.5 的修改）</td></tr>
+      <tr><td><code>login_histories</code></td><td><code>(created_at)</code></td><td>Audit log 里的 Sign-in 纪录 + 日期筛选</td></tr>
+      <tr><td><code>user_notifications</code></td><td><code>(user_id, created_at)</code></td><td>铃铛清单「最新在上面」</td></tr>
+    </tbody>
+  </table>
+  <p class="sub"><b>不加的：</b><code>priority</code> 单独一个 index 没用（只有 urgent / normal / low 3 种值，MariaDB 不会用它），所以只放在组合 index 后面。<code>created_by</code>：tasks 没有这个栏位；projects / campaigns 的 <code>opened_by</code> 已经有 FK index。组合 index 的规则：<b>从最左边开始才用得到</b>，所以 <code>(project_id, status, due_date)</code> 也能服务「只按 project_id 找」。</p>
+</section>
+
+<section class="page">
+  <h3>2.4 会怎么加（建议的 Laravel migration，<u>还没建</u>）</h3>
+<pre>// database/migrations/2026_11_24_000001_add_list_indexes.php  (proposal)
+Schema::table('tasks', function (Blueprint $t) {
+    $t->index(['reviewer_id', 'status'], 'tasks_reviewer_status_index');
+    $t->index(['project_id', 'status', 'due_date'], 'tasks_project_status_due_index');
+    $t->index(['status', 'due_date'], 'tasks_status_due_index');
+});
+Schema::table('task_extensions', fn (Blueprint $t) => $t->index(['task_id', 'status'], 'task_extensions_task_status_index'));
+Schema::table('projects', fn (Blueprint $t) => $t->index(['is_archived', 'status'], 'projects_archived_status_index'));
+Schema::table('campaigns', fn (Blueprint $t) => $t->index(['is_archived', 'status'], 'campaigns_archived_status_index'));
+Schema::table('campaign_rollouts', fn (Blueprint $t) => $t->index(['campaign_id', 'stage'], 'campaign_rollouts_campaign_stage_index'));
+Schema::table('activity_logs', function (Blueprint $t) {
+    $t->index(['campaign_id', 'created_at'], 'activity_logs_campaign_created_index');
+    $t->index(['task_id', 'created_at'], 'activity_logs_task_created_index');
+});
+Schema::table('audit_logs', fn (Blueprint $t) => $t->index('created_at', 'audit_logs_created_at_index'));
+Schema::table('login_histories', fn (Blueprint $t) => $t->index('created_at', 'login_histories_created_at_index'));
+Schema::table('user_notifications', fn (Blueprint $t) => $t->index(['user_id', 'created_at'], 'user_notifications_user_created_index'));
+// down(): dropIndex() for each name above</pre>
+  <p>同样的 SQL（MariaDB 10.11 和 MySQL 8.x 都能跑）：</p>
+<pre>ALTER TABLE tasks ADD INDEX tasks_reviewer_status_index (reviewer_id, status),
+                  ADD INDEX tasks_project_status_due_index (project_id, status, due_date),
+                  ADD INDEX tasks_status_due_index (status, due_date);
+ALTER TABLE task_extensions   ADD INDEX task_extensions_task_status_index (task_id, status);
+ALTER TABLE projects          ADD INDEX projects_archived_status_index (is_archived, status);
+ALTER TABLE campaigns         ADD INDEX campaigns_archived_status_index (is_archived, status);
+ALTER TABLE campaign_rollouts ADD INDEX campaign_rollouts_campaign_stage_index (campaign_id, stage);
+ALTER TABLE activity_logs     ADD INDEX activity_logs_campaign_created_index (campaign_id, created_at),
+                              ADD INDEX activity_logs_task_created_index (task_id, created_at);
+ALTER TABLE audit_logs        ADD INDEX audit_logs_created_at_index (created_at);
+ALTER TABLE login_histories   ADD INDEX login_histories_created_at_index (created_at);
+ALTER TABLE user_notifications ADD INDEX user_notifications_user_created_index (user_id, created_at);</pre>
+  <p class="sub">流程照你的规则：建 migration → 先给你看 <code>php artisan migrate --pretend</code> → 你 OK → 备份 → 才真的跑。只加 index，<b>不改、不删任何资料</b>；资料少的时候几秒就建好。</p>
+
+  <h3>2.5 比加 index 更重要的 2 件事（程序写法）</h3>
+  <table>
+    <thead><tr><th>#</th><th>问题（实测）</th><th>资料变多会怎样</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><b>Audit log</b> 把全部 <code>audit_logs</code> + 全部 <code>login_histories</code> 读进 PHP，才筛选、分页</td><td>这两个表每天都在长（每次登入都一笔）。一年后可能几万笔，每次开页都全部读，<b>index 帮不上</b></td><td>改成在 SQL 里筛选 + <code>LIMIT</code> 分页，2.3 的 <code>created_at</code> index 才用得上。<b>优先做</b></td></tr>
+      <tr><td>2</td><td><b>重复的小查询（N+1）</b>：15 个页面里 <code>projects where id in (1)</code> 跑了 32 次；PM 的 My tasks 一页 <b>156</b> 个查询，项目 Tasks tab <b>110</b> 个</td><td>任务越多，查询数量越多，页面越慢</td><td>在 TaskList / Overview 一次先载入关联资料（eager loading <code>with('project', …)</code>），重复的查询就会合并成一个；改完再实测一次数量</td></tr>
+      <tr><td>3</td><td>Work 列表把全部 projects / campaigns 读出来，在 PHP 筛选分页</td><td>几百个项目没问题；上千个才会慢</td><td>先不用改，之后再看</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">另外：今天测到每个请求光启动 PHP 就要约 0.23 秒，开 OPcache 后约 0.025 秒（php.ini，正式 server 一定要开）。</p>
+</section>
+
+<section class="page">
+  <h2><span class="n">3</span>MariaDB 10.11 / MySQL 8.3：换版本会不会掉资料？</h2>
+  <table>
+    <thead><tr><th>版本</th><th>种类</th><th>推出</th><th>支援到</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr><td><b>MariaDB 10.11</b></td><td>LTS</td><td>2023-02-16</td><td><b>2028-02-16</b></td><td><span class="tag ok">用这个</span> 你本地就是 10.11.16（最新 10.11.20）</td></tr>
+      <tr><td>MySQL 8.4</td><td>LTS</td><td>2024-04-30</td><td>2029-04-30（延长到 2032-04-30）</td><td>如果一定要 MySQL，用这个</td></tr>
+      <tr><td>MySQL 8.3</td><td>Innovation（短期版）</td><td>2024-01-16</td><td><b>2024-04-30（已停止）</b></td><td><span class="tag bad">不要用</span> 已经没有安全更新</td></tr>
+    </tbody>
+  </table>
+  <p class="sub">日期来源：endoflife.date（2026-11-23 查）。</p>
+
+  <div class="box">
+    <h3>换版本会不会掉资料？</h3>
+    <ul>
+      <li><b>换版本本身不会删资料。</b>危险在「怎么搬」。</li>
+      <li><b>不能直接拿资料档（data folder）给另一个版本或另一种数据库开</b>：新版的资料档旧版开不了；MariaDB ⇄ MySQL 的资料档互不相通。直接拷资料夹 = 很可能开不起来或资料坏掉。</li>
+      <li>正确是用 <b>dump（导出成 SQL）→ 再导入</b>。可能出事的地方：
+        <ol>
+          <li>导入到一半出错没人发现 → 少了资料。<b>解法：导入后比对每个表的笔数。</b></li>
+          <li>Collation：MySQL 8 预设的 <code>utf8mb4_0900_ai_ci</code> MariaDB 不认得 → 导入失败。<b>我们的表全部是 <code>utf8mb4_unicode_ci</code>，两边都认得 ✔</b></li>
+          <li>JSON：MySQL 用二进位存、MariaDB 用文字存，dump 出来都是文字，两边都导得进去 ✔</li>
+          <li>TIMESTAMP 时区：dump 预设用 UTC 写出、导入，不会变 ✔（app 时区是另一个问题，上线清单已经有）</li>
+        </ol>
+      </li>
+      <li>我们的结构<b>没有用到 MySQL 独有或 MariaDB 独有的功能</b>，Laravel migration 两边都能跑（<code>.env</code> 的 <code>DB_CONNECTION=mariadb</code> 或 <code>mysql</code>）。</li>
+    </ul>
+  </div>
+
+  <div class="box">
+    <h3>建议的方法</h3>
+    <ol>
+      <li><b>本地、测试、正式全部用同一个：MariaDB 10.11。</b>本地已经是 → 不用转换，零风险。（10.11.16 → 10.11.20 是同一系列的小更新，安全）</li>
+      <li>正式环境：建空的数据库（<code>utf8mb4</code> / <code>utf8mb4_unicode_ci</code>），用 <code>php artisan migrate --force</code> 建表，<b>不要</b>用 SQL 档建。</li>
+      <li>如果要把本地资料搬上去：
+<pre>mariadb-dump --single-transaction --routines --triggers --hex-blob --default-character-set=utf8mb4 pms &gt; pms-YYYY-MM-DD.sql
+mariadb -u USER -p pms_live &lt; pms-YYYY-MM-DD.sql
+-- 然后每个表比对：SELECT COUNT(*) FROM 表名;  两边要一样</pre>
+        搬完先测试，<b>旧的那份留着不要删</b>，确认 OK 才算完成。</li>
+      <li><b>如果一定要用 MySQL：用 8.4 LTS，不要 8.3。</b>一样用 dump 整份导入（我们的结构两边都认得）：MariaDB 的 dump 第一行 <code>/*M!999999\- enable the sandbox mode */</code> 要先删掉，MySQL 才导得进。<b>不要</b>先跑 <code>migrate</code> 再导入，会因为 roles、permissions 重复而失败。导入后比对笔数、跑测试。（2026-11-23 更正）</li>
+      <li>每天自动备份，每个月试一次「用备份还原」，确定备份真的能用。</li>
+    </ol>
+  </div>
+  <div class="box" style="border-color:#f0d58a;background:#fffaf0">
+    <h3>❓ 请问 senior</h3>
+    <p>「正式环境用 MariaDB 10.11 对吗？MySQL 8.3 是用在哪里？8.3 在 2024-04-30 已经停止支援，如果主机一定要 MySQL，可以改成 8.4 LTS 吗？还有正式 server 的 PHP 有开 OPcache 吗？」</p>
+  </div>
+</section>
+
+<p class="foot">PMS-live · 2026-11-23 · 结构：docs/db-schema.md / db-schema.sql · 本报告没有改任何程序、migration 或资料。</p>
+</body>
+</html>

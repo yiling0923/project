@@ -1,0 +1,235 @@
+# PMS-live 进度
+
+## 登录系统（2026-11-20）✅ 完成
+详细说明见 [login-system.md](login-system.md)。
+- 员工和客户共用一个登录页，只用 username + 密码，登录后自动分辨类型（员工 → Overview，客户 → Requirements forms）
+- 2FA（TOTP + QR + recovery codes）、Forgot password（2026-11-21 起以 **email** 申请，token 有时效且只能用一次）、Remember me（只存 hash，30 天过期，可以撤销）
+- 密码错 **3 次 → Account 自动关掉**（2026-11-21 起，System Admin 例外）、停用的账号不能登录、第一次登录必须换密码（mock 的「Choose your password」）
+- 登录页拿掉了 demo 区，不显示任何 demo 账号或密码
+- 新表：roles、permissions、permission_role、departments、employees、clients、client_contacts、remember_tokens、login_histories、security_logs
+- 新页面：Overview（员工首页，照 mock）、Requirements forms（客户首页，照 mock，目前没有表单）、Forgot / Reset / Choose password
+- 测试：`php artisan test` → 56 passed（2026-11-22 全部页面一起：164 passed）
+
+## Phase 0（2026-11-20）✅
+- Laravel 13 + Livewire 4 + Flux + Fortify；当时用 MySQL 8.4.13（端口 3307），2026-11-22 起本地改用 XAMPP MariaDB（3306），见「本地设定」
+- My tasks 页面 + 所有弹窗
+
+## My profile（2026-11-22）✅ 照 mock 重做
+- 两张 mock 卡片（个人 / Job、Sign-in）+ Two-factor authentication、Remembered devices；Change password 弹窗（边打边检查现在的密码、Generate strong password）。详见 login-system.md。
+
+## System › Audit log、Access Roles（2026-11-22）✅
+- `/audit-log`：只读，照 mock（筛选、排序、详细抽屉、Export CSV）；登录 / 登出纪录也合并在里面。
+- `/access-roles`：每个角色的页面权限开关 + 每个动作的等级（Off / On / All / Own department / Only their own），可以 Reset to default；所有改动写进 Audit log。
+
+## Employees 完整版（2026-11-22）✅
+- `/employees`：照 mock 的表格（搜索、部门 / 职级 / **Status** / Account 筛选、点标题排序、分页）、team lead 的皇冠、**勾选 + 批量栏**（Export CSV、Account on、Account off — 自己的账号会跳过）、**Export CSV**、Quick view（Reports to、Type、Started 几年、Job description、「Reports to them」可以点）。
+- **Add employee**（`/employees/new`）：编号照 Global Settings 的格式、username 自动产生、账号开着 + 一次性临时密码弹窗（第一次登录必须换密码）。
+- **Edit employee**：加了 Reports to（不能绕成圈）、Employment type、Status、Start date、Job description。
+- **Import CSV**（`EmployeeImport`）：照 mock 的 13 栏格式、Blank template、上传 .csv、Column reference、Validate（新增 / 更新 / 有错误，每行写出原因）、Import（两轮：先建人 / 更新，再设 Reports to 和 group）、新人的临时密码只显示一次（Copy all）。安全上和 mock 不同的地方见 ui-standards #12。
+- 新栏位（migration 已跑在 MariaDB，跑之前备份 `D:\Users\lcw\pms-backups\pms-mariadb-before-teams-2026-11-22.sql`）：employees 的 `reports_to_id`、`employment_type`、`status`、`joined_on`、`job_description`；新表 `teams`、`team_members`。
+- 权限：照 Access Roles（Add / edit：All 或 Own department；Import：On；Account：On）。System Admin 和 Partner 不在列表里（照 mock）。
+- My profile 的 Job 卡片也显示 Status、Team、Reports to、Employment type、Started。
+
+## Teams、Organization Chart（2026-11-22）✅
+- `/teams`：每个 group 一张卡片（成员、team lead 皇冠、Reports to）；**New group / Edit group** 弹窗（名称、部门、每个人：In group · Team lead · Reports to）；直接在卡片上设 / 取消 team lead、移出 group、删除 group（都先问）。规则：Intern / Junior 1–2 不能当 team lead；一个人只能在一个 group（勾了会从旧的 group 移过来）；Reports to 不能绕成圈；**Product Team 固定**（不能改、删、再建）。谁能改：Access Roles 的「Manage groups and team leads」（All / Own department）。
+- `/org-chart`：两个 tab — **By department**（CEO → GM，每个部门：Head of Dept、各 group、Not in a group）和 **Reporting lines**（照 Reports to 画的树，缩放、Fit to width、拖拉移动、滚轮缩放、**Export PNG / JPG / PDF**，导出会写进 Audit log）。
+- 导出用的 library（`html-to-image`、`jspdf`）用 npm 装进项目（mock 是用 CDN），只有按 Export 才会载入；`npm audit` 0 个漏洞。
+
+## Clients（2026-11-22）✅
+- `/clients`：照 mock，每个 client 一张卡片（状态、note、Account manager、Campaigns、Brands、PICs）；搜索 client / brand / PIC。
+- **Add / Edit client**（名称不能重复、Account manager、Active / Inactive、note）；**Inactive 的 client，它的 PIC 不能登录**（已登录的也会被登出）。**Delete client**：只有 Inactive、要打公司名称确认 + 原因，brands 和 PIC 账号一起删除。
+- **Brands**：Add brand（brand + region，同一个 brand 同一个 region 只能属于一个 client）、**Manage domains**（Live / Staging / Other、Primary、domain / SSL 到期日，30 天内到期会显示 ⚠）、Edit brand、Remove brand。
+- **PICs**：Add PIC（临时密码只显示一次，第一次登录要换）、Edit PIC（名字、职称、email）、Reset password、Unlock、Remove（要先 switch off）。勾选后批量：Reset password、Unlock、Switch off、Switch on。
+- **客户跟员工一样用 username + 密码**（不用 mock 的 4 位数 PIN；同一套密码规则、错 3 次锁住）。你决定（2026-11-22），见 ui-standards #15。
+- 新表 `brands`、`brand_domains`（migration `2026_11_22_000003` **已在 MariaDB 跑**，之前备份 `D:\Users\lcw\pms-backups\pms-mariadb-before-brands-2026-11-22.sql`）；mock 的 9 个 brand 已加（`BrandsSeeder`）。
+- Campaigns 栏显示这个 client 的 brand 在哪些 campaign（紫色 chip，点了打开 campaign）。**还在 campaign 里的 brand 不能 Remove**，client 也不能 Delete（先从 campaign 拿掉）。
+
+## Templates（2026-11-22）✅
+- `/templates`：Project templates（rename、archive 要原因、restore）、Prerequisite templates（New / Edit：每行一个 item，最多 50 个）、Campaign features（add / rename / archive / restore，显示用在几个 campaign）。谁能改：Access Roles 的「Manage templates」。
+- 新表：`project_templates`、`prerequisite_templates`、`feature_library`（migration `2026_11_22_000004`）。Demo 资料在 `TemplatesSeeder`。
+
+## Projects & Campaigns（2026-11-22）✅
+- `/work`：项目 + campaign 一起列（6 个数字卡、10 个 tab、搜索 / client / manager 筛选、勾选批量、Export CSV、手机变卡片）、每行的 ⋯ 选单（confirm、edit、hold、restart、archive、restore、delete…）。
+- **New project**（选 template、PM / PIC / designer、prerequisites、requirements 链接和文件）→ `/projects/{id}`：Overview（阶段条、团队、staging / live 链接、requirements、prerequisites）、Milestones（列表 / timeline / roadmap）、Tasks（同 My tasks 的表格和弹窗）、Activity。Save as template。
+- **New campaign**（5 步：名称 → brands + 每个 brand 的 go-live / deadline → features → 谁拿哪个 feature → review + prerequisites）→ `/campaigns/{id}`：Overview（阶段、团队、日程）、**Brand tasks**（Grid / List、筛选、点格子打开右边抽屉：下一步 Start → Client testing（要 https 测试链接）→ Scheduled → Live、On hold、Move back、Edit details、History；`+` 快速加给另一个 brand（可以复制 requirements）；批量改状态 / 移日期 / 指派 / hold）、Activity。
+- **客户的 requirements form**：`/req/{id}`（员工和那个 brand 的 client PIC 都能开；每次 Save 存成新版本，旧版本不能改；Client testing 时客户可以「Looks good, approve」，客户再改会要重新 approve）。客户首页 `/portal` 列出自己 brand 的 campaign 和 brand tasks。
+- 文件放在 private disk，只能透过 `/work-files/...` 下载（会检查能不能看这个项目）。
+- 新表 / 新栏位：migration `2026_11_22_000005_create_work_tables.php`（projects 加栏位、campaigns、campaign_members / brands / features、campaign_rollouts、rollout_user、rollout_requirements、rollout_logs、work_requirements、prerequisites、prerequisite_files、work_links、user_notifications）。Demo campaign「Christmas Event」（20 个 brand tasks）在 `CampaignsSeeder`。
+- ❓ mock 没有「从 campaign 拿掉 brand task / feature」的按钮，所以没做。
+
+## Time report（2026-11-22）✅
+- `/time`：照 mock（每个任务从 Start 到 Submit 的工作时间，Mon–Fri 10:00–18:00，午餐 12–13）。CEO / GM / System Admin 看全部，Head of Dept 看自己部门，其他人只看自己。
+
+## 通知铃铛、menu 数字、Overview（2026-11-22）✅
+- 🔔（sidebar 上方；手机在页首）：红色数字 = **Waiting for you** + 没读的 **Updates**。按了打开面板（Esc 或点外面关闭），**Mark all as read**，点一项就打开那个东西（项目、campaign、brand task 抽屉、任务的 View 弹窗）并标成已读。
+- **Waiting for you** 是即时算的（`App\Support\Waiting`）：要 confirm 的项目、要 review 的任务、extension 申请、blocked、自己迟了 / 今天还没写 update、客户已 approve 要排 go-live、30 天内要 go-live 但没人的 brand task。**没人处理会往上报**：2 个工作天 → Head of Dept、3 → GM、5 → CEO。
+- **Updates** 存在 `user_notifications`（谁做了什么跟你有关，照 mock 的通知表）。Demo 资料：`NotificationsSeeder`。
+- Menu 数字：Overview = waiting for you、Projects & Campaigns = 要 confirm 的项目、My tasks = 迟了或今天还没写 update。
+- Overview 加上 mock 的 **Reminders**、**Waiting for my action** 数字卡、**Due soon**（含 brand tasks）、Coming up 的 **Go-live**、My projects 也列 campaign、Recent activity 也有 campaign。
+- 顺手修了一个旧 bug：任务表格每行的按钮 loop 盖掉了 `$modal`，有时打开的弹窗不对（例如按 View 却出现 Record delay）。
+
+## MariaDB 上线检查（2026-11-22）✅
+- 备份 `D:\Users\lcw\pms-backups\pms-mariadb-before-templates-work-2026-11-22.sql` → **migration 000004、000005 已在 MariaDB 跑** → 加了 mock 的 templates（`TemplatesSeeder`：3 + 2 + 9）→ 再备份 `pms-mariadb-after-templates-work-2026-11-22.sql`。
+- 决定（你，2026-11-22）：**Demo 的 Christmas Event campaign（`CampaignsSeeder`）和示范通知（`NotificationsSeeder`）不加进 MariaDB**，只在测试和本地 demo（SQLite）用。
+- MariaDB 检查：副本 database `pms_check` + `tests/Smoke/MariaDbCheckTest.php`（只在 `pms_check` 跑，做完还原）→ 4 passed。真的 server :8000 17 页都正常。
+- 报告：`docs/reports/PMS-golive-check-report-2026-11-22.pdf`（问题清单）、`docs/reports/PMS-steps-guide-2026-11-22.pdf`（步骤）。
+
+## Start button + Time used 照 mock（2026-11-24）🟡 代码 + 测试好了，migration 还没在 MariaDB 跑
+- **▶ Start**：Not started 只有 Start（不能写 update / submit）；In progress 没有 Start；**被退回 Rework 后再出现一次 Start**（还没按之前不会提醒「No update today」，状态还是红色 Rework）。只有自己的任务能按。批量 Start 也一样。
+- **计时**：新 table `task_time_logs`（`work` = Start → Submit；`blocked` = Blocked → Unblock，第 ② 步会用）。Time used = 所有 work 时间加起来，扣掉里面 blocked 的时间（Mon–Fri 10–12、13–18）。Review 等待的时间不算。My tasks、Task view、Time report 都用 `Task::usedMinutes()`。
+- 旧任务（没有 time log）照旧算法：started_at → submit。它们 Rework 再 Start 时，系统会先把旧的那段时间写进 log，旧的时间不会丢。
+- Time used 用工作天显示（`2.4 days`），tooltip 是准确时间（`14h 1m of working time`）。Migration 已在 MariaDB（3307）跑（2026-11-24，先备份）。
+- ✅ ② **Report blocked work**（2026-11-24）：一个 🚩 在 Request extension 右边（staff = Report blocked；PM / PIC / Designer = Record delay）。Blocked 时间不算 Time used；PM + PIC 收到 bell；Unblock 只给 PM / PIC / Designer，做任务的人也会收到 Unblocked。详见 ui-standards #28。**Email 通知还没做**（系统还没有通知 email）。
+- ✅ **选人的下拉可以搜索**（2026-11-24，照 mock「Nicer drop-downs」）：新的 `<x-pick>`（`resources/views/components/pick.blade.php` + `pms.js` 的 Alpine `pick`）。共用的 `people-pick`（Assign to、Project Managers、PIC、Designers、Members、Who works on it、Brands、Add these people）和 Edit task 的 Assigned to / Reviewer 都换了：超过 7 个选项会出现 Search...，可以搜名字 / 职位 / 部门，↑ ↓ Enter 选，Esc 只关下拉。上线前要 `npm run build`。
+- ✅ **Members 先加，Assign to 只列项目的人**（2026-11-24，照 Meridian，ui-standards #29）：Members + PM / PIC / Designer，不列 Leadership（CEO / GM）。MariaDB（2026-11-24，先备份 `pms-mariadb3307-before-add-members-2026-11-24.sql`）：已经有任务的人一次加成 member，共 10 人（Client website rebuild 6、Mobile app phase 2 1、Staff portal upgrade 2、Booking system 1），每个项目 Activity 写「Members updated」，没有发通知。Leon Ong / Ah Fa（Leadership）没加，他们原本的任务不变。WordPress migration、Support portal revamp、Booking integration 还没有 member（会看到黄色提示）。
+- ✅ **Request unblock**（2026-11-24，ui-standards #28）：Blocked 时 Request extension 变成 🔓 Request unblock → PM / PIC / Designer 收到 bell + Waiting for you → 他们按 Unblock。新栏位 `tasks.unblock_requested_at`（migration 000002，已在 MariaDB 3307 跑，先备份 `pms-mariadb3307-before-unblock-requested-2026-11-24.sql`）。
+- ✅ **Team lead**（2026-11-24，ui-standards #34）：Access role「Head of Dept」改名「Team lead」（migration 000003），role 跟着 Teams 的皇冠走。MariaDB（先备份 `pms-mariadb3307-before-team-lead-2026-11-24.sql`）：Gan Siong Yi、Tee Chien Yap、Angie 在自己部门的 group 戴上皇冠；7 个戴皇冠的 Senior Staff → Team lead；现在 11 个 Team lead 全部有皇冠。Org chart 只显示 👑。另外今天：Record delay 5 个栏位、History 开关、← Back、Templates New 二选一、My profile 页首拿掉 Change password（ui-standards #32、#33）。
+- ~~③ 少于 2 天可以改 due date~~（2026-11-25 拿掉了）— 原本：- ✅ ③ **少于 2 天可以改 due date**（2026-11-24，ui-standards #30）：Unblock、Return for rework、Reopen 时，如果剩不到 2 天（或已经迟了），弹窗问「Give more time?」+ 可选的 New due date（不能是过去、不能超过 milestone；milestone 已经过了就不能改）。Extension：申请和 approve 都不能超过 milestone，**不再自动推后 milestone**。不用改 database。
+
+## Reports to、System access（2026-11-24）✅
+- **Reports to**（ui-standards #35）：team lead → GM / CEO；其他人 → 同部门戴皇冠的人 + Head of Dept / Senior 2 / Senior 1（部门没皇冠再加 GM / CEO）。MariaDB 有 4 个旧的上司不符合，没有自动改。
+- **System access**（#36、#37）：Add / Edit employee 的 None / System Admin（只有 System Admin 能改）。System Admin 一样做项目工作（tang 也是 PIC，可以被选成 PIC / Designer）。不共用账号。
+- 更新（2026-11-24 稍后）：**System maintainer 拿掉了**（你不要了）。migration 000006 删掉 maint role 和它的页面权限（只在没人用时删；MariaDB 上没有人用）。✅ 已在 MariaDB 跑（先备份 `pms-mariadb3307-before-remove-maintainer-2026-11-24.sql`）。Departments / Designations 只有 System Admin 能改。
+- MariaDB（先备份 `pms-mariadb3307-before-system-maintainer-2026-11-24.sql`）：migration 000004 已跑；**tang → WordPress / Senior 2**，保留 System Admin。⚠ MariaDB 上 System Admin **没有**被要求 2FA（Global Settings 被关了），上线前建议打开。
+- ✅ **Organization › Departments、Designations**（ui-standards #40）：migration 000005 已在 MariaDB 跑（先备份 `pms-mariadb3307-before-departments-2026-11-24.sql`）。部门有 Type / 颜色 / Head（Gan Siong Yi、Tee Chien Yap、Wong Wei Yee、Angie）；Admin、Customer Service = Support。System Admin 可以改，CEO / GM 只能看。
+- ✅ **Add task：PIC 决定 Assign to**（ui-standards #41，2026-11-25）：Reviewer 改名 PIC（只能选项目的 PIC），字段顺序 Task name → PIC → Due date → Priority → Assign to；Assign to 只列 PIC 部门的人，不用再加 members。Edit task、批量 Reassign 同样规则。没有改数据库。
+- ✅ Milestones task table 不再左右滚动（#42）；全系统日期改成 **23/11/26**（#43），时间照旧 24 小时制。
+- ✅ **拿掉 Reopen 和 New due date (optional)**（ui-standards #44，2026-11-25）：Done 的任务不能再送回去；Unblock / Return 不再问新日期。
+- ✅ **🚩 改成插旗，不锁住**（ui-standards #45，2026-11-25）：状态不变、照常计时、整行变红，Problem solved 拿掉红旗。migration 2026_11_25_000001 把 MariaDB 上 3 个 Blocked 任务改回原本状态并保留红旗（待执行）。
+- ✅ **排序 + 自动同步 + bell 旁边弹出卡片**（ui-standards #46、#47，2026-11-25）：🚩 → 今天到期 / 迟了 → 其他；每 1 秒检查 /sync（config pms.sync_seconds）；新通知弹出、每天一张 Today 卡；每个 task 动作通知 做事的人 + PIC + PM + Designer（补上了以前没发的 Submit / Accept / Return / Extension / Edit 通知）。Overview 页面（不是 Livewire）还不会自动刷新，只有 bell 和弹出卡片会。
+- ✅ **🚩 只有一个 Flag**（ui-standards #48，2026-11-25）：Record delay / blocker 拿掉；所有人都是 Cause + What happened。
+
+## 速度（2026-11-24）✅ 第一轮
+- **主要原因**：`TaskList` 和 `Employees` 各有一个叫 `all()` 的方法，盖掉了 Livewire 自己的 `Component::all()`，每次点击 Livewire 会把整个清单重新查 ~6 次。改名成 `allTasks()` / `people()`。
+- Milestones：每个任务另外查 time logs 和 project（任务越多越慢）→ 一次载入。`Org::departments()` 每个人查一次 → 每个 request 一次。
+- 结果：My tasks 打开 View 106 → 40 个 query、关弹窗 / 换 tab 88 → 22、Milestones（20 倍资料）342 → 14。`tests/Feature/SpeedGuardTest.php` 防止再变慢。
+- 还没做：清单仍然一次载入全部任务再分页（资料很多时要改成 SQL 分页）；本地用 `php artisan serve`（Windows 一次只处理一个 request）、Session / Cache 用 database。
+- **第二轮（「要按两次」）**：你的 log 里有 500 错误。① Milestones / Activity 页面的任务弹窗（popups-only TaskList）在页面重画时拿到 `heading / sub = null`，型别是 string 就当掉 → 那一下点击没反应（今天加 Accept 后才会发生）。改成可以是 null，加了测试。② 今天改名 `all()` 之后，还开着的旧页面点一下会 500 一次，重新整理页面就好。③ 开发时 Vite `refresh: true` 会在改档案时重新载入页面；清 view cache 后第一次要重新编译。Server 端每页 15–85 ms、MariaDB 每个 query 约 0.1 ms。
+
+## Staging 上线准备（2026-11-26 → 12-01）✅ branch `dev-staging`
+Staging：**https://pms.smartsitecp.com**（cPanel，前面有 Cloudflare），文件夹 `/home/cpadmin99/public_html/pms.smartsitecp.com`，document root 指到 `public/`。完整步骤见 [DEPLOY-STAGING.md](DEPLOY-STAGING.md)。
+- **PHP 8.3 也能跑**：`composer.json` 加 `config.platform.php = 8.3.0` → Symfony 从 8.1 降到 7.4 LTS（8.3 / 8.4 都能用）。XAMPP dump 的 8 个 `uuid` 栏位改成 `char(36)`（MariaDB 10.7 以下没有 uuid 型别）。
+- **项目根目录锁住**：根目录 `.htaccess` 全部拒绝（项目放在 public_html 里面），`public/.htaccess` 再开放；`vendor.zip`、`public/*.zip`、`scripts/deploy.env` 不进 git。
+- **全部走 HTTPS**（Cloudflare 后面 server 收到的是 http）：`APP_URL` 是 https 时 `URL::forceScheme('https')`；`TRUSTED_PROXIES=cloudflare` 只信 Cloudflare 的 IP 段（真正的访客 IP + https）；新的 `ForceHttps` middleware 把每个 http 请求转到 https（GET 301、表单 308），有 HSTS；代理已标示 https 的请求不再转，所以不会无限转圈。修好了 `/sync` 的 Mixed Content、Livewire 按钮没反应、Profile › Change password 没反应（同一个原因）。
+- **自动部署**：`scripts/deploy.sh`（cron 每 15 分钟）`git fetch` → 有新 commit 才：maintenance mode → `git reset --hard` → 需要时才 `composer install` / `npm ci && npm run build` → `migrate` → `optimize` → up。任何一步失败就**回到上一个版本**，而且同一个坏的 commit 不会每 15 分钟重试（`--force` 才再试）。记录写在 `storage/logs/deploy/`（`scripts/deploy-record.php`，纯 PHP）。在 sandbox 测过：没变化、新 commit + build、坏 migration 回滚、跳过坏 commit、修好后部署。
+- **Global Settings 分 4 个 tab，每个有自己的网址**（`/global-settings/{general|security|system|deployments}`，`/global-settings` = General；旧的 `/deployments` 转过去；不认识的 tab 404）。权限照 Global Settings（`settings`）；migration 000001 加的 `deploys` 页面权限，000002 又拿掉。
+  - **General**：公司名称、短句、Logo 字母、**Help contact**（登录页和账号被关的讯息会显示）；**Timezone**；Employee numbers。
+  - **Security**：2FA、Must use 2FA、Session timeout、**最短密码**（8 / 10 / 12 / 14 / 16，所有显示密码规则的地方跟着变）、**错几次关账号**（3 / 5 / 10，System Admin 照旧不会被关）。
+  - **System**（只读）：版本、PHP、Laravel、database、cache / session / queue / mail，加上白话的 **Health checks**（https、错误细节有没有藏起来、文件夹能不能写、前端有没有 build、自动部署、email）。
+  - **Deployment**：现在跑的版本、cron 最后检查、每次部署（commits、步骤、完整 output）。
+- **时区改成新加坡**（你，2026-12-01）：`config/app.php` 预设 `Asia/Singapore`，Global Settings › General 存的值优先（`AppServiceProvider::applySettings()`）。以前系统用 UTC，**migration 000003 把系统自己记的时间一次加 8 小时**（登录、历史、任务时间……），**人打进去的时间不动**（`campaign_brands.go_live_at`、`deadline_at`、`campaign_rollouts.publish_at`，见 `App\Support\TimeShift::KEEP`）。之后在 General 换时区也会照同样方法移动。本地 MariaDB 已跑（没有先备份）：最后一次登录 03:50 → 11:50。旧的 `ClientWorkTest::test_tabs_follow_meridian` 失败就是时区造成的，现在通过。
+- **每个按钮都有「处理中」**：Livewire 点下去的按钮变淡、图示转圈；超过 0.25 秒页面顶端有一条蓝色进度条（背景的 /sync 不会出现）。Deployment › Refresh 显示「Read at 时间」+ toast。
+- **白话讯息**（你，2026-12-01：让不懂技术的人也看得懂）：
+  - Audit log：每一笔多一句「What happened」（`App\Support\AuditStory`，例如「Tang switched off the account of Syndy · LN-0035. They can no longer sign in.」），显示在列表、详细抽屉最上面、CSV 新栏位，也可以搜索；旧的纪录也有。
+  - Deployments：列表一句短的（`Deployments::headline`，例如「Stopped at "Database" · went back to the previous version」），抽屉一段完整说明（`Deployments::story`：改了什么、做了哪些步骤、多久、失败时要做什么）；连不到 GitHub 也有白话说明。
+- **Node 20 也能 build**（你，2026-12-01）：拿掉 `vite-plus`（要 Node 22.18+），改用一般的 **Vite 8.4**；`concurrently` 10 → 9.2。现在要 **Node 20.19+ 或 22.12+**（`package.json` 的 `engines`；24 最好）。用官方 Node 20.19.0 测过：干净的 `npm ci` 没警告，build 出来的 `public/build` 跟 Node 24 **一个 byte 都不差**。`deploy.sh` 也接受 20.19+，会找 cPanel 的 Node 20 / 22 / 24，或 `scripts/deploy.env` 的 `NODE_DIR`。
+- **每个密码栏位都有 👁 显示 / 隐藏**（你，2026-12-01）：共用的 `<x-pw-eye for="id" />`（眼睛 ↔ 眼睛加斜线），登录页、客户登录、Choose / Reset password 的两个栏位、Confirm password、My profile 的 Change password（3 个）和确认密码、Employees 的 Reset password。Livewire 重画时不会自己藏回去。`PasswordEyeTest` 会检查以后新加的密码栏位也有。
+- 测试：`php artisan test` → **279 passed**（新的 `DeploymentsTest`、`GlobalSettingsMoreTest`、`PasswordEyeTest`）。
+
+## 资料汇出 / 汇入、不再内建 demo 资料、Christmas 样本（2026-12-01）✅
+你决定（2026-12-01，全部照建议）：只重置**本地** `pms`；Clients、Brands、Templates 也一起汇出；**密码 hash 一起汇出**（每个人密码不变）；Audit log 和登录纪录**清空**；样本日期**固定在 2026 年圣诞**。
+- **Global Settings › Data**（`/global-settings/data`，`App\Livewire\DataTransfer`，System Admin）：
+  - **Export all data** → 一个 `.json`（`App\Support\DataPackage`）：Global Settings、Departments（含 Head）、Designations、Access Roles（页面权限 + 动作权限 + 2FA）、Employees（含 Reports to，所以 **Organization Chart** 会一模一样回来）、Clients 和他们的人、Teams（成员 + team lead）、Brands 和 domains、Templates 和 campaign features。人用 **username**、部门 / team / template 用**名称**、brand 用**名称 + region** 连起来，不用数据库 id，所以可以汇入空的数据库。**档案有密码 hash，要保密**（不要放 git / 聊天）。2FA、passkey、Remember me 不汇出。
+  - **Import**：选档案 → 勾要汇入的部分 → **Check**（整个汇入在 transaction 里跑一次再 rollback，显示 New / Changed / Same 和每一行的错误）→ **Import**（全部成功才存，有错就什么都不存）。同一个档案再汇入一次不会改任何东西。资料库有、档案没有的不会删。
+  - **Sample data**：`database/samples/christmas-2026.json`（`App\Support\SampleWork`）。**Christmas Microsite 2026**（Merlion Reach，7 个 milestone、17 个 task：Done / In review / In progress / Rework / Not started、迟了、🚩 Waiting for the client、退回重做、延期申请 1 个待批 1 个已批、共享 task、prerequisites、requirements、staging link、Activity）和 **12 Days of Christmas 2026**（EU9 SG、77W SG、EU9 MY、DJ8 MY × Advent Calendar / Lucky Spin / Christmas Gift Box / Turnover Leaderboard，12 个 brand task：Live / Scheduled / Client testing / In progress / To do / On hold，客户 approve、requirements 第 2 版、每个 brand task 的 History）。缺人 / client / brand 会先说清楚；同名的 project / campaign 不会被盖掉。
+  - 每次 Export / Import 都写进 Audit log（白话句子在 `AuditStory`）。
+- **Terminal**：`php artisan pms:export [file]`、`pms:import <file> [--check] [--only=…]`、`pms:sample [file] [--check]`。
+- **不再内建 demo 资料**：`php artisan db:seed` 只建第一个 System Admin（`admin`，临时密码只显示一次，第一次登录要换；`PMS_ADMIN_USERNAME / PASSWORD / EMAIL` 可以指定）。角色、页面、设定本来就由 migration 建。`PmsDemoSeeder` 等只给自动测试用。
+- **本地 MariaDB 已经重置**（2026-12-01）：
+  1. 备份 `D:\Users\tsheng\pms-backups\pms-before-data-reset-2026-12-01.sql`（完整 SQL）
+  2. 汇出 `D:\Users\tsheng\pms-backups\pms-export-before-reset-2026-12-01.json`（13 部门、8 角色、55 员工、13 teams、4 clients / 6 人、9 brands、5 templates、9 features）
+  3. `migrate:fresh` → `pms:import`（再汇出一次逐栏比对：**完全相同**）→ `pms:sample`
+  4. 以前的 8 个 project、2 个 campaign、audit log、登录纪录都不在了（在第 1 步的备份里）。29 个页面（全部管理页、5 个 Global Settings tab、样本 project / campaign 每个 tab、员工和客户首页）都打开正常。
+- Staging 还没重置；步骤在 DEPLOY-STAGING.md「Reset staging with your own data」。
+- 新测试 `DataTransferTest`（汇出 → 清空 → 汇入 = 一模一样、check 不存、错误全部不存、样本、Data tab、只建 admin、artisan 指令）。测试：**286 passed**。
+
+## 职称放进数据库，不再写死（2026-12-01）✅
+你要求：职称不能写死在程式里，要可以在数据库新增。
+- 新表 `designations`（migration `2026_12_01_000004`，`App\Models\Designation`）：code、名称、排序（rank）、track（阶梯颜色），加上以前散在程式里的规则，现在每个职称自己一栏：
+  | 栏位 | 意思 | 预设（= 以前写死的） |
+  |---|---|---|
+  | can_lead | 可以当 team lead（皇冠） | CEO、GM、HoD、Senior 2 / 1 |
+  | reported_to | 同部门的人可以 report to 他 | HoD、Senior 2 / 1 |
+  | company_wide | 全公司：team lead report to 他、任何部门的 PIC、所有部门的往上报 | CEO、GM |
+  | top_only | 只有看得到全部员工的人可以给这个职称（HoD 不行） | CEO、GM、HoD |
+  | can_be_pic | 可以当项目 PIC | CEO、GM、HoD、Senior 2 / 1（Product Team 一律可以） |
+  | escalate_days | 没人处理的 review / 🚩 几个工作天后报给他 | HoD 2、GM 3、CEO 5 |
+  | access_role | 新员工拿到的 access role | CEO → CEO、GM → GM |
+  | project_news | 所有项目 / campaign 的 bell 消息 | GM 全部、CEO 只有完成 |
+- Migration 把原本 8 个职称照现在的规则放进去（改过的名字保留，`designation_names` 设定拿掉），所以**行为完全一样**，直到有人改。`employees.level` 照样存 code（CEO、GM、HEAD、S2…），新职称自动给新 code（例如 Principal Engineer → `PRIENG`）。
+- 程式里不再有 `User::LEVELS`、`Org::NO_LEAD`、`People::REPORT_SENIOR`、`Waiting::LADDER`、`Employees::TOP_LEVELS`、写死的 GM / CEO：Org、People、Waiting、WorkPeople、Employees、EmployeeEdit、OrgChart、Notify、Teams 都改成问数据库。
+- **Organization › Designations**：**Add designation**、✎ 编辑（名称、track、5 个规则开关、Escalate after、新员工的 access role、Project news）、⬆⬇ 移动、🗑 删除（有人用就不能删；最后一个全公司的职称不能拿掉）。**拖拉排序**（你要求 2026-12-01）：右边表格每行前面的 ⠿ 拉上拉下，或直接拉左边 Career ladder 的横条（Livewire 4 内建的 `wire:sort`，不用另外装套件）；放下就存，Audit log 写「移到 X 和 Y 中间」。⬆⬇ 按钮保留给键盘用。每个改动写进 Audit log（白话句子）。CEO / GM 只能看（Access Roles「Edit departments and designations」）。
+- 新员工的预设职称：最低的、不是 Entry track 的那个（现在是 Junior 1）。
+- **Data 汇出 / 汇入**：版本 2，职称整列（含规则）一起汇出；版本 1 的旧档（例如今天的备份）照样可以汇入（只套用名称）。
+- 本地 MariaDB 已跑 migration。新测试 `DesignationLadderTest`（预设 = 以前的规则、新增 + 移动 + 真的生效、改规则就改行为、检查和删除、汇出汇入含旧格式）。测试：**292 passed**。
+
+## Departments 拖拉排序（2026-12-01）✅
+你要求：Departments 也要可以拖拉排序。
+- 新栏位 `departments.position`（migration `2026_12_01_000005`）。以前的顺序写死在 `config/pms.php` 的 `dept_colors`；migration 把同样的顺序写进去，所以没拖之前什么都没变。
+- **Organization › Departments**：每行前面的 ⠿ 拉上拉下（Livewire `wire:sort`），或 ⬆⬇ 按钮；放下就存，Audit log「Department moved · 移到 X 和 Y 中间」。新的部门排在最后。只有 System Admin 可以排，CEO / GM 只能看。
+- 顺序到处都用：`Org::departments()` 照 position 排，所以 Employees 的部门筛选、Teams、Organization Chart、选人的下拉都跟着变。
+- 程式或汇入新建的部门（没给位置）：在旧的固定顺序里就照旧，不在就排最后（`Department::booted`）。
+- Data 汇出含 position；旧的汇出档（没有 position、照 A–Z 排）汇入时不会打乱现在的顺序。
+- 新测试 `DepartmentOrderTest`。测试：**295 passed**。
+
+## 全站缩小 + Title Case；New project 四步 + 自动开始（2026-12-09）🟡
+你要求先做这几样（只改 `main` 分支）：
+- **全站缩小一点、间距变小、按钮一样高、字用 Title Case**（ui-standards #49）：`resources/css/pms.css` 最后面一整块「Compact scale + Title Case」。字 13.5px、按钮 36px（小按钮和图标按钮 30px、输入框 36px）、卡片和表格间距缩小、侧边栏 224px；按钮、标题、栏位名、tab、菜单、徽章、提示文字用 CSS 显示成 Title Case，句子和人输入的内容不变；链接 / email 的提示不变（`pms.js` 的 `.nocap`）。
+- **New project**（ui-standards #50、#51、#52）：
+  - **Client → Company**。
+  - 分四步：Details → People & Roles（PM / PIC / Designer 各可以选多个）→ **Team Members**（选了 PIC 之后，PIC 的 team 自动打勾：同一个 group 的人 + report to PIC 的人，不含 PM / PIC / Designer 自己和 Leadership；可以取消或加别人，存成项目的 `member`）→ Prerequisites & Requirements。每一步 Next 会检查；Back；最后 Create Project。
+  - **Prerequisites 不挡开始**，要全部 Done 才进 Testing（`ProjectStages::sync` 本来就这样）。**Requirements 只留 Add Requirement 按钮**，按了才出现表单。
+  - **建立后自动开始**：直接进 Planning，成员都当作已确认，没有 Start project。被选到的人 bell 收到「You were chosen as …」/「You were added to the team」。migration `2026_12_09_000001_start_waiting_projects` 把还在等开始的项目一次过变成 Planning（不能还原）。旧的「按 Start」程式码留着，不会再被走到。
+- **Overview 新设计**：已经给你看设计图，**还没做**，等你确认。
+- ❓ 「PIC 的 team」我理解成「选了 PIC 就带出他的 team」。如果你的意思是选 PM 就带出 PM 的 team，告诉我。
+- 测试：新 `NewProjectStepsTest`（四步、多个 PM / PIC / Designer、PIC 的 team、自动开始、Requirements 只有 Add 按钮、migration）；`WorkListTest`、`FullLifecycleTest`、`PrerequisiteGateTest`、`MariaDbCheckTest` 跟着新流程改。**`php artisan test` → 300 个，297 passed；3 个失败是 `ClientWorkTest`（行里的「overdue」数字跟着今天的日期走，和这次改动无关，没改动前同样失败）。** 在浏览器里走过四步、建立项目：直接是 Planning、没有 Start project 按钮、PIC 的 team 打勾。
+- 注意：这次的改动只放在 `main` 分支，GitHub 暂时不让我推送（Claude 没有这个 repo 的写入权限），所以还没有推到远端。
+
+## Overview 新设计（2026-12-09）🟡
+- 照用户批准的设计图改 `overview.blade.php` + `pms.css` 末尾：问候（Good Morning/Afternoon/Evening）+ 「N items need your decision today」，右上 New Project / New Campaign 按钮（有 `canOpen` 才显示，页面里放 `new-project` / `new-campaign`），KPI 卡带图标，卡片标题带数量 badge，右栏多一张 This Week（本周七天，有到期/上线的日子打点），侧栏换深海军蓝。数据和链接不变。
+- 没有 migration。
+
+## 顶栏 + 蓝色布局，照 HR 系统（2026-12-09）🟡
+- `shell.blade.php` 加顶栏（菜单键、搜索 Ctrl K、铃铛、当前用户）；搜索跳到 Projects & Campaigns 并带 `?q=`（`WorkList::$q` 现在用 `#[Url]`）；侧栏改深蓝、选中项半透明；页面底色浅蓝；侧栏里的铃铛和个人卡片隐藏（铃铛、个人入口移到顶栏）；Overview 不再重复标题。`ui-standards` #53。无 migration。测试 300 个，297 通过，3 个旧的 ClientWorkTest 日期失败不变。
+
+## 间距再收紧 + 去掉页面顶部说明（2026-12-09）🟡
+- 页面、卡片、Overview 各处的间距再小一点（`pms.css` 末尾）。把各页顶部的 `howto` 说明条全部拿掉（Time Report、Audit log、Access Roles、Clients、Global Settings、Data、Deployments、Client 端的几页和品牌任务视图）；状态警告（deploy 失败等）和「What happened」细节条保留。几个断言这些文字的测试改成别的文字。无 migration。
+
+## New project 第 3、4 步重做 + 侧栏更深 + 去掉面包屑（2026-12-09）🟡
+- 第 3 步 Team Members：只剩「所选 PIC 的 team」，不再有 Everyone Else；人用卡片排成格子，点一下选/取消，顶部有 Select All / Clear 和「x of N selected」，人多时才有搜索。选/取消全在浏览器里（Alpine，`entangle`），不再每点一下就问服务器。换了 PIC 才会重新全选，没换就保留你取消的人。`create()` 只保存 PIC team 里的人。
+- 第 4 步 Prerequisites：行用一个有表头的框，Add / Remove 全在浏览器里（立刻，没有转圈）；owner 改成原生下拉（按 Role / Project team / 部门分组）；建议项变成 Quick add 小标签，已加的会自动隐藏；Custom Item 按钮。资料到按 Create 才一起送去。
+- 侧栏蓝色再深一点；所有页面上面那行小字面包屑（如「Work」）隐藏（`.crumb{display:none}`）。
+- `NewProjectStepsTest` 改：只有 PIC team 的人会被保存。无 migration。测试 300 个，297 通过，3 个旧的 ClientWorkTest 日期失败不变。
+
+## 项目页：头部标签对齐、面包屑只写 Projects / Campaigns（2026-12-09）🟡
+- 项目页头部那一排（Project / PRJ-xxx / 阶段 / Urgent）统一高度和形状；面包屑不再写「Work / Projects & Campaigns」，项目页只显示 `Projects`、活动页只显示 `Campaigns`（可点回列表）。没有链接的面包屑仍然隐藏。
+- 项目详情页重新设计：等用户看图确认后再做（图：`design-project.png`；顶部放进度和日程、阶段条变一行、Prerequisites 变简单的勾选清单、Requirements 只留 Add）。
+
+## 项目详情页重做（方案 B，2026-12-09）🟡
+- 头部：进度圆环 + 标签（统一高度）+ 一行数字（Schedule、Time left、Tasks done、Overdue、Company、Opened by）。原来的「Schedule and progress」卡拿掉，内容并进头部。
+- Overview：阶段变成一行（只留圆点和阶段名；去掉长说明和旧的「等 Prerequisites 才开始」提示）→ Prerequisites | Requirements 两栏并排 → Project team | Staging and live links 两栏。每个标题下面一句短说明。
+- Prerequisites 变成勾选清单：圆形勾（点一下完成/取消）、事项、负责人、日期；拿掉 Mark as done / Undo / 状态标签 / Yours / Overdue（过期只把日期变红）。Testing 之前要全部勾上的规则不变。Requirements 只留 Add Requirement 按钮。团队按 Project Managers / PIC / Designers / Members 分组，不再有 Confirmed / Waiting 标签。
+- 测试：`ProjectPageTest` 两处文字断言改了。无 migration。300 个测试，297 通过，3 个旧的 ClientWorkTest 日期失败不变。
+
+## 还没做（上线前）
+- ~~🔴 时区是 UTC~~（2026-12-01 改成新加坡）、🔴 空的正式 database 没有部门和第一个 System Admin（建议做 `php artisan pms:setup`）、🔴 正式 .env、🔴 SMTP、🔴 不能用现在有 demo 账号的 database。详见报告 PDF。
+- ❓ 的问题等 senior 回复。
+
+## 本地设定
+- **数据库（2026-11-22 起）：XAMPP 的 MariaDB 10.11，端口 3306，database `pms`**（你在 `http://localhost/phpmyadmin` 看到的那个）。只要 XAMPP Control Panel 的 MySQL 开着就好。
+  - 2026-11-22 从 MySQL 8.4（3307）整个搬过来：31 个 table、396 行，两边逐表比对 0 差异。
+  - ⚠️ 技术栈原本是 MySQL 8.4，本地改用 MariaDB 是你的决定。❓ 正式 server 用什么 database 还要问 senior。
+  - `.env`：
+```
+DB_CONNECTION=mariadb
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=pms
+DB_USERNAME=root
+DB_PASSWORD=
+```
+- 旧的 MySQL 8.4（`D:\Users\lcw\mysql84`，端口 3307）不用再启动。里面的数据没有删，留着当备份；要用时跑 `start-mysql84.bat`，密码在 `pms-db-password.txt`。
+- 数据库备份：
+  - 登录系统改动前：`D:\Users\lcw\mysql84\backups\pms-before-login-system.sql`
+  - 搬到 MariaDB 前（完整数据）：`D:\Users\lcw\mysql84\backups\pms-before-mariadb-switch-2026-11-22.sql`
+- Demo 账号的密码都是 `demo1234`。员工例如 `gary`、`gan.siong.yi`、`tang`；客户例如 `orchid.minhanh`；`orchid.quocbao` 第一次登录要换密码；`merlion.darren` 已经被锁住。

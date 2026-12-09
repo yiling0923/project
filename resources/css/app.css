@@ -1,0 +1,75 @@
+/*
+ * Tailwind + Flux, used only on the starter-kit settings pages (Profile, Security / 2FA).
+ * The mock's CSS goes in its own layer "pms": it sits above Tailwind's reset (base)
+ * but below Tailwind utilities, so Flux components keep their own look inside the mock shell.
+ */
+@layer theme, base, pms, components, utilities;
+
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+@import './pms.css' layer(pms);
+
+@source '../views';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    /* Flux accent = the mock's blue */
+    --color-accent: #1f6fe0;
+    --color-accent-content: #1a5fc4;
+    --color-accent-foreground: var(--color-white);
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+/*
+ * Popups (Flux modals: 2FA setup, delete passkey, delete account) in the MIDDLE of the screen.
+ * pms.css resets every margin to 0 (*{margin:0}), which also removed the browser's own centering
+ * of <dialog>, so popups opened in the top-left corner. The "components" layer sits above "pms",
+ * so this wins over the reset, and Tailwind utilities (e.g. a side panel's m-0) still win over this.
+ */
+@layer components {
+    dialog:modal {
+        margin: auto;
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}

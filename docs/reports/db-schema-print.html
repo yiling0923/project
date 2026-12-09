@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PMS-live Database Schema</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column of sections (legend, questions, overview flow, one ER diagram per topic, FK index, column appendix).
+   Palette: PMS-live's own blues and navy (the app's sidebar), so the page reads as part of the product. */
+:root {
+  --bg: #f4f8fd; --panel: #ffffff; --line: #dbe6f5; --ink: #14233f; --muted: #5b6b86;
+  --accent: #1f6fe0; --accent-soft: #e4f0ff; --navy: #1c3358;
+  --cascade: #b42323; --cascade-bg: #fde4e4; --setnull: #8a5a00; --setnull-bg: #fff1cf; --restrict: #0b6f62; --restrict-bg: #d9f4ee;
+  --font: 'Inter', 'Microsoft YaHei', 'PingFang SC', system-ui, sans-serif; --mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+}
+:root { color-scheme: light; }   /* the PDF is always printed on white */
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: 32px; letter-spacing: -0.01em; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+.head { display: flex; flex-direction: column; gap: 10px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { color: var(--muted); max-width: 72ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13px; color: var(--muted); }
+.facts b { color: var(--ink); font-variant-numeric: tabular-nums; }
+section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; min-width: 0; }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 24px; font-size: 13.5px; }
+.legend div { display: flex; gap: 10px; align-items: baseline; }
+.legend .sym { font-family: var(--mono); font-weight: 600; min-width: 64px; color: var(--accent); }
+.rule { display: inline-block; font: 600 11px/1 var(--mono); padding: 4px 7px; border-radius: 6px; white-space: nowrap; }
+.rule.CASCADE { color: var(--cascade); background: var(--cascade-bg); }
+.rule.SET-NULL { color: var(--setnull); background: var(--setnull-bg); }
+.rule.RESTRICT { color: var(--restrict); background: var(--restrict-bg); }
+.qs { display: grid; gap: 10px; }
+.q { display: grid; grid-template-columns: 28px 1fr; gap: 4px 12px; }
+.q .n { font: 600 13px/1.8 var(--mono); color: var(--accent); }
+.q b { display: block; }
+.q .now, .q .rec { font-size: 13.5px; color: var(--muted); }
+.q .rec { color: var(--ink); }
+.diagram { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.diagram pre.mermaid { margin: 0; background: transparent; text-align: center; font-size: 12px; }
+.group-h { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+.tag { font: 600 13px/1 var(--mono); color: #fff; background: var(--navy); border-radius: 6px; padding: 5px 8px; }
+.tables { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 8px 20px; font-size: 13.5px; }
+.tables div { min-width: 0; }
+.tables code { font-weight: 600; color: var(--ink); }
+.tables span { color: var(--muted); }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); background: var(--panel); position: sticky; top: 0; }
+td code { white-space: nowrap; }
+tr.hide { display: none; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tools input { flex: 1 1 220px; min-width: 0; font: inherit; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.chip { font: 600 12px/1 var(--font); padding: 7px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip:focus-visible, .tools input:focus-visible, summary:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+.count { font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+details.t { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+details.t summary { cursor: pointer; padding: 10px 14px; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+details.t summary code { font-weight: 600; }
+details.t summary span { color: var(--muted); font-size: 13px; }
+details.t .tbl-wrap { border: 0; border-top: 1px solid var(--line); border-radius: 0 0 10px 10px; }
+.appendix { display: grid; gap: 8px; }
+.foot { font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 6px; }
+@page { size: A4 portrait; margin: 11mm 10mm; }
+body { font-size: 12.5px; background: #fff; }
+.wrap { max-width: none; padding: 0; gap: 18px; }
+.panel, .diagram, .tbl-wrap, details.t { break-inside: auto; }
+/* one landscape page per topic: heading + one-line note + diagram + table list */
+section.grp, section.ov { break-before: page; gap: 8px; }
+section.grp.z { break-before: auto; }
+h2 { font-size: 18px; }
+.lede { font-size: 12px; }
+.diagram { padding: 6px; break-inside: avoid; }
+.diagram svg { max-height: 205mm !important; max-width: 100% !important; width: auto !important; height: auto !important; display: block; margin: 0 auto; }
+section.ov .diagram svg { max-height: 230mm !important; }
+.tables { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 16px; font-size: 10.5px; padding: 8px 12px; break-inside: avoid; }
+table { font-size: 10.5px; } th, td { padding: 5px 7px; }
+.legend { font-size: 12px; }
+.qs { font-size: 12px; gap: 6px; }
+.tools { display: none; }
+th { position: static; }
+tr { break-inside: avoid; }
+details.t { break-inside: avoid; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+@media (max-width: 600px) { h1 { font-size: 26px; } .q { grid-template-columns: 22px 1fr; } }
+</style>
+
+</head><body>
+<div class="wrap">
+  <header class="head">
+    <div class="eyebrow">PMS-live · database</div>
+    <h1>PMS-live Database Schema</h1>
+    <p class="lede">What links to what, read straight from the real local database on 23 Nov 2026, after all 18 migrations. The SQL in <code>docs/db-schema.sql</code> builds exactly these tables on MySQL 8.4 LTS.</p>
+    <div class="facts"><span><b>51</b> tables</span><span><b>43</b> for the app · <b>8</b> Laravel</span><span><b>88</b> foreign keys</span><span>Every <code>id</code>: BIGINT UNSIGNED AUTO_INCREMENT</span></div>
+  </header>
+
+  <section>
+    <h2>How to read the diagrams</h2>
+    <div class="panel legend">
+      <div><span class="sym">||──o{</span><span>one row on the left, zero or many on the right (One-to-Many)</span></div>
+      <div><span class="sym">|o──o{</span><span>the link column may be empty (nullable FK)</span></div>
+      <div><span class="sym">||──o|</span><span>One-to-One: the link column is UNIQUE</span></div>
+      <div><span class="sym">label</span><span>the FK column in the child table, e.g. <code>project_id</code></span></div>
+      <div><span class="rule CASCADE">CASCADE</span><span>delete the parent → its rows here are deleted too</span></div>
+      <div><span class="rule SET-NULL">SET NULL</span><span>delete the parent → the link here becomes empty, the row stays</span></div>
+      <div><span class="rule RESTRICT">RESTRICT</span><span>the parent cannot be deleted while rows here point to it</span></div>
+      <div><span class="sym">→ users.id</span><span>outside sections A–B, links to <code>users</code> are written on the column instead of drawn, to keep the lines readable</span></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>请确认的地方（for senior）</h2>
+    <div class="panel qs">
+      <div class="q"><span class="n">1</span><div><b>No <code>task_review_logs</code> table</b><div class="now">审核纪录分在 <code>task_submissions</code>（每一轮 Submit）、<code>task_updates.kind</code> = submit / return、<code>activity_logs</code>（Work accepted / Returned for rework + 原因）、<code>tasks.accepted_by</code> / <code>rework_count</code>。</div><div class="rec">建议保持：资料都有，上线前不要多加 migration。要独立的审核表可以之后再加。</div></div></div>
+      <div class="q"><span class="n">2</span><div><b>Status columns are VARCHAR, not ENUM</b><div class="now"><code>tasks.status</code>、<code>projects.status</code>、<code>campaign_rollouts.stage</code>… 的可用值在 PHP 检查（写在 SQL 注解里）。真正的 ENUM 只有 <code>users.account_type</code>、<code>roles.account_type</code>、<code>clients.status</code>、<code>audit_logs.result</code>、<code>login_histories.event</code>。</div><div class="rec">建议保持：以后加新状态不用改数据库。</div></div></div>
+      <div class="q"><span class="n">3</span><div><b>Project OR campaign tables</b><div class="now"><code>work_links</code>、<code>work_requirements</code>、<code>prerequisites</code>、<code>activity_logs</code> 有 <code>project_id</code> 和 <code>campaign_id</code>，程序保证只填一个。</div><div class="rec">保持；MySQL 8.4 可以再加 CHECK 约束，不急。</div></div></div>
+      <div class="q"><span class="n">4</span><div><b>Links without a foreign key</b><div class="now"><code>user_notifications.link_type + link_id</code>（task 或 brand task）、<code>task_delays.affected_user_ids</code>（JSON）、<code>projects.departments</code>（JSON）、<code>projects.client_name</code>、<code>sessions.user_id</code>。</div><div class="rec">保持。删人时 JSON 里的 id 不会自动清，但我们是 Switch off，不删人。</div></div></div>
+      <div class="q"><span class="n">5</span><div><b>People with work cannot be deleted</b><div class="now"><code>tasks.assignee_id</code> / <code>reviewer_id</code>、<code>task_updates.user_id</code>、<code>task_submissions.user_id</code>、<code>task_extensions.requested_by</code>、<code>task_delays.recorded_by</code> 是 RESTRICT。</div><div class="rec">保持：离职用 Switch off，历史留着。</div></div></div>
+      <div class="q"><span class="n">6</span><div><b>MySQL 8.4 or MariaDB on live?</b><div class="now">本地是 MariaDB 10.11（JSON = LONGTEXT + json_valid）。这份 SQL 是 MySQL 8.4 写法；Laravel migration 两种都能跑。</div><div class="rec">❓ 正式环境用哪一个，请 senior 决定。</div></div></div>
+    </div>
+  </section>
+
+  <section class="ov">
+    <h2>Overview: the main flow</h2>
+    <p class="lede">Arrows point from the table that holds the link (FK) to the table it links to. <code>users</code> sits in the middle: almost every table records who did something.</p>
+    <div class="diagram"><pre class="mermaid">flowchart LR
+  A[&quot;A · Sign-in and access&lt;br/&gt;users · roles · permissions&quot;]
+  B[&quot;B · People&lt;br/&gt;employees · departments · teams&quot;]
+  C[&quot;C · Clients&lt;br/&gt;clients · client_contacts · brands&quot;]
+  D[&quot;D · Projects and tasks&lt;br/&gt;projects · milestones · tasks&lt;br/&gt;task_updates · submissions · extensions · delays&quot;]
+  E[&quot;E · Campaigns&lt;br/&gt;campaigns · features · brand tasks&lt;br/&gt;rollout_user · requirements · logs&quot;]
+  F[&quot;F · Shared files&lt;br/&gt;work_links · work_requirements · prerequisites&quot;]
+  G[&quot;G · Templates and settings&quot;]
+  H[&quot;H · Activity, audit, bell&quot;]
+  B -- &quot;employees.user_id 1:1&quot; --&gt; A
+  C -- &quot;client_contacts.user_id 1:1&quot; --&gt; A
+  D -- &quot;tasks.assignee_id / reviewer_id&lt;br/&gt;project_members.user_id&quot; --&gt; A
+  E -- &quot;campaign_members.user_id&lt;br/&gt;rollout_user.user_id&quot; --&gt; A
+  D -- &quot;projects.client_id&quot; --&gt; C
+  E -- &quot;campaign_rollouts.brand_id&lt;br/&gt;campaign_brands.brand_id&quot; --&gt; C
+  F -- &quot;project_id&quot; --&gt; D
+  F -- &quot;campaign_id&quot; --&gt; E
+  D -- &quot;projects.template_id&quot; --&gt; G
+  H -- &quot;project_id · task_id&quot; --&gt; D
+  H -- &quot;campaign_id&quot; --&gt; E
+  H -- &quot;user_id&quot; --&gt; A</pre></div>
+  </section>
+
+  <section class="grp" id="g-a">
+    <div class="group-h"><span class="tag">A</span><h2>Sign-in, roles and access</h2></div>
+    <p class="lede">Who can sign in, with which role, and what they may open. 2FA, passkeys and remembered devices hang off users.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  roles {
+    bigint id PK
+    varchar key UK
+  }
+  users {
+    bigint id PK
+    varchar username UK
+    varchar email UK
+    bigint role_id FK &quot;→ roles.id RESTRICT&quot;
+  }
+  login_histories {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id SET NULL&quot;
+  }
+  passkeys {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    varchar credential_id UK
+  }
+  permissions {
+    bigint id PK
+    varchar key UK
+  }
+  permission_role {
+    bigint role_id PK, FK &quot;→ roles.id CASCADE&quot;
+    bigint permission_id PK, FK &quot;→ permissions.id CASCADE&quot;
+  }
+  remember_tokens {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    char token_hash UK
+  }
+  security_logs {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    bigint actor_id FK &quot;→ users.id SET NULL&quot;
+  }
+  roles ||--o{ users : &quot;role_id&quot;
+  users |o--o{ login_histories : &quot;user_id&quot;
+  users ||--o{ passkeys : &quot;user_id&quot;
+  permissions ||--o{ permission_role : &quot;permission_id&quot;
+  roles ||--o{ permission_role : &quot;role_id&quot;
+  users ||--o{ remember_tokens : &quot;user_id&quot;
+  users |o--o{ security_logs : &quot;actor_id&quot;
+  users ||--o{ security_logs : &quot;user_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>roles</code> <span>· System Admin, CEO, GM, Product Team, Head of Dept, Partner, Staff, Client (Access Roles cards)</span></div>
+      <div><code>users</code> <span>· Every sign-in account (staff and client PICs), password rules, lock, 2FA (Fortify)</span></div>
+      <div><code>login_histories</code> <span>· Every sign-in / failed sign-in / lock / sign-out</span></div>
+      <div><code>passkeys</code> <span>· Sign in with a passkey</span></div>
+      <div><code>permissions</code> <span>· Menu pages + action rights (Access Roles rows)</span></div>
+      <div><code>permission_role</code> <span>· N:M roles &lt;-&gt; permissions: the Page access switches</span></div>
+      <div><code>remember_tokens</code> <span>· Remember this device (My profile &gt; Remembered devices)</span></div>
+      <div><code>security_logs</code> <span>· Password changed, email changed, 2FA on/off, devices signed out (who did it)</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-b">
+    <div class="group-h"><span class="tag">B</span><h2>People and organisation</h2></div>
+    <p class="lede">Staff job profile (1:1 with users), departments, the Teams groups and the Org chart reporting line.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  departments {
+    bigint id PK
+    varchar name UK
+  }
+  employees {
+    bigint id PK
+    bigint user_id FK, UK &quot;→ users.id CASCADE&quot;
+    varchar staff_no UK
+    varchar level &quot;CEO,GM,HEAD,S2,S1,J2,J1,IN (designation)&quot;
+    bigint department_id FK &quot;→ departments.id SET NULL&quot;
+    bigint reports_to_id FK &quot;→ users.id SET NULL&quot;
+    varchar employment_type &quot;Permanent,Contract,Internship&quot;
+    varchar status &quot;Permanent,Probation,Internship,Contract&quot;
+  }
+  teams {
+    bigint id PK
+    varchar name UK
+    bigint department_id FK &quot;→ departments.id RESTRICT&quot;
+  }
+  team_members {
+    bigint id PK
+    bigint team_id FK &quot;→ teams.id CASCADE&quot;
+    bigint user_id FK, UK &quot;→ users.id CASCADE&quot;
+  }
+  users {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  departments |o--o{ employees : &quot;department_id&quot;
+  users |o--o{ employees : &quot;reports_to_id&quot;
+  users ||--o| employees : &quot;user_id&quot;
+  departments ||--o{ teams : &quot;department_id&quot;
+  teams ||--o{ team_members : &quot;team_id&quot;
+  users ||--o| team_members : &quot;user_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>departments</code> <span>· Back End, Front End, Mobile ... (Employees filter, Teams, Org chart)</span></div>
+      <div><code>employees</code> <span>· 1:1 job profile of a staff user: staff no., position, designation, department, reports to</span></div>
+      <div><code>teams</code> <span>· People &gt; Teams groups, each under one department</span></div>
+      <div><code>team_members</code> <span>· Who is in which group (one group per person) and the team lead</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-c">
+    <div class="group-h"><span class="tag">C</span><h2>Clients and brands</h2></div>
+    <p class="lede">Client companies, their PIC sign-in accounts and their brands. A client only ever sees brand tasks of its own brands.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  clients {
+    bigint id PK
+    varchar code UK
+    varchar name UK
+    bigint account_manager_id FK &quot;→ users.id SET NULL&quot;
+  }
+  brands {
+    bigint id PK
+    bigint client_id FK &quot;→ clients.id CASCADE&quot;
+    varchar region &quot;VN,SG,MY,TH,ID,PH ...&quot;
+  }
+  brand_domains {
+    bigint id PK
+    bigint brand_id FK &quot;→ brands.id CASCADE&quot;
+    varchar domain UK
+    varchar type &quot;Live,Staging,Other&quot;
+  }
+  client_contacts {
+    bigint id PK
+    bigint client_id FK &quot;→ clients.id CASCADE&quot;
+    bigint user_id FK, UK &quot;→ users.id CASCADE&quot;
+  }
+  clients ||--o{ brands : &quot;client_id&quot;
+  brands ||--o{ brand_domains : &quot;brand_id&quot;
+  clients ||--o{ client_contacts : &quot;client_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>clients</code> <span>· Work &gt; Clients</span></div>
+      <div><code>brands</code> <span>· A client&#039;s brands, one per region (Neko89 VN ...)</span></div>
+      <div><code>brand_domains</code> <span>· Domains of a brand with expiry / SSL dates</span></div>
+      <div><code>client_contacts</code> <span>· 1:1 link: client PIC user &lt;-&gt; client company</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-d">
+    <div class="group-h"><span class="tag">D</span><h2>Projects, milestones and tasks</h2></div>
+    <p class="lede">Projects → milestones → tasks, and everything that happens to a task: updates, submissions, extension requests, delays.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  projects {
+    bigint id PK
+    bigint client_id FK &quot;→ clients.id SET NULL&quot;
+    bigint template_id FK &quot;→ project_templates.id SET NULL&quot;
+    tinyint stage &quot;1 Open project, 2-3 Planning, 4 Development, 5 Closed&quot;
+    tinyint dev_stage &quot;0-5 = Preparation, Foundation, Features, Integration, Testi…&quot;
+    varchar status &quot;active,paused,completed,cancelled&quot;
+    varchar prev_status &quot;a projects.status value (before Archive)&quot;
+    varchar priority &quot;urgent,normal,low&quot;
+    bigint opened_by FK &quot;→ users.id SET NULL&quot;
+    bigint features_done_by FK &quot;→ users.id SET NULL&quot;
+  }
+  milestones {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint owner_id FK &quot;→ users.id SET NULL&quot;
+    bigint template_id FK &quot;→ project_templates.id SET NULL&quot;
+  }
+  tasks {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint milestone_id FK &quot;→ milestones.id SET NULL&quot;
+    bigint assignee_id FK &quot;→ users.id RESTRICT&quot;
+    bigint reviewer_id FK &quot;→ users.id RESTRICT&quot;
+    varchar status &quot;Not started,In progress,In review,Rework,Paused,Blocked,Done&quot;
+    varchar priority &quot;urgent,normal,low&quot;
+    bigint accepted_by FK &quot;→ users.id SET NULL&quot;
+    varchar previous_status &quot;a tasks.status value (status before Blocked / Paused)&quot;
+    bigint blocked_by FK &quot;→ users.id SET NULL&quot;
+  }
+  project_members {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    varchar role &quot;pm,pic,designer&quot;
+    varchar confirmation &quot;pending,accepted,declined&quot;
+  }
+  task_delays {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint task_id FK &quot;→ tasks.id SET NULL&quot;
+    bigint responsible_id FK &quot;→ users.id SET NULL&quot;
+    bigint recorded_by FK &quot;→ users.id RESTRICT&quot;
+  }
+  task_extensions {
+    bigint id PK
+    bigint task_id FK &quot;→ tasks.id CASCADE&quot;
+    bigint requested_by FK &quot;→ users.id RESTRICT&quot;
+    varchar status &quot;Pending,Approved,Rejected&quot;
+    bigint decided_by FK &quot;→ users.id SET NULL&quot;
+  }
+  task_submissions {
+    bigint id PK
+    bigint task_id FK &quot;→ tasks.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id RESTRICT&quot;
+  }
+  task_updates {
+    bigint id PK
+    bigint task_id FK &quot;→ tasks.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id RESTRICT&quot;
+    varchar kind &quot;update,submit,return&quot;
+  }
+  clients {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  project_templates {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  clients |o--o{ projects : &quot;client_id&quot;
+  project_templates |o--o{ projects : &quot;template_id&quot;
+  projects ||--o{ milestones : &quot;project_id&quot;
+  project_templates |o--o{ milestones : &quot;template_id&quot;
+  milestones |o--o{ tasks : &quot;milestone_id&quot;
+  projects ||--o{ tasks : &quot;project_id&quot;
+  projects ||--o{ project_members : &quot;project_id&quot;
+  projects ||--o{ task_delays : &quot;project_id&quot;
+  tasks |o--o{ task_delays : &quot;task_id&quot;
+  tasks ||--o{ task_extensions : &quot;task_id&quot;
+  tasks ||--o{ task_submissions : &quot;task_id&quot;
+  tasks ||--o{ task_updates : &quot;task_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>projects</code> <span>· Projects (Work list, project page)</span></div>
+      <div><code>milestones</code> <span>· Project milestones (roadmap / timeline)</span></div>
+      <div><code>tasks</code> <span>· Project tasks (My tasks, Tasks tab)</span></div>
+      <div><code>project_members</code> <span>· N:M projects &lt;-&gt; users with a role: PM / PIC / Designer + confirmation</span></div>
+      <div><code>task_delays</code> <span>· Record delay / blocker (PM / PIC / Designer only)</span></div>
+      <div><code>task_extensions</code> <span>· Request extension and the approve / reject decision</span></div>
+      <div><code>task_submissions</code> <span>· Submit the work for review (round, note, links)</span></div>
+      <div><code>task_updates</code> <span>· Write update: daily progress % + note (also submit / return lines)</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-e">
+    <div class="group-h"><span class="tag">E</span><h2>Campaigns and brand tasks</h2></div>
+    <p class="lede">A campaign is a grid: feature rows × brand columns. Each cell is a brand task (campaign_rollouts).</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  campaigns {
+    bigint id PK
+    varchar status &quot;active,paused,completed,cancelled&quot;
+    varchar priority &quot;urgent,normal,low&quot;
+    bigint opened_by FK &quot;→ users.id SET NULL&quot;
+    varchar prev_status &quot;a campaigns.status value (before Archive)&quot;
+    bigint features_done_by FK &quot;→ users.id SET NULL&quot;
+  }
+  campaign_brands {
+    bigint id PK
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    bigint brand_id FK &quot;→ brands.id RESTRICT&quot;
+  }
+  campaign_features {
+    bigint id PK
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+  }
+  campaign_members {
+    bigint id PK
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    varchar role &quot;pm,pic,designer&quot;
+  }
+  campaign_rollouts {
+    bigint id PK
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    bigint campaign_feature_id FK &quot;→ campaign_features.id CASCADE&quot;
+    bigint brand_id FK &quot;→ brands.id RESTRICT&quot;
+    varchar stage &quot;To do,In progress,Client testing,Scheduled,Live,On hold&quot;
+    bigint copied_from_id FK &quot;→ campaign_rollouts.id SET NULL&quot;
+    bigint client_ok_by FK &quot;→ users.id SET NULL&quot;
+  }
+  rollout_logs {
+    bigint id PK
+    bigint rollout_id FK &quot;→ campaign_rollouts.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id SET NULL&quot;
+  }
+  rollout_requirements {
+    bigint id PK
+    bigint rollout_id FK &quot;→ campaign_rollouts.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id SET NULL&quot;
+    bigint copied_from_rollout_id FK &quot;→ campaign_rollouts.id SET NULL&quot;
+  }
+  rollout_user {
+    bigint id PK
+    bigint rollout_id FK &quot;→ campaign_rollouts.id CASCADE&quot;
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+  }
+  brands {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  brands ||--o{ campaign_brands : &quot;brand_id&quot;
+  campaigns ||--o{ campaign_brands : &quot;campaign_id&quot;
+  campaigns ||--o{ campaign_features : &quot;campaign_id&quot;
+  campaigns ||--o{ campaign_members : &quot;campaign_id&quot;
+  brands ||--o{ campaign_rollouts : &quot;brand_id&quot;
+  campaign_features ||--o{ campaign_rollouts : &quot;campaign_feature_id&quot;
+  campaigns ||--o{ campaign_rollouts : &quot;campaign_id&quot;
+  campaign_rollouts |o--o{ campaign_rollouts : &quot;copied_from_id&quot;
+  campaign_rollouts ||--o{ rollout_logs : &quot;rollout_id&quot;
+  campaign_rollouts |o--o{ rollout_requirements : &quot;copied_from_rollout_id&quot;
+  campaign_rollouts ||--o{ rollout_requirements : &quot;rollout_id&quot;
+  campaign_rollouts ||--o{ rollout_user : &quot;rollout_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>campaigns</code> <span>· Campaigns (Work list, campaign page)</span></div>
+      <div><code>campaign_brands</code> <span>· N:M campaigns &lt;-&gt; brands with go-live and deadline dates (grid columns)</span></div>
+      <div><code>campaign_features</code> <span>· Feature rows of a campaign grid</span></div>
+      <div><code>campaign_members</code> <span>· N:M campaigns &lt;-&gt; users with a role: PM / PIC / Designer</span></div>
+      <div><code>campaign_rollouts</code> <span>· Brand task = one feature for one brand (grid cell, drawer, client Dashboard)</span></div>
+      <div><code>rollout_logs</code> <span>· Brand task activity (stage moves, approvals)</span></div>
+      <div><code>rollout_requirements</code> <span>· Requirements form, one row per saved version</span></div>
+      <div><code>rollout_user</code> <span>· N:M brand tasks &lt;-&gt; users: who works on it</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-f">
+    <div class="group-h"><span class="tag">F</span><h2>Links, requirement files and prerequisites (shared by projects and campaigns)</h2></div>
+    <p class="lede">Tables shared by projects and campaigns: exactly one of project_id / campaign_id is filled (checked in the code).</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  prerequisites {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    bigint owner_id FK &quot;→ users.id SET NULL&quot;
+    varchar status &quot;Pending,In progress,Blocked,Done&quot;
+  }
+  prerequisite_files {
+    bigint id PK
+    bigint prerequisite_id FK &quot;→ prerequisites.id CASCADE&quot;
+    varchar kind &quot;file,link&quot;
+    bigint added_by FK &quot;→ users.id SET NULL&quot;
+  }
+  work_links {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    varchar kind &quot;staging,live&quot;
+    bigint added_by FK &quot;→ users.id SET NULL&quot;
+  }
+  work_requirements {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    varchar kind &quot;file,link&quot;
+    bigint added_by FK &quot;→ users.id SET NULL&quot;
+  }
+  campaigns {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  projects {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  campaigns |o--o{ prerequisites : &quot;campaign_id&quot;
+  projects |o--o{ prerequisites : &quot;project_id&quot;
+  prerequisites ||--o{ prerequisite_files : &quot;prerequisite_id&quot;
+  campaigns |o--o{ work_links : &quot;campaign_id&quot;
+  projects |o--o{ work_links : &quot;project_id&quot;
+  campaigns |o--o{ work_requirements : &quot;campaign_id&quot;
+  projects |o--o{ work_requirements : &quot;project_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>prerequisites</code> <span>· Prerequisites card: things needed before development / go-live</span></div>
+      <div><code>prerequisite_files</code> <span>· Files / links attached to a prerequisite</span></div>
+      <div><code>work_links</code> <span>· Staging / Live link of a project or campaign</span></div>
+      <div><code>work_requirements</code> <span>· Requirements card: files and links of a project or campaign</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-g">
+    <div class="group-h"><span class="tag">G</span><h2>Templates and settings</h2></div>
+    <p class="lede">Templates used by the New project / New campaign wizards, and Global Settings.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  project_templates {
+    bigint id PK
+    varchar name UK
+    bigint created_by FK &quot;→ users.id SET NULL&quot;
+    bigint archived_by FK &quot;→ users.id SET NULL&quot;
+  }
+  feature_library {
+    bigint id PK
+    varchar name UK
+    bigint created_by FK &quot;→ users.id SET NULL&quot;
+    bigint archived_by FK &quot;→ users.id SET NULL&quot;
+  }
+  prerequisite_templates {
+    bigint id PK
+    varchar name UK
+    bigint created_by FK &quot;→ users.id SET NULL&quot;
+    bigint archived_by FK &quot;→ users.id SET NULL&quot;
+  }
+  system_settings {
+    bigint id PK
+    varchar key UK
+    bigint updated_by FK &quot;→ users.id SET NULL&quot;
+  }
+</pre></div>
+    <div class="panel tables">
+      <div><code>project_templates</code> <span>· Templates &gt; Project templates (milestones as JSON)</span></div>
+      <div><code>feature_library</code> <span>· Templates &gt; Campaign features (used by the campaign wizard)</span></div>
+      <div><code>prerequisite_templates</code> <span>· Templates &gt; Prerequisite templates (items as JSON)</span></div>
+      <div><code>system_settings</code> <span>· Global Settings (2FA, session timeout, staff no. format, action levels) as key / JSON</span></div>
+    </div>
+  </section>
+  <section class="grp" id="g-h">
+    <div class="group-h"><span class="tag">H</span><h2>History, audit and notifications</h2></div>
+    <p class="lede">Read-only history: Activity tabs, the Audit log and the bell.</p>
+    <div class="diagram"><pre class="mermaid">erDiagram
+  activity_logs {
+    bigint id PK
+    bigint project_id FK &quot;→ projects.id CASCADE&quot;
+    bigint campaign_id FK &quot;→ campaigns.id CASCADE&quot;
+    bigint task_id FK &quot;→ tasks.id SET NULL&quot;
+    bigint user_id FK &quot;→ users.id SET NULL&quot;
+  }
+  audit_logs {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id SET NULL&quot;
+  }
+  user_notifications {
+    bigint id PK
+    bigint user_id FK &quot;→ users.id CASCADE&quot;
+    varchar kind &quot;act,good,warn,bad,info&quot;
+    varchar link_type &quot;task,roll (+ link_id, no FK)&quot;
+  }
+  campaigns {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  projects {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  tasks {
+    bigint id PK &quot;(see its own section)&quot;
+  }
+  campaigns |o--o{ activity_logs : &quot;campaign_id&quot;
+  projects |o--o{ activity_logs : &quot;project_id&quot;
+  tasks |o--o{ activity_logs : &quot;task_id&quot;</pre></div>
+    <div class="panel tables">
+      <div><code>activity_logs</code> <span>· Project / campaign Activity tab, Overview, review history (accepted / returned)</span></div>
+      <div><code>audit_logs</code> <span>· System &gt; Audit log (cannot be edited or deleted)</span></div>
+      <div><code>user_notifications</code> <span>· The bell</span></div>
+    </div>
+  </section>
+  <section class="grp z" id="g-z">
+    <div class="group-h"><span class="tag">Z</span><h2>Laravel system tables (not in the mock)</h2></div>
+    <p class="lede">Created by Laravel itself. Not part of the mock, listed for completeness.</p>
+    <div class="panel tables">
+      <div><code>cache</code> <span>· Laravel cache (CACHE_STORE=database)</span></div>
+      <div><code>cache_locks</code> <span>· Laravel cache locks</span></div>
+      <div><code>failed_jobs</code> <span>· Failed queued jobs</span></div>
+      <div><code>jobs</code> <span>· Queued jobs (emails)</span></div>
+      <div><code>job_batches</code> <span>· Queued job batches</span></div>
+      <div><code>migrations</code> <span>· Which migrations have run</span></div>
+      <div><code>password_reset_tokens</code> <span>· Forgot password email links</span></div>
+      <div><code>sessions</code> <span>· Laravel sign-in sessions (SESSION_DRIVER=database)</span></div>
+    </div>
+  </section>
+
+  <section class="grp" id="fks">
+    <h2>All 88 foreign keys</h2>
+    <p class="lede">Every link in the database: the column that holds it, what it points to, the relationship, what happens on delete, and where the mock uses it.</p>
+    <div class="tools">
+      <input id="fk-q" type="search" placeholder="Search a table, column or screen" aria-label="Search foreign keys">
+      <button type="button" class="chip" data-g="A" aria-pressed="false">A</button>
+      <button type="button" class="chip" data-g="B" aria-pressed="false">B</button>
+      <button type="button" class="chip" data-g="C" aria-pressed="false">C</button>
+      <button type="button" class="chip" data-g="D" aria-pressed="false">D</button>
+      <button type="button" class="chip" data-g="E" aria-pressed="false">E</button>
+      <button type="button" class="chip" data-g="F" aria-pressed="false">F</button>
+      <button type="button" class="chip" data-g="G" aria-pressed="false">G</button>
+      <button type="button" class="chip" data-g="H" aria-pressed="false">H</button>
+      <span class="count" id="fk-n">88 shown</span>
+    </div>
+    <div class="tbl-wrap"><table id="fk-t">
+      <thead><tr><th>Table &amp; column</th><th>Links to</th><th>Relationship</th><th>On delete</th><th>Purpose in UI</th></tr></thead>
+      <tbody>
+        <tr data-g="A"><td><code>users.role_id</code></td><td><code>roles.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Access Roles; which menu pages and actions the person has; Employees designation picks it</td></tr>
+        <tr data-g="A"><td><code>login_histories.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Sign-in history; Audit log &quot;Sign-in&quot; rows</td></tr>
+        <tr data-g="A"><td><code>passkeys.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Sign in with a passkey</td></tr>
+        <tr data-g="A"><td><code>permission_role.permission_id</code></td><td><code>permissions.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Access Roles &gt; Page access (page row)</td></tr>
+        <tr data-g="A"><td><code>permission_role.role_id</code></td><td><code>roles.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Access Roles &gt; Page access (role column)</td></tr>
+        <tr data-g="A"><td><code>remember_tokens.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>My profile &gt; Remembered devices</td></tr>
+        <tr data-g="A"><td><code>security_logs.actor_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who did it (e.g. email changed by an admin)</td></tr>
+        <tr data-g="A"><td><code>security_logs.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Whose account the security event is about</td></tr>
+        <tr data-g="B"><td><code>employees.department_id</code></td><td><code>departments.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Employees Department filter; Teams; Org chart; Head of Dept scope</td></tr>
+        <tr data-g="B"><td><code>employees.reports_to_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Employees &quot;Reports to&quot;; Org chart reporting lines</td></tr>
+        <tr data-g="B"><td><code>employees.user_id</code></td><td><code>users.id</code></td><td>One-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Employees page / My profile job details</td></tr>
+        <tr data-g="B"><td><code>teams.department_id</code></td><td><code>departments.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Teams page: group under a department</td></tr>
+        <tr data-g="B"><td><code>team_members.team_id</code></td><td><code>teams.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Teams page members</td></tr>
+        <tr data-g="B"><td><code>team_members.user_id</code></td><td><code>users.id</code></td><td>One-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Employees Team chip; team lead crown</td></tr>
+        <tr data-g="C"><td><code>clients.account_manager_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Clients &gt; Account manager; client Dashboard &quot;your account manager&quot;</td></tr>
+        <tr data-g="C"><td><code>brands.client_id</code></td><td><code>clients.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Clients &gt; brands; client sees only their own brands (portal pages)</td></tr>
+        <tr data-g="C"><td><code>brand_domains.brand_id</code></td><td><code>brands.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Clients &gt; brand domains with expiry dates</td></tr>
+        <tr data-g="C"><td><code>client_contacts.client_id</code></td><td><code>clients.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Clients &gt; PICs; which company a client user belongs to</td></tr>
+        <tr data-g="C"><td><code>client_contacts.user_id</code></td><td><code>users.id</code></td><td>One-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>The PIC&#039;s sign-in account</td></tr>
+        <tr data-g="D"><td><code>projects.client_id</code></td><td><code>clients.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>New project client picker; Work list Client filter / column</td></tr>
+        <tr data-g="D"><td><code>projects.features_done_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Features finished&quot; chip tooltip</td></tr>
+        <tr data-g="D"><td><code>projects.opened_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Project header &quot;opened by&quot;; Waiting-for-confirmation bar</td></tr>
+        <tr data-g="D"><td><code>projects.template_id</code></td><td><code>project_templates.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>New project &quot;Start from template&quot;</td></tr>
+        <tr data-g="D"><td><code>milestones.owner_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Milestone owner on the roadmap</td></tr>
+        <tr data-g="D"><td><code>milestones.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project &gt; Milestones roadmap / timeline</td></tr>
+        <tr data-g="D"><td><code>milestones.template_id</code></td><td><code>project_templates.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Which template made the milestone</td></tr>
+        <tr data-g="D"><td><code>tasks.accepted_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who accepted the work (Done)</td></tr>
+        <tr data-g="D"><td><code>tasks.assignee_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>My tasks; &quot;Assigned to&quot;; Time report; Overview reminders</td></tr>
+        <tr data-g="D"><td><code>tasks.blocked_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Blocked since ... by X&quot; note</td></tr>
+        <tr data-g="D"><td><code>tasks.milestone_id</code></td><td><code>milestones.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Task under a milestone; Request extension warns about the milestone due date</td></tr>
+        <tr data-g="D"><td><code>tasks.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project &gt; Tasks tab; My tasks project column; project progress</td></tr>
+        <tr data-g="D"><td><code>tasks.reviewer_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Tasks you review; Accept / Return; approves extensions</td></tr>
+        <tr data-g="D"><td><code>project_members.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project PM / PIC / Designer</td></tr>
+        <tr data-g="D"><td><code>project_members.user_id</code></td><td><code>users.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Managed by avatars; Waiting for your confirmation; who can manage</td></tr>
+        <tr data-g="D"><td><code>task_delays.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project Activity &quot;Delays &amp; blockers&quot;</td></tr>
+        <tr data-g="D"><td><code>task_delays.recorded_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Who recorded it (PM / PIC / Designer)</td></tr>
+        <tr data-g="D"><td><code>task_delays.responsible_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Responsible (caused the delay)&quot;</td></tr>
+        <tr data-g="D"><td><code>task_delays.task_id</code></td><td><code>tasks.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Delay on a task (Record delay)</td></tr>
+        <tr data-g="D"><td><code>task_extensions.decided_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who approved / rejected (reviewer or PM / PIC)</td></tr>
+        <tr data-g="D"><td><code>task_extensions.requested_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Who asked (staff)</td></tr>
+        <tr data-g="D"><td><code>task_extensions.task_id</code></td><td><code>tasks.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Request extension on a task</td></tr>
+        <tr data-g="D"><td><code>task_submissions.task_id</code></td><td><code>tasks.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Submit the work for review</td></tr>
+        <tr data-g="D"><td><code>task_submissions.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Who submitted</td></tr>
+        <tr data-g="D"><td><code>task_updates.task_id</code></td><td><code>tasks.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Write update; &quot;No update today&quot; chip</td></tr>
+        <tr data-g="D"><td><code>task_updates.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Who wrote the update</td></tr>
+        <tr data-g="E"><td><code>campaigns.features_done_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Features finished&quot; chip tooltip (recorded by)</td></tr>
+        <tr data-g="E"><td><code>campaigns.opened_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Campaign header &quot;opened by X on date&quot;; Work list search</td></tr>
+        <tr data-g="E"><td><code>campaign_brands.brand_id</code></td><td><code>brands.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Which brands are in a campaign (wizard step 1, Add brand)</td></tr>
+        <tr data-g="E"><td><code>campaign_brands.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign brand go-live / deadline dates (grid header)</td></tr>
+        <tr data-g="E"><td><code>campaign_features.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Grid rows (features); Add feature / Rename feature</td></tr>
+        <tr data-g="E"><td><code>campaign_members.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign PM / PIC / Designer (Project team card)</td></tr>
+        <tr data-g="E"><td><code>campaign_members.user_id</code></td><td><code>users.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Managed by avatars; who can manage the campaign</td></tr>
+        <tr data-g="E"><td><code>campaign_rollouts.brand_id</code></td><td><code>brands.id</code></td><td>Many-to-One</td><td><span class="rule RESTRICT">RESTRICT</span></td><td>Grid column; client sees it when brand.client_id is theirs</td></tr>
+        <tr data-g="E"><td><code>campaign_rollouts.campaign_feature_id</code></td><td><code>campaign_features.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Grid row of the brand task</td></tr>
+        <tr data-g="E"><td><code>campaign_rollouts.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Brand tasks of a campaign (grid, list, client pages)</td></tr>
+        <tr data-g="E"><td><code>campaign_rollouts.client_ok_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Approved by client&quot; in Client testing</td></tr>
+        <tr data-g="E"><td><code>campaign_rollouts.copied_from_id</code></td><td><code>campaign_rollouts.id</code></td><td>Many-to-One (self)</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Copied from&quot; in the brand task drawer</td></tr>
+        <tr data-g="E"><td><code>rollout_logs.rollout_id</code></td><td><code>campaign_rollouts.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Brand task drawer Activity</td></tr>
+        <tr data-g="E"><td><code>rollout_logs.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who moved it; client &quot;Last updated&quot;</td></tr>
+        <tr data-g="E"><td><code>rollout_requirements.copied_from_rollout_id</code></td><td><code>campaign_rollouts.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Requirements copied from another brand</td></tr>
+        <tr data-g="E"><td><code>rollout_requirements.rollout_id</code></td><td><code>campaign_rollouts.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Requirements form versions and change history</td></tr>
+        <tr data-g="E"><td><code>rollout_requirements.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>&quot;Version 2 · Minh Anh&quot;; Last updated</td></tr>
+        <tr data-g="E"><td><code>rollout_user.rollout_id</code></td><td><code>campaign_rollouts.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>Brand task team</td></tr>
+        <tr data-g="E"><td><code>rollout_user.user_id</code></td><td><code>users.id</code></td><td>Many-to-One (N:M link)</td><td><span class="rule CASCADE">CASCADE</span></td><td>&quot;Assigned to&quot;; who can move the brand task</td></tr>
+        <tr data-g="F"><td><code>prerequisites.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign &gt; Prerequisites card</td></tr>
+        <tr data-g="F"><td><code>prerequisites.owner_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Prerequisite owner</td></tr>
+        <tr data-g="F"><td><code>prerequisites.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project &gt; Prerequisites card</td></tr>
+        <tr data-g="F"><td><code>prerequisite_files.added_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who added the file</td></tr>
+        <tr data-g="F"><td><code>prerequisite_files.prerequisite_id</code></td><td><code>prerequisites.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Files / links on a prerequisite</td></tr>
+        <tr data-g="F"><td><code>work_links.added_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who added the link</td></tr>
+        <tr data-g="F"><td><code>work_links.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign Staging / Live link pills</td></tr>
+        <tr data-g="F"><td><code>work_links.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project Staging / Live link pills</td></tr>
+        <tr data-g="F"><td><code>work_requirements.added_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Who uploaded it</td></tr>
+        <tr data-g="F"><td><code>work_requirements.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign Requirements card</td></tr>
+        <tr data-g="F"><td><code>work_requirements.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project Requirements card</td></tr>
+        <tr data-g="G"><td><code>project_templates.archived_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates &gt; Archive</td></tr>
+        <tr data-g="G"><td><code>project_templates.created_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates card &quot;by X&quot;</td></tr>
+        <tr data-g="G"><td><code>feature_library.archived_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates &gt; Features archive</td></tr>
+        <tr data-g="G"><td><code>feature_library.created_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates &gt; Features &quot;by X&quot;</td></tr>
+        <tr data-g="G"><td><code>prerequisite_templates.archived_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates &gt; Prerequisites archive</td></tr>
+        <tr data-g="G"><td><code>prerequisite_templates.created_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Templates &gt; Prerequisites &quot;by X&quot;</td></tr>
+        <tr data-g="G"><td><code>system_settings.updated_by</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Global Settings: who changed it</td></tr>
+        <tr data-g="H"><td><code>activity_logs.campaign_id</code></td><td><code>campaigns.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Campaign &gt; Activity tab</td></tr>
+        <tr data-g="H"><td><code>activity_logs.project_id</code></td><td><code>projects.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>Project &gt; Activity tab; Overview</td></tr>
+        <tr data-g="H"><td><code>activity_logs.task_id</code></td><td><code>tasks.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Activity row opens the task</td></tr>
+        <tr data-g="H"><td><code>activity_logs.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Activity &quot;who&quot;; Activity person filter</td></tr>
+        <tr data-g="H"><td><code>audit_logs.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule SET-NULL">SET NULL</span></td><td>Audit log Who column and filter</td></tr>
+        <tr data-g="H"><td><code>user_notifications.user_id</code></td><td><code>users.id</code></td><td>Many-to-One</td><td><span class="rule CASCADE">CASCADE</span></td><td>The bell</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section><p class="lede">Every column of every table (type, null, default, allowed values) is on the web page and in <code>docs/db-schema.sql</code>; it is left out of this PDF to keep it short.</p></section>
+
+  <footer class="foot">
+    <span>Source: the local <code>pms</code> database, read with <code>information_schema</code> on 23 Nov 2026 (no data, structure only). Full SQL: <code>docs/db-schema.sql</code>. Text version: <code>docs/db-schema.md</code>.</span>
+    <span>Changing the structure: write a new Laravel migration, show <code>migrate --pretend</code> first, then rebuild this page.</span>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'strict', er: { useMaxWidth: true }, flowchart: { useMaxWidth: true } });</script>
+
+</body></html>

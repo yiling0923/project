@@ -1,0 +1,203 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Livewire\CampaignPage;
+use App\Livewire\Clients;
+use App\Livewire\NewCampaign;
+use App\Livewire\RequirementsForm;
+use App\Models\Brand;
+use App\Models\Campaign;
+use App\Models\LibraryFeature;
+use App\Models\Rollout;
+use App\Models\User;
+use Database\Seeders\PmsDemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/** Work › campaigns: wizard, campaign page, brand tasks, requirements forms, client portal (mock js/campaign*.js), 2026-11-22. */
+class CampaignTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed(PmsDemoSeeder::class);
+    }
+
+    private function user(string $username): User
+    {
+        return User::where('username', $username)->firstOrFail();
+    }
+
+    private function xmas(): Campaign
+    {
+        return Campaign::where('name', 'Christmas Event')->firstOrFail();
+    }
+
+    private function roll(string $title, string $brand, string $region = 'VN'): Rollout
+    {
+        $b = Brand::where('name', $brand)->where('region', $region)->firstOrFail();
+
+        return Rollout::where('title', $title)->where('brand_id', $b->id)->firstOrFail();
+    }
+
+    public function test_demo_campaign_and_every_tab(): void
+    {
+        $c = $this->xmas();
+        $this->assertSame(20, $c->rollouts()->count());
+        $this->actingAs($this->user('tang'));
+        foreach (['overview', 'grid', 'activity'] as $tab) {
+            $this->get(route('campaign', [$c, $tab]))->assertOk()->assertSee('Christmas Event')->assertSee('CMP-');
+        }
+        $this->get(route('campaign', $c))->assertSee('Campaign stages')->assertSee('Schedule and progress');
+        $this->get(route('campaign', [$c, 'grid']))->assertSee('Lucky Spin')->assertSee('Neko89 (VN)');
+        $this->get('/work')->assertSee('Christmas Event')->assertSee('Campaign');
+        // Gary is not on it
+        $this->actingAs($this->user('gary'))->get(route('campaign', $c))->assertNotFound();
+        // Jeff Yeoh only sees his own brand tasks
+        $jeff = User::where('name', 'Jeff Yeoh')->firstOrFail();
+        $this->actingAs($jeff)->get(route('campaign', $c))->assertOk()->assertSee('You see only the brand tasks assigned to you');
+    }
+
+    public function test_wizard_creates_features_brand_tasks_dates_and_prerequisites(): void
+    {
+        $joe = $this->user('joe.ho');
+        $this->actingAs($joe);
+        $neko = Brand::where('name', 'Neko89')->first();
+        $eu9 = Brand::where('name', 'EU9')->where('region', 'SG')->first();
+        $c = Livewire::test(NewCampaign::class)->call('start')->assertSet('open', true)
+            ->call('go', 1)->assertSet('err', 'Give the campaign a name.')
+            ->set('f.name', 'Lunar New Year 2027')->call('go', 1)->assertSet('step', 1)
+            ->call('go', 1)->assertSet('err', 'Tick at least one brand.')
+            ->call('toggleBrand', (string) $neko->id, true)->call('toggleBrand', (string) $eu9->id, true)
+            ->set("mdates.{$neko->id}.ld", '2027-02-01')->set("mdates.{$neko->id}.dd", '2027-02-05')->call('go', 1)
+            ->assertSet('err', 'Neko89 (VN): the deadline is after its go-live. The deadline is when everything must be ready, so it comes first.')
+            ->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 2)
+            ->call('toggleFeat', 'Lucky Spin', true)->set('newFeat', 'Red Envelope Rain')->call('addFeat')->assertSet('ask', 'Red Envelope Rain')->call('keepFeat', true)
+            ->call('go', 1)->assertSet('step', 3)
+            ->call('setPick', 'Red Envelope Rain', (string) $eu9->id, false)->call('go', 1)->assertSet('err', 'Fill in "Go-live" for Lucky Spin.')   // required (2026-11-25)
+            ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->set('dates.'.NewCampaign::fkey('Red Envelope Rain').'.d', '2027-02-01')
+            ->call('go', 1)->assertSet('step', 4)
+            ->call('create');
+        $camp = Campaign::where('name', 'Lunar New Year 2027')->firstOrFail();
+        $c->assertRedirect(route('campaign', $camp));
+        $this->assertSame(2, $camp->features()->count());
+        $this->assertSame(3, $camp->rollouts()->count());   // Lucky Spin × 2 brands + Red Envelope Rain × Neko89
+        $this->assertSame('2027-02-01 10:00', $camp->rollouts()->where('brand_id', $neko->id)->first()->publish_at->format('Y-m-d H:i'));
+        $this->assertSame('2027-02-01', $camp->end_date->toDateString());   // no end date: the latest brand go-live
+        $this->assertSame(3, $camp->prerequisites()->count());
+        $this->assertTrue(LibraryFeature::where('name', 'Red Envelope Rain')->exists());
+        $this->assertTrue($camp->members()->where('user_id', $joe->id)->where('role', 'pm')->exists());
+        $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
+    }
+
+    public function test_brand_task_steps_need_people_a_test_link_and_a_go_live(): void
+    {
+        $this->actingAs($this->user('leon.ong'));   // the GM: System Admin does no project work (2026-11-24)
+        $c = $this->xmas();
+        $r = $this->roll("SANTA'S GIFT GIVEAWAY", 'EU9', 'MY');   // To do, nobody on it
+        // PIC first; "Who works on it" lists only that PIC's department (user 2026-11-25)
+        $pic = \App\Models\User::with('employee')->findOrFail($c->members->where('role', 'pic')->first()->user_id);
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c])->call('viewRoll', $r->id)->assertSet('rid', $r->id)
+            ->call('goNext')->assertSet('modal', 'edit-roll')->assertSet('f.start', true)
+            ->set('f.pic', '')->call('saveEditRoll')->assertSet('err', 'Pick the PIC.')
+            ->set('f.pic', (string) $pic->id)->call('saveEditRoll')->assertSet('err', 'Fill in "Who works on it".');
+        $pool = $p->instance()->rollWhoOptions();
+        $this->assertTrue($pool->every(fn ($o) => \App\Models\User::with('employee')->find($o['id'])->employee?->department_id === $pic->employee?->department_id || ! $pic->employee?->department_id));
+        $worker = \App\Models\User::find($pool->first()['id']);
+        $p->call('pickAdd', 'who', (string) $worker->id)->call('saveEditRoll');
+        $this->assertSame('In progress', $r->fresh()->stage);
+        $this->assertSame($pic->id, $r->fresh()->pic_id);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $worker->id, 'title' => 'You were given a brand task', 'link_type' => 'roll']);
+
+        $p->call('goNext')->assertSet('modal', 'testing')->set('f.url', 'staging')->call('saveTesting')->assertSet('err', 'Enter a full link that starts with https://')
+            ->set('f.url', 'https://staging.eu9my.example/gifts')->call('saveTesting');
+        $this->assertSame('Client testing', $r->fresh()->stage);
+        $p->call('goNext')->assertSet('modal', 'schedule')->set('f.d', '2026-12-20')->set('f.t', '10:00')->call('saveSchedule');
+        $this->assertSame('Scheduled', $r->fresh()->stage);
+        $p->call('goNext');
+        $this->assertSame('Live', $r->fresh()->stage);
+        $this->assertNotNull($r->fresh()->lived_at);
+        $this->assertGreaterThanOrEqual(4, $r->logs()->count());
+        $this->assertDatabaseHas('activity_logs', ['campaign_id' => $c->id, 'action' => 'Brand task moved']);
+    }
+
+    public function test_grid_actions_quick_add_feature_brand_dates_rename_and_bulk(): void
+    {
+        $this->actingAs($this->user('leon.ong'));   // the GM: System Admin does no project work (2026-11-24)
+        $c = $this->xmas();
+        $spin = $c->features()->where('name', 'Lucky Spin')->firstOrFail();
+        $h5 = Brand::where('name', 'H5')->firstOrFail();
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c])->call('setTab', 'grid')
+            ->call('openQuickAdd', $spin->id, $h5->id)->assertSet('modal', 'quick')->assertSet('f.copy', 'yes')->call('saveQuickAdd');
+        $copy = Rollout::where('campaign_feature_id', $spin->id)->where('brand_id', $h5->id)->firstOrFail();
+        $this->assertNotNull($copy->copied_from_id);
+        $this->assertSame(1, $copy->requirements()->count());   // copied from Neko89's latest version
+
+        $p->call('openAddFeature')->set('f.name', 'Mission Board')->call('saveFeature')->assertSet('err', 'Name the feature and tick at least one brand.')
+            ->set('f.ms', [(string) $h5->id])->call('saveFeature')->assertSet('modal', null);
+        $this->assertTrue($c->features()->where('name', 'Mission Board')->exists());
+
+        // the same name again (any case) goes into the same row: only empty boxes are filled, one brand task per box (user 2026-11-25)
+        $rows = $c->features()->count();
+        $mb = $c->features()->where('name', 'Mission Board')->firstOrFail();
+        $other = $c->rollouts()->pluck('brand_id')->unique()->reject(fn ($id) => $id === $h5->id || \App\Models\Rollout::where('campaign_feature_id', $mb->id)->where('brand_id', $id)->exists())->first();
+        $p->call('openAddFeature')->set('f.name', 'mission board')->assertSee('is already on the grid')
+            ->set('f.ms', [(string) $h5->id])->call('saveFeature')->assertSet('err', 'Mission Board already has a brand task for every brand you ticked.')
+            ->set('f.ms', [(string) $h5->id, (string) $other])->call('saveFeature')->assertSet('modal', null);
+        $this->assertSame($rows, $c->features()->count());   // no new row
+        $this->assertSame(1, \App\Models\Rollout::where('campaign_feature_id', $mb->id)->where('brand_id', $h5->id)->count());
+        $this->assertTrue(\App\Models\Rollout::where('campaign_feature_id', $mb->id)->where('brand_id', $other)->exists());
+        // the bell tells the campaign's PM / PIC / Designer to add members
+        $pic = $c->members()->where('role', 'pic')->value('user_id');
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic, 'kind' => 'act', 'link_type' => 'roll', 'sub' => 'Add members to start · '.$c->name]);
+
+        $p->call('openBrandDates', $h5->id)->set('f.ld', '2026-12-01')->set('f.dd', '2026-12-05')->call('saveBrandDates')->assertSet('err', 'The deadline cannot be after the go-live.')
+            ->set('f.dd', '2026-11-28')->call('saveBrandDates')->assertSet('modal', null);
+        $p->call('openRenameFeature', $spin->id)->set('f.name', 'Lucky Spin Wheel')->call('saveRenameFeature');
+        $this->assertSame('Lucky Spin Wheel', $spin->fresh()->name);
+
+        // bulk: put two brand tasks on hold
+        $ids = $c->rollouts()->where('stage', 'In progress')->take(2)->pluck('id')->all();
+        $p->call('toggleSelecting')->set('sel', $ids)->call('openBulk', 'hold')->set('f.note', 'Waiting for the client')->call('saveBulk');
+        $this->assertSame(2, Rollout::whereIn('id', $ids)->where('stage', 'On hold')->count());
+        $p->call('openBulk', 'shift');
+        $this->assertNull($p->get('modal'));   // nothing selected any more
+    }
+
+    public function test_requirements_form_for_staff_and_the_client(): void
+    {
+        $r = $this->roll('Lucky Spin', 'Neko89');   // Client testing, 2 versions by Minh Anh
+        $minh = $this->user('orchid.minhanh');
+        $this->actingAs($minh)->get(route('requirements', $r))->assertOk()->assertSee('Ready for you to test')->assertSee('Change history (2)')
+            ->assertSee('x-on:input="fit()"', false);   // every box grows to show all its text (2026-11-24)
+        $f = Livewire::actingAs($minh)->test(RequirementsForm::class, ['rollout' => $r])->call('save')->assertSet('err', 'Nothing was changed.')
+            ->call('approve');
+        $this->assertNotNull($r->fresh()->client_ok_at);
+        $this->assertDatabaseHas('activity_logs', ['action' => 'Client approved']);
+        $f->set('f.notes', 'Add the Christmas music')->call('save');
+        $this->assertSame(3, $r->requirements()->count());
+        $this->assertNull($r->fresh()->client_ok_at);   // a change asks for approval again
+
+        // a PIC of another client cannot open it; the client Dashboard lists only their own brands
+        $this->actingAs($this->user('merlion.jasmine'))->get(route('requirements', $r))->assertNotFound();   // not even the form's contents reach the page (2026-11-25)
+        $this->actingAs($minh)->get('/portal')->assertOk()->assertSee('Lucky Spin')->assertDontSee('Festive Fortune Race');
+
+        // staff on the campaign can update it too
+        $jeff = User::where('name', 'Jeff Yeoh')->firstOrFail();
+        Livewire::actingAs($jeff)->test(RequirementsForm::class, ['rollout' => $r])->set('f.languages', 'Vietnamese, English and Chinese')->call('save');
+        $this->assertSame(4, $r->requirements()->count());
+    }
+
+    public function test_clients_page_shows_campaigns_and_blocks_removing_a_used_brand(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $this->get('/clients')->assertSee('Christmas Event');
+        $neko = Brand::where('name', 'Neko89')->firstOrFail();
+        Livewire::test(Clients::class)->call('openDomains', $neko->id)->call('openRemoveBrand')->assertSet('modal', 'brand-used')->call('removeBrand');
+        $this->assertNotNull(Brand::find($neko->id));
+    }
+}
