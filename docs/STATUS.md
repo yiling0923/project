@@ -285,3 +285,8 @@ DB_PASSWORD=
 
 ## Edit Task: no PIC field（2026-12-09）✅
 - Edit Task no longer asks for the PIC. Assigned To lists the people of every PIC's department in the project (plus the current assignee); the PIC shown under it, and saved, is the PIC of that person's department. Same rule as Add Task.
+
+## One smaller scale across the system（2026-12-09）✅
+- Base text 14px (was 15), inputs 38px (was 44), buttons 36px / small 30px, labels and chips a little smaller.
+- Task view tiles: values are normal weight (not bold), smaller tiles and progress number.
+- Drop-down choices: name and position on one line, so the list is much shorter.
