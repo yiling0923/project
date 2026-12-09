@@ -42,8 +42,8 @@ class WorkList extends Component
     public const PRIORITIES = ['urgent' => 'Urgent', 'normal' => 'Normal', 'low' => 'Low'];
 
     /** [key, label] (mock WL_TABS) */
-    public const TABS = [['all', 'All'], ['project', 'Projects'], ['campaign', 'Campaigns'], ['wait', 'Waiting for me'], ['mine', 'Mine'],
-        ['urgent', 'Urgent'], ['over', 'With overdue tasks'], ['hold', 'On hold'], ['done', 'Completed'], ['arch', 'Archive']];
+    public const TABS = [['all', 'All'], ['project', 'Projects'], ['campaign', 'Campaigns'], ['wait', 'Awaiting My Action'], ['mine', 'My Work'],
+        ['urgent', 'Urgent'], ['over', 'Overdue'], ['hold', 'On hold'], ['done', 'Completed'], ['arch', 'Archived']];
 
     /** [key, label, colour] (mock WL_CARDS) */
     public const CARDS = [['open', 'Open projects', ''], ['confirm', 'Waiting to start', 'var(--amber)'], ['plan', 'Planning', 'var(--violet)'],

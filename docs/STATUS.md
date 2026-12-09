@@ -268,3 +268,6 @@ DB_PASSWORD=
 ## Nothing auto-ticked; Add Task has no PIC field（2026-12-09）✅
 - New Project step 3 and the People & Roles step 2: the PIC's team is only offered, nobody is ticked for you.
 - Add a Task: the PIC field is gone. Assign to lists the people of all the project's PICs' departments; each copy's PIC (reviewer) is the PIC of that person's department.
+
+## Clearer filter tab names（2026-12-09）✅
+- Projects & Campaigns tabs: "Waiting for me" → "Awaiting My Action", "Mine" → "My Work", "With overdue tasks" → "Overdue", "Archive" → "Archived".
