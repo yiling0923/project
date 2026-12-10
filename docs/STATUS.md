@@ -447,3 +447,6 @@ DB_PASSWORD=
 - Each open task in the Tasks pop-up has a ✎ button: the form fills with the task (name, description, assign to, due date), the button becomes **Save** and there is a "Cancel edit" link. Saving with no change says "Nothing was changed."; otherwise the changes are written to History ("Feature task edited · name … · due … → … · assigned A → B"). Notifications: same assignee → they and the giver get "<name> edited a task: …" (what changed); a new assignee → they are asked ("gave you a task"), the old assignee and the giver get "Task moved". No migration. Test extended.
 
 ### 2026-12-10 — Feature tasks pop-up: smaller gap between the list and the add form (CSS only)
+
+### 2026-12-10 — Feature tasks pop-up: same people picker as the project, no clipped focus ring
+- "Assign to" (the add form and the one under each open task) now uses the shared people picker (`<x-pick>`: search box, name + position · department), like the PIC and project pickers; choosing a person in a task row reassigns it at once (same notifications). The Description / other boxes no longer lose their focus ring on the left (the form's scroll area clipped it). View, CSS and a small `$ftw` property — no migration.

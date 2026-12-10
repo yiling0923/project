@@ -2484,3 +2484,8 @@ td.idcol .idtag{font-weight:500}
 .ftk .ftk-list{margin:6px 0 10px}
 .ftk .ftk-add{margin-top:0;padding-top:0}
 .ftk .ftk-list{margin-bottom:0}   /* the pop-up already puts a gap between its parts */
+/* Feature tasks pop-up: people pickers like the project ones; the focus ring is no longer clipped on the left (owner 2026-12-10) */
+.ftk>.ftk-add{padding:4px;margin:0 -4px}
+.ftk .ftk-who{max-width:260px;margin-top:3px}
+.ftk .ftk-who .cs-b{min-height:30px;height:30px;padding:0 10px;font-size:12.5px}
+.ftk .ftk-who{max-width:340px}

@@ -61,6 +61,9 @@ class CampaignPage extends Component
 
     public array $sel = [];
 
+    /** Feature tasks pop-up: who each task is assigned to, by task id (the pickers in the rows). */
+    public array $ftw = [];
+
     public string $sort = 'golive';
 
     /** The open brand-task drawer. */
@@ -155,6 +158,9 @@ class CampaignPage extends Component
     protected function afterChange(): void
     {
         unset($this->campaign, $this->rolls, $this->markets, $this->cols, $this->roll);
+        if ($this->modal === 'ftasks') {
+            $this->syncFtw();
+        }
         // the page-head buttons sit outside this component: send the new set (user 2026-11-25)
         if (\App\Models\Campaign::find($this->cid ?? 0)) {
             $this->dispatch('head-actions', html: $this->headActions());
@@ -562,6 +568,27 @@ class CampaignPage extends Component
     }
 
     /** A new PIC → a new department: drop anyone who is not in it. */
+    /** A person picked in a task row of the Tasks pop-up = reassign it. */
+    public function updatedFtw($value, ?string $key = null): void
+    {
+        if ($key !== null) {
+            $this->reassignFeatureTask((int) $key, (string) $value);
+        }
+        $this->syncFtw();
+    }
+
+    private function syncFtw(): void
+    {
+        $fe = $this->campaign->features->firstWhere('id', (int) ($this->f['fid'] ?? 0));
+        $this->ftw = $fe ? $fe->tasks->mapWithKeys(fn ($t) => [(string) $t->id => (string) ($t->assignee_id ?? '')])->all() : [];
+    }
+
+    /** Same look as the PIC picker: name, then position · department (owner 2026-12-10). */
+    public function featureTaskOptions(): Collection
+    {
+        return $this->featureTaskPeople()->load('employee.department')->map(fn ($u) => ['id' => $u->id, 'label' => $u->name.' · '.WorkPeople::line($u), 'group' => '']);
+    }
+
     public function updatedF($value, ?string $key = null): void
     {
         // Add task: a feature from Templates brings its details along (owner 2026-12-10)
@@ -947,6 +974,7 @@ class CampaignPage extends Component
     {
         if ($this->campaign->features->firstWhere('id', $fid) && ! $this->me->isClient()) {
             $this->openPopup('ftasks', [], ['fid' => $fid, 'name' => '', 'desc' => '', 'who' => '', 'd' => '']);
+            $this->syncFtw();
         }
     }
 
