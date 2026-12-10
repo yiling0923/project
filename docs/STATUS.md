@@ -315,3 +315,6 @@ DB_PASSWORD=
 
 ## Notifications panel shorter（2026-12-10）✅
 - The panel is at most 420px high and scrolls inside; each message is a title line plus one detail line (the time stamp line is hidden).
+
+## Overdue without a banner（2026-12-10）✅
+- Project page: the red "N tasks are overdue" banner is gone. The Overdue figure in the header is a small red "N · View ›" button (opens the Tasks tab) and the Tasks tab shows a red "N overdue" count.

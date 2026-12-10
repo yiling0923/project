@@ -34,7 +34,7 @@
             <div><small>Schedule</small><b>{{ $p->start_date->format('d M') }} → {{ $p->end_date->format('d M Y') }}</b></div>
             <div><small>Time left</small><b class="{{ $late ? 'red' : '' }}">{{ $timeLeft }}</b></div>
             <div><small>Tasks done</small><b>{{ $ts->where('status', \App\Enums\TaskStatus::Done)->count() }} of {{ $ts->count() }}</b></div>
-            <div><small>Overdue</small><b class="{{ $od->count() ? 'red' : '' }}">{{ $od->count() }}</b></div>
+            <div><small>Overdue</small><b class="{{ $od->count() ? 'red' : '' }}">@if ($od->count())<button type="button" class="od-btn" wire:click="setTab('tasks')" data-tip="Show the overdue tasks">{{ $od->count() }} · View<x-ic name="chevron-right" /></button>@else{{ $od->count() }}@endif</b></div>
             <div><small>Company</small><b>{{ $p->clientLabel() }}</b></div>
             <div><small>Opened by</small><b>{{ $p->opener?->name ?? '—' }} · {{ $p->opened_on?->format('d/m/y') }}</b></div>
         </div>
@@ -50,16 +50,12 @@
         <div class="alert ok"><x-ic name="circle-check" /><div><b>Completed on {{ $p->closed_on?->format('d/m/y') }}.</b> {{ $p->tasks->where('status', \App\Enums\TaskStatus::Done)->count() }} of {{ $p->tasks->count() }} tasks done.@if ($p->close_note) {{ $p->close_note }}@endif</div></div>
     @endif
 
-    @if ($od->isNotEmpty())
-        <div class="odbar"><span class="odi"><x-ic name="clock" /></span><div class="odt"><b>{{ $od->count() }} {{ $od->count() === 1 ? 'task is' : 'tasks are' }} overdue in this project</b>
-            <span>{{ $od->take(3)->map(fn ($t) => $t->name.' ('.$days((int) $t->due_date->diffInDays(today())).' late)')->implode(' · ') }}</span></div>
-            <button type="button" class="btn sm sec" wire:click="setTab('tasks')">View overdue tasks<x-ic name="arrow-right" /></button></div>
-    @endif
+    {{-- overdue: no banner (user 2026-12-10) — the Overdue figure above is a red button, and the Tasks tab shows a red count --}}
 
     <div class="ptabs" role="tablist">
         @foreach (ProjectPage::TABS as [$k, $icon, $l])
             @continue($this->overviewOnly && $k !== 'overview')
-            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'tasks')<span class="n">{{ $ts->count() }}</span>@elseif ($k === 'milestones')<span class="n">{{ $p->milestones->count() }}</span>@endif</button>
+            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'tasks')<span class="n">{{ $ts->count() }}</span>@if ($od->count())<span class="n od">{{ $od->count() }} overdue</span>@endif@elseif ($k === 'milestones')<span class="n">{{ $p->milestones->count() }}</span>@endif</button>
         @endforeach
     </div>
 

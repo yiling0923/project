@@ -2271,3 +2271,9 @@ html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}
 .ni .tx span{-webkit-line-clamp:1}
 .ni .tx small{display:none}
 .np-e{padding:10px 14px}
+
+/* Overdue (user 2026-12-10, option B): no banner; the Overdue figure is a small red button and the Tasks tab has a red count */
+.od-btn{display:inline-flex;align-items:center;gap:2px;background:var(--red-bg);color:var(--red);border-radius:99px;padding:1px 9px 1px 10px;font-size:12px;font-weight:600;cursor:pointer}
+.od-btn:hover{background:#fbd3d3}
+.od-btn svg.lucide{width:13px;height:13px}
+.ptab .n.od{background:var(--red-bg);color:var(--red);margin-left:4px}
