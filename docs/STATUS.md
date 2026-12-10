@@ -426,3 +426,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: a notification when one is ticked done
 - Ticking a feature task done (in the campaign pop-up or from My Tasks) sends an info bell message "<name> finished a task: …" to the person who gave the task and to its assignee (never to the person who ticked it). Reopening or removing sends nothing. No migration. Tests extended.
+
+### 2026-12-10 — Feature tasks: notifications for every action
+- Feature tasks now notify on every action: added (assignee), done (giver + assignee, info), **reopened** (giver + assignee, warn) and **removed** (giver + assignee, warn); the person doing it is never told. Project tasks already notify on every action they have (started, rework, submitted, accepted, returned, progress, extension ×3, flagged / flag cleared, due date, reassigned, added, edited) through `Notify::fanout`; they have no reopen or delete action, so nothing was missing. No migration. Test extended.

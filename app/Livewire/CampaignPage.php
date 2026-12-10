@@ -998,9 +998,8 @@ class CampaignPage extends Component
         }
         $t->update($t->isDone() ? ['done_at' => null, 'done_by' => null] : ['done_at' => now(), 'done_by' => $this->me->id]);
         WorkLog::record($this->campaign, $this->me, $t->isDone() ? 'Feature task done' : 'Feature task reopened', "{$fe->name} · {$t->name}");
-        if ($t->isDone()) {   // whoever gave the task and whoever has it hear that it is done (the actor is skipped)
-            Notify::send([$t->created_by, $t->assignee_id], 'info', "{$this->me->name} finished a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
-        }
+        // whoever gave the task and whoever has it hear that it was finished or reopened (the actor is skipped)
+        Notify::send([$t->created_by, $t->assignee_id], $t->isDone() ? 'info' : 'warn', $this->me->name.($t->isDone() ? ' finished a task: ' : ' reopened a task: ').$t->name, "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
         $this->afterChange();
     }
 
@@ -1013,6 +1012,7 @@ class CampaignPage extends Component
         }
         $t->delete();
         WorkLog::record($this->campaign, $this->me, 'Feature task removed', "{$fe->name} · {$t->name}");
+        Notify::send([$t->created_by, $t->assignee_id], 'warn', "{$this->me->name} removed a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
         $this->afterChange();
     }
 

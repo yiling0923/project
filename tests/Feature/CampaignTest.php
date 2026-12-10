@@ -185,7 +185,9 @@ class CampaignTest extends TestCase
         $this->assertNotNull($ft->fresh()->done_at);
         $p->call('toggleFeatureTask', $ft->id);
         $this->assertNull($ft->fresh()->done_at);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'warn', 'title' => 'Leon Ong reopened a task: Design the wheel artwork']);
         $p->call('deleteFeatureTask', $ft->id)->call('closeModal');
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'title' => 'Leon Ong removed a task: Design the wheel artwork']);
         $this->assertSame(0, \App\Models\FeatureTask::count());
 
         // requirements: filled in from a pop-up on the same page (owner 2026-12-10), each save is a new version
