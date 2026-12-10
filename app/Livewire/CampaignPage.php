@@ -977,17 +977,23 @@ class CampaignPage extends Component
         if ($a->canEdit($c) && ! $c->isClosed()) {
             $b[] = $btn('edit', 'pencil', 'Edit campaign');
         }
+        // the small icon buttons are one "Actions" menu, same as a project (user 2026-12-10)
+        $more = [];
         if ($a->canStatus($c)) {
             if ($c->status === 'active') {
-                $b[] = $ib('hold', 'pause', 'Put on hold');
+                $more[] = ['hold', 'pause', 'Put on hold', 'Pause it for a while'];
             }
             if ($c->status === 'paused') {
-                $b[] = $ib('restart', 'play', 'Restart campaign');
+                $more[] = ['restart', 'play', 'Restart campaign', 'Back to active'];
             }
             if (! $c->isClosed()) {
-                $b[] = $c->features_done_on ? $ib('undo', 'flag-off', 'Undo features finished', 'bd on') : $ib('feat', 'flag', 'Finish features');
+                $more[] = $c->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays'];
             }
-            $b[] = $ib('archive', 'archive', 'Archive', 'bd dng');
+            $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true];
+        }
+        if ($more) {
+            $b[] = '<details class="mm wl-dd" ontoggle="wlMenuPos(this)"><summary class="btn sec">'.Icon::svg('ellipsis').'Actions</summary><div class="mmenu wl-menu">'
+                .collect($more)->map(fn ($it) => '<button type="button" class="'.(! empty($it[4]) ? 'dng' : '').'" onclick="this.closest(\'details\').open=false;Livewire.dispatch(\'campaign-act\', { act: \''.$it[0].'\' })"><span class="mi">'.Icon::svg($it[1]).'</span><span class="mt"><b>'.e($it[2]).'</b><small>'.e($it[3]).'</small></span></button>')->implode('').'</div></details>';
         }
 
         return implode('', $b);

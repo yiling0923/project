@@ -347,3 +347,7 @@ DB_PASSWORD=
 - New `<x-filter-pop>`: one "Filters" button (blue badge with the count) that opens a panel with the list's drop-downs; chosen filters still show as removable chips with "Clear all". Applied to Projects & Campaigns, Tasks, Employees, Audit Log, Time Report and Client Work. Sort and Export stay in the bar.
 - Projects & Campaigns: tabs are only All / Projects / Campaigns; Awaiting My Action, My Work, Urgent, Overdue, On Hold, Completed and Archived are the Status choice inside Filters (shown as a "Status: …" chip). A status replaces the type tab (they were already one choice).
 - New `clearFilters()` on TaskList, TimeReport, ClientWork.
+
+## 2026-12-10 – Campaign page header matches the project page
+- Campaign header is now the same card as a project: progress ring (share of brand tasks live), ID + priority chips, description, and a stats row (Schedule, Time left, Brand tasks live, Overdue, Company, Opened by). The "Campaign" and stage chips, the long grey line and the red late banner are gone; Overdue is a red "N · View" button and the Brand tasks tab shows "N overdue".
+- The three small icon buttons are one "Actions" menu (Put on hold / Restart, Finish features / Undo, Archive), like a project.
