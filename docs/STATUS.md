@@ -351,3 +351,4 @@ DB_PASSWORD=
 ## 2026-12-10 – Campaign page header matches the project page
 - Campaign header is now the same card as a project: progress ring (share of brand tasks live), ID + priority chips, description, and a stats row (Schedule, Time left, Brand tasks live, Overdue, Company, Opened by). The "Campaign" and stage chips, the long grey line and the red late banner are gone; Overdue is a red "N · View" button and the Brand tasks tab shows "N overdue".
 - The three small icon buttons are one "Actions" menu (Put on hold / Restart, Finish features / Undo, Archive), like a project.
+- List tabs and search bar: one text size (13px) and weight (500; search text 400, active tab 600) for tabs, search, Filters, Sort and Export.

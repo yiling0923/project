@@ -2368,3 +2368,11 @@ td.idcol .idtag{font-weight:500}
 .flp-r select,.flp-r .cs-b{width:100%}
 .flp-x{text-align:right;border-top:1px solid var(--line2);padding-top:8px;margin-top:2px}
 @media(max-width:767px){.flp-p{right:auto;left:0;width:min(290px,calc(100vw - 48px))}}
+
+/* Owner 2026-12-10: tabs + search bar use ONE text size (13px) and weight (500) */
+.tabs .tab,.tab .n{font-size:13px}
+.tab{font-weight:500}.tab.on{font-weight:600}
+.toolbar .search input,.toolbar .btn,.toolbar .btn.sec,.toolbar .cs-b,.toolbar .cs-b .cs-t,.toolbar select.input,.flp-b{font-size:13px;font-weight:500}
+.toolbar .search input{font-weight:400}.toolbar .search input::placeholder{font-weight:400;color:#8a97ad}
+.toolbar .cs-b .cs-t{font-weight:500;color:#26385a}
+.toolbar .btn svg.lucide,.flp-b svg.lucide{width:15px;height:15px}
