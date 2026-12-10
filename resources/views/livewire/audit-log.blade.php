@@ -37,15 +37,17 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search action, item, person or what happened" aria-label="Search the audit log" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <select class="input sel {{ $fRes !== '' ? 'on' : '' }}" aria-label="Success and failed" wire:model.live="fRes">
+            <x-filter-pop :count="count($chips)" clear="clearFilters">
+            <div class="flp-r"><label>Result</label><select class="input sel {{ $fRes !== '' ? 'on' : '' }}" aria-label="Success and failed" wire:model.live="fRes">
                 <option value="">Success and failed</option><option value="Success">Success</option><option value="Failed">Failed ({{ $fails }})</option>
-            </select>
-            <select class="input sel {{ $fType !== '' ? 'on' : '' }}" aria-label="All items" wire:model.live="fType">
+            </select></div>
+            <div class="flp-r"><label>Item</label><select class="input sel {{ $fType !== '' ? 'on' : '' }}" aria-label="All items" wire:model.live="fType">
                 <option value="">All items</option>@foreach ($types as $t)<option value="{{ $t }}">{{ $t }}</option>@endforeach
-            </select>
-            <select class="input sel {{ $fWho !== '' ? 'on' : '' }}" aria-label="Everyone" wire:model.live="fWho">
+            </select></div>
+            <div class="flp-r"><label>Person</label><select class="input sel {{ $fWho !== '' ? 'on' : '' }}" aria-label="Everyone" wire:model.live="fWho">
                 <option value="">Everyone</option>@foreach ($people as $w)<option value="{{ $w }}">{{ $w }}</option>@endforeach
-            </select>
+            </select></div>
+            </x-filter-pop>
             <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
                 @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
             </select>

@@ -342,3 +342,8 @@ DB_PASSWORD=
 - Work table dates: the note under the end date is a small badge (grey; amber within 7 days; red when ended). A late date is weight 600.
 - Projects & Campaigns filter tabs: plain text with a blue underline on the active one; the count is a quiet number, not a pill.
 - Edit Project/Campaign form: Designers no longer shows a red * (it leaked from the parent form) and says "(Optional)"; all text areas lose the resize handle; people boxes and fields share border/radius; hint text one size. "Finish features" sub-text now reads "Mark that building is done. The stage stays" (it only records a date; it does not change the stage).
+
+## 2026-12-10 – Filters button on every list (option I)
+- New `<x-filter-pop>`: one "Filters" button (blue badge with the count) that opens a panel with the list's drop-downs; chosen filters still show as removable chips with "Clear all". Applied to Projects & Campaigns, Tasks, Employees, Audit Log, Time Report and Client Work. Sort and Export stay in the bar.
+- Projects & Campaigns: tabs are only All / Projects / Campaigns; Awaiting My Action, My Work, Urgent, Overdue, On Hold, Completed and Archived are the Status choice inside Filters (shown as a "Status: …" chip). A status replaces the type tab (they were already one choice).
+- New `clearFilters()` on TaskList, TimeReport, ClientWork.

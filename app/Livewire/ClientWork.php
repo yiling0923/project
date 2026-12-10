@@ -198,4 +198,10 @@ class ClientWork extends Component
     {
         return view('livewire.client-work')->layout('layouts.pms', ['crumb' => 'Work', 'current' => 'cwork'])->title('Campaigns');   // clients only have campaigns (user 2026-11-25)
     }
+
+    public function clearFilters(): void
+    {
+        $this->reset('fLead');
+        $this->page = 1;
+    }
 }

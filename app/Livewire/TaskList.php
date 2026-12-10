@@ -967,4 +967,10 @@ class TaskList extends Component
             ? view('livewire.task-popups-only')
             : view('livewire.task-list');
     }
+
+    public function clearFilters(): void
+    {
+        $this->reset('fWho', 'fStatus');
+        $this->page = 1;
+    }
 }

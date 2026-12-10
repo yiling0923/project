@@ -54,23 +54,25 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search name, staff no. or email" aria-label="Search employees" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <select class="input sel {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
+            <x-filter-pop :count="count($chips)" clear="clearFilters">
+            <div class="flp-r"><label>Department</label><select class="input sel {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
                 <option value="">All departments</option>
                 @foreach ($this->departments as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-            </select>
-            <select class="input sel {{ $fLv !== '' ? 'on' : '' }}" aria-label="All designations" wire:model.live="fLv">
+            </select></div>
+            <div class="flp-r"><label>Designation</label><select class="input sel {{ $fLv !== '' ? 'on' : '' }}" aria-label="All designations" wire:model.live="fLv">
                 <option value="">All designations</option>
                 @foreach ($levels as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
-            </select>
-            <select class="input sel {{ $fStatus !== '' ? 'on' : '' }}" aria-label="All statuses" wire:model.live="fStatus">
+            </select></div>
+            <div class="flp-r"><label>Status</label><select class="input sel {{ $fStatus !== '' ? 'on' : '' }}" aria-label="All statuses" wire:model.live="fStatus">
                 <option value="">All statuses</option>
                 @foreach ($statuses as $s)<option value="{{ $s }}">{{ $s }}</option>@endforeach
-            </select>
+            </select></div>
             @if ($acc)
-                <select class="input sel {{ $fAcc !== '' ? 'on' : '' }}" aria-label="All accounts" wire:model.live="fAcc">
+                <div class="flp-r"><label>Account</label><select class="input sel {{ $fAcc !== '' ? 'on' : '' }}" aria-label="All accounts" wire:model.live="fAcc">
                     <option value="">All accounts</option><option value="on">Account on</option><option value="off">Account off</option><option value="never">Not signed in yet</option>
-                </select>
+                </select></div>
             @endif
+            </x-filter-pop>
             <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
                 @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
             </select>

@@ -43,7 +43,7 @@ class WorkList extends Component
 
     /** [key, label] (mock WL_TABS) */
     public const TABS = [['all', 'All'], ['project', 'Projects'], ['campaign', 'Campaigns'], ['wait', 'Awaiting My Action'], ['mine', 'My Work'],
-        ['urgent', 'Urgent'], ['over', 'Overdue'], ['hold', 'On hold'], ['done', 'Completed'], ['arch', 'Archived']];
+        ['urgent', 'Urgent'], ['over', 'Overdue'], ['hold', 'On Hold'], ['done', 'Completed'], ['arch', 'Archived']];
 
     /** [key, label, colour] (mock WL_CARDS) */
     public const CARDS = [['open', 'Open projects', ''], ['confirm', 'Waiting to start', 'var(--amber)'], ['plan', 'Planning', 'var(--violet)'],
@@ -273,6 +273,9 @@ class WorkList extends Component
     public function clearFilters(): void
     {
         $this->reset('card', 'fClient', 'fLead', 'page');
+        if (! in_array($this->tab, ['all', 'project', 'campaign'], true)) {
+            $this->tab = 'all';
+        }
     }
 
     public function selectPage(bool $on): void

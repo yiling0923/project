@@ -301,4 +301,10 @@ class TimeReport extends Component
             ->layout('layouts.pms', ['crumb' => 'Work', 'current' => 'time'])
             ->title('Time report');
     }
+
+    public function clearFilters(): void
+    {
+        $this->reset('fProj', 'fDept');
+        $this->page = 1;
+    }
 }

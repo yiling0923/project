@@ -48,16 +48,18 @@
             <input wire:model.live.debounce.150ms="q" placeholder="{{ $hideWho ? 'Search by task, project or person' : 'Search by task or person' }}" aria-label="Search tasks" autocomplete="off">
             <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="clearSearch"><x-ic name="x" /></button>
         </div>
+        <x-filter-pop :count="(($fWho !== '' ? 1 : 0) + ($fStatus !== '' ? 1 : 0))" clear="clearFilters">
         @unless ($hideWho)
-            <select class="input sel" aria-label="Filter by employee" wire:model.live="fWho">
+            <div class="flp-r"><label>Employee</label><select class="input sel" aria-label="Filter by employee" wire:model.live="fWho">
                 <option value="">All employees</option>
                 @foreach ($people as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
-            </select>
+            </select></div>
         @endunless
-        <select class="input sel" aria-label="Filter by status" wire:model.live="fStatus">
+        <div class="flp-r"><label>Status</label><select class="input sel" aria-label="Filter by status" wire:model.live="fStatus">
             <option value="">All statuses</option>
             @foreach ($stats as $s)<option value="{{ $s->value }}">{{ $s->value }}</option>@endforeach
-        </select>
+        </select></div>
+        </x-filter-pop>
         {{-- phones: the column headers are hidden, so sorting is a select (value "key:direction") --}}
         @php
             $sorts = ['def:1' => 'Sort: Default', 'due:1' => 'Sort: Due date (soonest)', 'due:-1' => 'Sort: Due date (latest)', 'name:1' => 'Sort: Task A–Z']

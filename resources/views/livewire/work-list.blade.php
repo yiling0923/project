@@ -96,7 +96,9 @@
         return $main.$menu;
     };
     $sorts = ['def:1' => 'Sort: Open first, urgent first', 'name:1' => 'Sort: Name A–Z', 'stage:1' => 'Sort: Stage', 'end:1' => 'Sort: End date (soonest)', 'end:-1' => 'Sort: End date (latest)', 'prog:1' => 'Sort: Progress (lowest)', 'id:1' => 'Sort: ID'];
+    $isStatusTab = ! in_array($tab, ['all', 'project', 'campaign'], true);
     $chips = array_filter([
+        'tab' => $isStatusTab ? 'Status: '.collect(WorkList::TABS)->firstWhere(0, $tab)[1] : null,
         'card' => $card !== '' ? 'Card: '.collect(WorkList::CARDS)->firstWhere(0, $card)[1] : null,
         'fClient' => $fClient !== '' ? "Client: {$fClient}" : null,
         'fLead' => $fLead !== '' ? 'Managed by: '.($people->firstWhere('id', (int) $fLead)?->name ?? '—') : null,
@@ -128,7 +130,7 @@
 
     <section class="card">
         <div class="tabs">
-            @foreach (WorkList::TABS as [$k, $l])
+            @foreach (array_slice(WorkList::TABS, 0, 3) as [$k, $l])
                 <button type="button" class="tab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')">{{ $l }} <span class="n">{{ $base->filter(fn ($r) => $this->inTab($r, $k))->count() }}</span></button>
             @endforeach
         </div>
@@ -137,12 +139,18 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search by name, client or person" aria-label="Search projects and campaigns" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <select class="input sel {{ $fClient !== '' ? 'on' : '' }}" aria-label="Filter by client" wire:model.live="fClient">
+            <x-filter-pop :count="count($chips)" clear="clearFilters">
+            <div class="flp-r"><label>Status</label><select class="input sel {{ $isStatusTab ? 'on' : '' }}" aria-label="Filter by status" wire:change="setTab($event.target.value || 'all')">
+                <option value="">Any status</option>
+                @foreach (array_slice(WorkList::TABS, 3) as [$k, $l])<option value="{{ $k }}" @selected($tab === $k)>{{ $l }} ({{ $base->filter(fn ($r) => $this->inTab($r, $k))->count() }})</option>@endforeach
+            </select></div>
+            <div class="flp-r"><label>Client</label><select class="input sel {{ $fClient !== '' ? 'on' : '' }}" aria-label="Filter by client" wire:model.live="fClient">
                 <option value="">All clients</option>@foreach ($clients as $c)<option value="{{ $c }}">{{ $c }}</option>@endforeach
-            </select>
-            <select class="input sel {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
+            </select></div>
+            <div class="flp-r"><label>Managed By</label><select class="input sel {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
                 <option value="">Managed by anyone</option>@foreach ($people as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
-            </select>
+            </select></div>
+            </x-filter-pop>
             <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
                 @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.($sort === 'def' ? 1 : $dir))>{{ $l }}</option>@endforeach
             </select>
@@ -150,7 +158,7 @@
         </div>
         @if ($chips)
             <div class="fchips">
-                @foreach ($chips as $prop => $label)<button type="button" class="fchip" wire:click="$set('{{ $prop }}', '')">{{ $label }}<x-ic name="x" /></button>@endforeach
+                @foreach ($chips as $prop => $label)<button type="button" class="fchip" wire:click="{{ $prop === 'tab' ? "setTab('all')" : "\$set('{$prop}', '')" }}">{{ $label }}<x-ic name="x" /></button>@endforeach
                 <button type="button" class="link small" wire:click="clearFilters">Clear all</button>
             </div>
         @endif

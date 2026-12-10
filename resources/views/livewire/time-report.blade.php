@@ -47,21 +47,23 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search a person or task" aria-label="Search a person or task" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
+            <x-filter-pop :count="(($fProj !== '' ? 1 : 0) + ($fDept !== '' ? 1 : 0))" clear="clearFilters">
             @if (count($projs) > 1)
-                <select class="input sel {{ $fProj !== '' ? 'on' : '' }}" aria-label="All projects" wire:model.live="fProj">
+                <div class="flp-r"><label>Project</label><select class="input sel {{ $fProj !== '' ? 'on' : '' }}" aria-label="All projects" wire:model.live="fProj">
                     <option value="">All projects</option>
                     @foreach ($projs as $p)<option value="{{ $p }}">{{ $p }}</option>@endforeach
-                </select>
+                </select></div>
             @endif
             @if (count($depts) > 1)
-                <select class="input sel {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
+                <div class="flp-r"><label>Department</label><select class="input sel {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
                     <option value="">All departments</option>
                     @foreach ($depts as $d)<option value="{{ $d }}">{{ $d }}</option>@endforeach
-                </select>
+                </select></div>
             @endif
-            <select class="input sel" aria-label="Period" wire:model.live="per">
+            <div class="flp-r"><label>Period</label><select class="input sel" aria-label="Period" wire:model.live="per">
                 @foreach (TimeReport::PERIODS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach
-            </select>
+            </select></div>
+            </x-filter-pop>
             <select class="input sel" aria-label="Sort by" wire:model.live="sort">
                 @foreach (TimeReport::SORTS as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach
             </select>
