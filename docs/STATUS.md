@@ -331,3 +331,7 @@ DB_PASSWORD=
 - Quick add chips: 11.5px, normal weight.
 - Pager: "Rows per page" and its list are on one line.
 - Projects & Campaigns table: the Project / Campaign tag sits under the ID.
+
+## 2026-12-10 – Work table: lighter text, simpler dates
+- Name, ID and kind labels use weight 500–600 instead of bold; name 13px.
+- "Start to End" now shows only the end date (e.g. 26 Feb 2027) plus one small note ("78 days left", "Ended 22 days ago"; red when late, amber within 7 days). The "from" line and the chip are gone; the full range stays in the hover tip.

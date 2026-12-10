@@ -2309,3 +2309,14 @@ html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}
 label.pgs{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
 label.pgs .cs-b{width:74px;min-width:0;height:30px}
 td.idcol .nm-k{margin:5px 0 0}
+
+/* Owner 2026-12-10: lighter text in the work table; the date is one short line + one small note */
+.tbl .nm b{font-size:13px;font-weight:600}
+td.namecol .nm b{font-weight:600}
+td.idcol .idtag{font-weight:500}
+.tbl td.datec .due{font-size:13px;font-weight:500}
+.tbl td.datec .due.late{font-weight:500}
+.when{font-size:11.5px;color:var(--muted);margin-top:2px}
+.when.late{color:#c53030}.when.soon{color:#a86b00}
+.tbl td .kind{font-weight:600}
+.tbl td.datec .due,.tbl td.datec .when{white-space:nowrap}
