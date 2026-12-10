@@ -70,7 +70,7 @@ class CampaignPage extends Component
     #[Locked]
     public ?int $rid = null;
 
-    public array $roles = ['pms' => [], 'pics' => [], 'designers' => []];
+    public array $roles = ['pms' => [], 'pics' => [], 'designers' => [], 'members' => []];
 
     public function mount(Campaign $campaign, ?string $tab = null, ?Rollout $roll = null): void
     {
@@ -1173,7 +1173,7 @@ class CampaignPage extends Component
         $c = $this->campaign;
         if ($this->access->canEdit($c) && ! $c->isClosed()) {
             $ids = fn ($role) => array_map('strval', $c->roleIds($role));
-            $this->roles = ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer')];
+            $this->roles = ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer'), 'members' => $ids('member')];
             $this->openPopup('roles', ['c'.$this->cid]);
         }
     }
@@ -1188,14 +1188,15 @@ class CampaignPage extends Component
         }
         $valid = WorkPeople::everyone()->pluck('id')->all();
         $R = array_map(fn ($ids) => array_values(array_intersect(array_map('intval', array_unique($ids)), $valid)), $this->roles);
+        $R['members'] = array_values(array_diff($R['members'] ?? [], $R['pms'], $R['pics'], $R['designers']));   // a PM / PIC / Designer needs no separate Member tick
         $this->err = ! $R['pms'] ? 'Keep at least one Project Manager.' : (! $R['pics'] ? 'Keep at least one PIC.' : null);
         if ($this->err) {
             return;
         }
-        $old = ['pm' => $c->roleIds('pm'), 'pic' => $c->roleIds('pic'), 'designer' => $c->roleIds('designer')];
+        $old = ['pm' => $c->roleIds('pm'), 'pic' => $c->roleIds('pic'), 'designer' => $c->roleIds('designer'), 'member' => $c->roleIds('member')];
         $names = fn ($ids) => User::whereIn('id', $ids)->orderBy('name')->pluck('name')->all();
         $diff = [];
-        foreach ([['pm', 'pms', 'Project manager'], ['pic', 'pics', 'PIC'], ['designer', 'designers', 'Designer']] as [$role, $k, $label]) {
+        foreach ([['pm', 'pms', 'Project manager'], ['pic', 'pics', 'PIC'], ['designer', 'designers', 'Designer'], ['member', 'members', 'Member']] as [$role, $k, $label]) {
             $add = $names(array_diff($R[$k], $old[$role]));
             $rm = $names(array_diff($old[$role], $R[$k]));
             if ($add || $rm) {
@@ -1208,7 +1209,7 @@ class CampaignPage extends Component
 
             return;
         }
-        DB::transaction(fn () => $this->applyRoles($c, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers']], $old));
+        DB::transaction(fn () => $this->applyRoles($c, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers'], 'member' => $R['members']], $old));
         WorkLog::record($c->fresh('members'), $this->me, 'People & roles updated', implode('; ', $diff));
         $this->popupDone('People & roles saved');
     }

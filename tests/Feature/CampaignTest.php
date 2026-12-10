@@ -167,6 +167,12 @@ class CampaignTest extends TestCase
         // a stage on the Campaign stages card opens Brand tasks filtered to it
         $p->call('setTab', 'overview')->call('showStage', 'To do')->assertSet('tab', 'grid')->assertSet('flt', ['stage' => 'To do'])->call('showStage', 'Nope')->assertSet('flt', ['stage' => 'To do']);
 
+        // the Member tick in People & roles: a plain team member of the campaign, who can then be given feature tasks
+        $newbie = $this->user('ivan');
+        $p->call('openRoles')->assertSet('modal', 'roles')->set('roles.members', [(string) $newbie->id])->call('saveRoles')->assertSet('modal', null);
+        $this->assertTrue($c->fresh('members')->hasRole($newbie, 'member'));
+        $this->assertTrue($p->instance()->featureTaskPeople()->contains('id', $newbie->id));
+
         // tasks inside a feature (owner 2026-12-10): add, tick, remove; the name is required
         $mateFirst = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
         $p->call('openFeatureTasks', $spin->id)->assertSet('modal', 'ftasks')->assertSee('No tasks yet for this feature.')

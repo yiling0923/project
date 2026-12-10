@@ -49,7 +49,7 @@ class ProjectPage extends Component
     public string $tab = 'overview';
 
     /** People & roles popup: ['pms' => [ids], 'pics' => [ids], 'designers' => [ids]] */
-    public array $roles = ['pms' => [], 'pics' => [], 'designers' => []];
+    public array $roles = ['pms' => [], 'pics' => [], 'designers' => [], 'members' => []];
 
     public function mount(Project $project, ?string $tab = null): void
     {
@@ -179,7 +179,7 @@ class ProjectPage extends Component
         $p = $this->project;
         if ($this->access->canEdit($p) && ! $p->isClosed()) {
             $ids = fn ($role) => array_map('strval', $p->roleIds($role));
-            $this->roles = ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer')];
+            $this->roles = ['pms' => $ids('pm'), 'pics' => $ids('pic'), 'designers' => $ids('designer'), 'members' => $ids('member')];
             $this->openPopup('roles', ['p'.$this->pid]);
         }
     }
@@ -194,14 +194,15 @@ class ProjectPage extends Component
         }
         $valid = WorkPeople::everyone()->pluck('id')->all();
         $R = array_map(fn ($ids) => array_values(array_intersect(array_map('intval', array_unique($ids)), $valid)), $this->roles);
+        $R['members'] = array_values(array_diff($R['members'] ?? [], $R['pms'], $R['pics'], $R['designers']));   // a PM / PIC / Designer needs no separate Member tick
         $this->err = ! $R['pms'] ? 'Keep at least one Project Manager.' : (! $R['pics'] ? 'Keep at least one PIC.' : null);
         if ($this->err) {
             return;
         }
-        $old = ['pm' => $p->roleIds('pm'), 'pic' => $p->roleIds('pic'), 'designer' => $p->roleIds('designer')];
+        $old = ['pm' => $p->roleIds('pm'), 'pic' => $p->roleIds('pic'), 'designer' => $p->roleIds('designer'), 'member' => $p->roleIds('member')];
         $names = fn ($ids) => User::whereIn('id', $ids)->orderBy('name')->pluck('name')->all();
         $diff = [];
-        foreach ([['pm', 'pms', 'Project manager'], ['pic', 'pics', 'PIC'], ['designer', 'designers', 'Designer']] as [$role, $k, $label]) {
+        foreach ([['pm', 'pms', 'Project manager'], ['pic', 'pics', 'PIC'], ['designer', 'designers', 'Designer'], ['member', 'members', 'Member']] as [$role, $k, $label]) {
             $add = $names(array_diff($R[$k], $old[$role]));
             $rm = $names(array_diff($old[$role], $R[$k]));
             if ($add || $rm) {
@@ -214,7 +215,7 @@ class ProjectPage extends Component
 
             return;
         }
-        DB::transaction(fn () => $this->applyRoles($p, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers']], $old));
+        DB::transaction(fn () => $this->applyRoles($p, ['pm' => $R['pms'], 'pic' => $R['pics'], 'designer' => $R['designers'], 'member' => $R['members']], $old));
         WorkLog::record($p->fresh('members'), $this->me, 'People & roles updated', implode('; ', $diff));
         // Next step (user 2026-12-09): the PIC's team comes in as suggested members, to untick or keep
         $p = $this->project->fresh('members');

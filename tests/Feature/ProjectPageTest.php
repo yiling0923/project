@@ -309,6 +309,16 @@ class ProjectPageTest extends TestCase
         $c->call('openRoles')->set('roles.designers', [(string) $this->user('aaron.tan')->id])->call('saveRoles')->assertSet('modal', null);
         $this->assertTrue($p->fresh('members')->hasRole($this->user('aaron.tan'), 'designer'));
 
+        // the Member tick in People & roles (owner 2026-12-10): a plain team member; a PM / PIC / Designer is never also a Member
+        $jasper = $this->user('ivan');
+        $c->call('openRoles')->set('roles.members', [(string) $this->user('aaron.tan')->id, (string) $jasper->id])->call('saveRoles')->assertSet('modal', null);
+        $fresh = $p->fresh('members');
+        $this->assertTrue($fresh->hasRole($jasper, 'member'));
+        $this->assertFalse($fresh->hasRole($this->user('aaron.tan'), 'member'));   // already a designer
+        $this->assertDatabaseHas('activity_logs', ['project_id' => $p->id, 'action' => 'People & roles updated', 'detail' => 'Member: +Ivan']);
+        $jasperGoes = Livewire::test(ProjectPage::class, ['project' => $p])->call('openRoles')->set('roles.members', [])->call('saveRoles');
+        $this->assertFalse($p->fresh('members')->hasRole($jasper, 'member'));
+
         $c->call('openMembers')->call('pickAdd', 'members', (string) $this->user('ivan')->id)->call('saveMembers')->assertSet('modal', null);
         $this->assertTrue($p->fresh('members')->hasRole($this->user('ivan'), 'member'));
         $this->assertDatabaseHas('activity_logs', ['project_id' => $p->id, 'action' => 'Members updated', 'detail' => '+Ivan']);

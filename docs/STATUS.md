@@ -453,3 +453,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks pop-up: focus ring really fixed (CSS only)
 - The earlier fix lost to a more specific rule (`form.modal>.fgrid`), so the left side of the focused box was still clipped. The new rule matches that specificity; the boxes stay aligned with the task list and the blue ring shows on all four sides.
+
+### 2026-12-10 — People & Roles: a "Member" tick (projects and campaigns)
+- The People & Roles pop-up (project and campaign) now has a 4th tick, **Member**, next to PM / PIC / Design, and a "Members" column in the summary. A Member is on the team with no approval role and can be given tasks / feature tasks; the Team card shows them in the Members group together with the people who have tasks. A PM / PIC / Designer is never also saved as a Member; changes are written to History ("People & roles updated · Member: +Name") and notify like other role changes. The wizards (New Project / New Campaign) are unchanged. **No migration** (the `role` column is a plain string and projects already used the `member` role). Tests added to ProjectPageTest and CampaignTest.

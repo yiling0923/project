@@ -2491,3 +2491,8 @@ td.idcol .idtag{font-weight:500}
 .ftk .ftk-who{max-width:340px}
 /* the form rule above has higher specificity (form.modal>.fgrid): match it so the focus ring has room on every side */
 form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px;margin:0 -6px 0 -4px}
+
+/* People & roles: a 4th tick (Member) in the project / campaign pop-ups (owner 2026-12-10) */
+.rp-sum.rp4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:640px){.rp-sum.rp4{grid-template-columns:1fr 1fr}}
+.rp-t span{min-width:48px;padding:5px 7px}

@@ -5,8 +5,10 @@
 @php
     use App\Support\WorkPeople;
     $pinIds = array_map('strval', $pin ?? []);
-    $chosen = collect(array_merge($roles['pms'], $roles['pics'], $roles['designers']))->unique();
+    $withMembers = $withMembers ?? false;   // the project / campaign pop-ups also offer a plain Member (owner 2026-12-10)
+    $chosen = collect(array_merge($roles['pms'], $roles['pics'], $roles['designers'], $withMembers ? ($roles['members'] ?? []) : []))->unique();
     $label3 = [['pms', 'Project manager', 'PM'], ['pics', 'PIC', 'PIC'], ['designers', 'Designer', 'Design']];
+    if ($withMembers) { $label3[] = ['members', 'Member', 'Member']; }
     // grouped by department (partners last); a group opens by itself when someone in it is ticked or pre-ticked
     $deptOf = fn ($u) => $u->employee?->is_partner ? 'Partners' : ($u->employee?->department?->name ?: 'No Department');
     $pinOrder = fn ($u) => ($k = array_search((string) $u->id, $pinIds, true)) === false ? PHP_INT_MAX : $k;
@@ -14,10 +16,10 @@
     $openGroups = $groups->filter(fn ($list) => $list->contains(fn ($u) => $chosen->contains((string) $u->id) || in_array((string) $u->id, $pinIds, true)))->keys()->map(fn ($n) => \Illuminate\Support\Str::slug($n))->values()->all();
 @endphp
 <div class="rp" x-data="{ q: '', d: 'all', show(el) { return (! this.q || el.dataset.k.includes(this.q.toLowerCase().trim())) && (this.d === 'all' || (this.d === 'on' && el.classList.contains('on')) || this.d === el.dataset.d) } }">
-    <div class="rp-sum">
+    <div class="rp-sum {{ $withMembers ? 'rp4' : '' }}">
         @foreach ($label3 as [$k, $l])
             <div><span class="xs muted">{{ $l }}s</span><div class="rp-chips">
-                @forelse ($roles[$k] as $id)<span class="chip {{ $k === 'pms' ? 'c-blue' : ($k === 'pics' ? 'c-sky' : 'c-violet') }}">{{ $people->firstWhere('id', (int) $id)?->name }}</span>@empty<span class="xs muted">Nobody yet</span>@endforelse
+                @forelse (($roles[$k] ?? []) as $id)<span class="chip {{ $k === 'pms' ? 'c-blue' : ($k === 'pics' ? 'c-sky' : ($k === 'members' ? 'c-gray' : 'c-violet')) }}">{{ $people->firstWhere('id', (int) $id)?->name }}</span>@empty<span class="xs muted">Nobody yet</span>@endforelse
             </div></div>
         @endforeach
     </div>
@@ -51,5 +53,5 @@
     <div class="rp-none" x-cloak x-show="! [...$root.querySelectorAll('.rp-row')].some(r => show(r))">Nobody found.</div>
     </div>
     </div>
-    <p class="xs muted">Tick <b>PM</b>, <b>PIC</b> or <b>Design</b> next to each person. At least one Project Manager and one PIC are needed.</p>
+    <p class="xs muted">Tick <b>PM</b>, <b>PIC</b>{{ $withMembers ? ',' : ' or' }} <b>Design</b>{!! $withMembers ? ' or <b>Member</b>' : '' !!} next to each person. At least one Project Manager and one PIC are needed.{{ $withMembers ? ' A Member is on the team and can be given tasks, with no approval role.' : '' }}</p>
 </div>

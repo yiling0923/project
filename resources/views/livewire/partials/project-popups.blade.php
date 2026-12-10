@@ -10,7 +10,7 @@
         <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="pp-title">
             <div class="modal-h"><span class="modal-ico"><x-ic name="user-cog" /></span><div style="flex:1;min-width:0"><h3 id="pp-title" style="padding-top:0">People &amp; roles · {{ $p->name }}</h3>
                 <div class="small muted">People you add as Project Manager or PIC are asked to confirm.</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-            <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles])</div>
+            <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles, 'withMembers' => true])</div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="button" class="btn" wire:click="saveRoles" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
         </div>
