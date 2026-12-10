@@ -988,11 +988,77 @@ class CampaignPage extends Component
         if ($this->err) {
             return;
         }
+        if (! empty($this->f['eid'])) {
+            $this->saveFeatureTaskEdit($fe, (int) $this->f['eid'], $name, $desc, $who, $d);
+
+            return;
+        }
         $fe->tasks()->create(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name} · {$name}");
         Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
         $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
+        $this->afterChange();
+    }
+
+    /** Pencil on an open task: the add form fills with it and saves as an edit. */
+    public function editFeatureTask(int $id): void
+    {
+        $t = $this->featureOf()?->tasks->firstWhere('id', $id);
+        if (! $t || $t->isDone() || ! $this->canManage() || ! $this->campaign->isLive()) {
+            return;
+        }
+        $this->f = ['fid' => $t->campaign_feature_id, 'eid' => $t->id, 'name' => $t->name, 'desc' => (string) $t->description, 'who' => (string) $t->assignee_id, 'd' => $t->due_date?->toDateString() ?? ''];
+        $this->err = null;
+    }
+
+    public function cancelFeatureTaskEdit(): void
+    {
+        $this->f = ['fid' => $this->f['fid'] ?? 0, 'name' => '', 'desc' => '', 'who' => '', 'd' => ''];
+        $this->err = null;
+    }
+
+    /** Save the edit: what changed goes to History, and the people on the task are told (a new assignee is asked, the old one hears it moved). */
+    private function saveFeatureTaskEdit(\App\Models\CampaignFeature $fe, int $id, string $name, string $desc, int $who, string $d): void
+    {
+        $t = $fe->tasks->firstWhere('id', $id);
+        if (! $t || $t->isDone()) {
+            $this->cancelFeatureTaskEdit();
+
+            return;
+        }
+        $ch = [];
+        $changed = false;
+        if ($name !== $t->name) {
+            $ch[] = "name “{$t->name}” → “{$name}”";
+        }
+        if ($desc !== (string) $t->description) {
+            $ch[] = 'description changed';
+        }
+        if ($d !== ($t->due_date?->toDateString() ?? '')) {
+            $ch[] = 'due '.($t->due_date?->format('d/m/y') ?? '—').' → '.date('d/m/y', strtotime($d));
+        }
+        $old = $t->assignee_id;
+        $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';
+        if ($who !== $old) {
+            $ch[] = 'assigned '.$names($old).' → '.$names($who);
+        }
+        if (! $ch) {
+            $this->err = 'Nothing was changed.';
+
+            return;
+        }
+        $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d]);
+        $c = $this->campaign;
+        $sub = "{$c->name} · {$fe->name}";
+        WorkLog::record($c, $this->me, 'Feature task edited', "{$fe->name} · {$name} · ".implode(' · ', $ch));
+        if ($who !== $old) {   // a new person is asked; the old person and the giver hear it moved
+            Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", $sub, 'campaign', $c->id, $this->me);
+            Notify::send(array_diff([$old, $t->created_by], [$who]), 'info', "Task moved: {$name}", "Now with {$names($who)} · {$sub}", 'campaign', $c->id, $this->me);
+        } else {   // the same person keeps it: they and the giver hear what changed
+            Notify::send([$old, $t->created_by], 'warn', "{$this->me->name} edited a task: {$name}", implode(' · ', $ch).' · '.$sub, 'campaign', $c->id, $this->me);
+        }
+        $this->cancelFeatureTaskEdit();
         $this->afterChange();
     }
 

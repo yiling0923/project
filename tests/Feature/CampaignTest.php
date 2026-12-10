@@ -195,7 +195,15 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('user_notifications', ['user_id' => $other, 'kind' => 'act', 'title' => 'Leon Ong gave you a task: Design the wheel artwork']);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'info', 'title' => 'Task moved: Design the wheel artwork']);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $this->user('tang')->id, 'kind' => 'info', 'title' => 'Task moved: Design the wheel artwork']);
-        $ft->update(['assignee_id' => $mate, 'created_by' => $mate]);
+        \App\Models\FeatureTask::whereKey($ft->id)->update(['assignee_id' => $mate, 'created_by' => $this->user('tang')->id]);   // (the model in hand is stale)
+        // edit (pencil): nothing changed is refused; a change is written to History and the assignee + giver are told
+        $p->call('editFeatureTask', $ft->id)->assertSet('f.name', 'Design the wheel artwork')->call('addFeatureTask')->assertSet('err', 'Nothing was changed.')
+            ->set('f.name', 'Design the wheel banners')->set('f.d', '2027-02-01')->call('addFeatureTask')->assertSet('err', null)->assertSet('f.eid', null);
+        $this->assertSame('Design the wheel banners', $ft->fresh()->name);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'warn', 'title' => 'Leon Ong edited a task: Design the wheel banners']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $this->user('tang')->id, 'kind' => 'warn', 'title' => 'Leon Ong edited a task: Design the wheel banners']);
+        $this->assertDatabaseHas('activity_logs', ['campaign_id' => $c->id, 'action' => 'Feature task edited']);
+        \App\Models\FeatureTask::whereKey($ft->id)->update(['name' => 'Design the wheel artwork', 'assignee_id' => $mate, 'created_by' => $mate]);
         \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();   // keep only the first task for the steps below
         // ticking a task done tells whoever gave it (here: the same person, so nobody) and the assignee
         $ft->update(['created_by' => $mate]);

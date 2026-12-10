@@ -442,3 +442,6 @@ DB_PASSWORD=
 ### 2026-12-10 — Feature tasks: proper add form (name, description, assign, due date — all required)
 - The Tasks pop-up add form is now the standard field layout: **Task name** (full width), **Description** (new, full width), **Assign to** and **Due date** side by side; all four are required (red star; errors say which one). **Add** sits beside **Close** in the footer (Enter also adds). The description is shown under the task name in the list (2 lines).
 - **Migration:** `2026_12_10_000005_add_description_to_feature_tasks` (`feature_tasks.description`) — run `php artisan migrate`. Tasks made before this simply have no description. Test updated.
+
+### 2026-12-10 — Feature tasks: edit (✎) with notifications
+- Each open task in the Tasks pop-up has a ✎ button: the form fills with the task (name, description, assign to, due date), the button becomes **Save** and there is a "Cancel edit" link. Saving with no change says "Nothing was changed."; otherwise the changes are written to History ("Feature task edited · name … · due … → … · assigned A → B"). Notifications: same assignee → they and the giver get "<name> edited a task: …" (what changed); a new assignee → they are asked ("gave you a task"), the old assignee and the giver get "Task moved". No migration. Test extended.
