@@ -445,3 +445,5 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: edit (✎) with notifications
 - Each open task in the Tasks pop-up has a ✎ button: the form fills with the task (name, description, assign to, due date), the button becomes **Save** and there is a "Cancel edit" link. Saving with no change says "Nothing was changed."; otherwise the changes are written to History ("Feature task edited · name … · due … → … · assigned A → B"). Notifications: same assignee → they and the giver get "<name> edited a task: …" (what changed); a new assignee → they are asked ("gave you a task"), the old assignee and the giver get "Task moved". No migration. Test extended.
+
+### 2026-12-10 — Feature tasks pop-up: smaller gap between the list and the add form (CSS only)
