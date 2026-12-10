@@ -2376,3 +2376,7 @@ td.idcol .idtag{font-weight:500}
 .toolbar .search input{font-weight:400}.toolbar .search input::placeholder{font-weight:400;color:#8a97ad}
 .toolbar .cs-b .cs-t{font-weight:500;color:#26385a}
 .toolbar .btn svg.lucide,.flp-b svg.lucide{width:15px;height:15px}
+
+/* Owner 2026-12-10: campaign links card sits beside the team (half width): brand-tasks note on one tidy block */
+.pv-two .lk-brands{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start}
+.pv-two .lk-brands .btn{grid-column:2;justify-self:start}
