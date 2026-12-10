@@ -55,7 +55,7 @@
     <div class="ptabs" role="tablist">
         @foreach (ProjectPage::TABS as [$k, $icon, $l])
             @continue($this->overviewOnly && $k !== 'overview')
-            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'tasks')<span class="n">{{ $ts->count() }}</span>@if ($od->count())<span class="n od">{{ $od->count() }} overdue</span>@endif@elseif ($k === 'milestones')<span class="n">{{ $p->milestones->count() }}</span>@endif</button>
+            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'tasks' && $od->count())<span class="n od">{{ $od->count() }} overdue</span>@endif</button>
         @endforeach
     </div>
 

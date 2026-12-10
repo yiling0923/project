@@ -353,3 +353,8 @@ DB_PASSWORD=
 - The three small icon buttons are one "Actions" menu (Put on hold / Restart, Finish features / Undo, Archive), like a project.
 - List tabs and search bar: one text size (13px) and weight (500; search text 400, active tab 600) for tabs, search, Filters, Sort and Export.
 - Campaign Overview now has the same order and cards as a project: Stages → Prerequisites | Requirements → Team (Project Managers / PIC / Designers / Members) | Staging And Live Links → Schedule And Progress (campaign only).
+
+## 2026-12-10 – Task dates like the list, Problem solved on milestone rows, no tab counts
+- Due column (Milestones and Tasks tables): the date is "29 Nov 2026" (normal weight, red and a little bolder when late) with one small badge under it (grey / amber within 7 days / red when late); same look as Projects & Campaigns.
+- Milestone task rows now show 🚩 "Problem solved" (for whoever raised the flag, or the PM / PIC) or "Flag a problem", as My Tasks already did — before, a flagged task there had no way to continue.
+- Project and campaign tabs: the count numbers on Milestones, Tasks and Brand tasks are gone; only the red "N overdue" stays.

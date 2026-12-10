@@ -26,10 +26,10 @@
     }
     $dueNote = function ($t) {
         if ($t->status === TaskStatus::Done) return '';
-        if ($t->status === TaskStatus::InReview) return '<span class="chip sm c-cyan">submitted</span>';
+        if ($t->status === TaskStatus::InReview) return '<span class="when">Submitted</span>';
         $d = $t->daysLeft(); $lv = $t->dueLevel();
-        $txt = $d < 0 ? (-$d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'due today' : ($d === 1 ? 'due tomorrow' : "in {$d} days"));
-        return '<span class="chip sm '.(['red' => 'c-red', 'amber' => 'c-amber'][$lv] ?? 'c-gray').'">'.$txt.'</span>';
+        $txt = $d < 0 ? (-$d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'Due today' : ($d === 1 ? 'Due tomorrow' : "In {$d} days"));
+        return '<span class="when '.(['red' => 'late', 'amber' => 'soon'][$lv] ?? '').'">'.ucfirst($txt).'</span>';
     };
 @endphp
 <section class="card tl">
@@ -118,7 +118,7 @@
                     <td><span class="who-c"><span class="av sm0" style="{{ $t->assignee->avatarStyle() }}" data-tip="{{ $t->assignee->name }} · {{ $t->assignee->personLine() }}">{{ $t->assignee->initials() }}</span><span><b>{{ $t->assignee->name }}</b><small>{{ $t->assignee->personLine() }}</small></span></span></td>
                 @endunless
                 <td class="nowrap">{{ $t->created_on->format('d/m/y') }}</td>
-                <td class="nowrap"><b class="{{ $dlv ? 'due-'.$dlv : '' }}">{{ $t->due_date->format('d/m/y') }}</b>@if ($n = $dueNote($t))<div style="margin-top:5px">{!! $n !!}</div>@endif</td>
+                <td class="nowrap datec"><div class="due {{ $dlv === 'red' ? 'late' : '' }}">{{ $t->due_date->format('d M Y') }}</div>{!! $dueNote($t) !!}</td>
                 <td class="nowrap"><span @if ($tt = $t->timeTip()) data-tip="{{ $tt }}" @endif>{{ $t->timeUsed() }}</span></td>
                 <td class="pcol"><b class="{{ $plv ? 'pct-'.$plv : '' }}">{{ $t->prog() }}%</b><div class="bar {{ $t->prog() >= 100 ? 'done' : $plv }}"><i style="width:{{ max(0, min(100, $t->prog())) }}%"></i></div><span class="xs muted">{{ $last ? $last->created_at->format('d/m/y H:i') : 'no update yet' }}</span></td>
                 <td><span class="chip {{ $t->status->chip() }}">{{ $t->status->value }}</span>@if ($sub)<div class="xs muted" style="margin-top:4px">{{ $sub }}</div>@endif</td>

@@ -61,7 +61,7 @@
     <div class="ptabs" role="tablist">
         @foreach (CP::TABS as [$k, $icon, $l])
             @continue($this->overviewOnly && $k !== 'overview')
-            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'grid')<span class="n">{{ $all->count() }}</span>@if ($late->count())<span class="n od">{{ $late->count() }} overdue</span>@endif @endif</button>
+            <button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="setTab('{{ $k }}')"><x-ic :name="$icon" />{{ $l }}@if ($k === 'grid' && $late->count())<span class="n od">{{ $late->count() }} overdue</span>@endif</button>
         @endforeach
     </div>
 
