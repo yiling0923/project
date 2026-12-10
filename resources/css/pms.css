@@ -2246,3 +2246,15 @@ td.cocol{font-size:12.5px}td.cocol .who-line{font-size:12.5px}
 .cs-o{padding:6px 10px}
 .cs-list{gap:2px}
 .cs-g{padding:8px 10px 3px}
+
+/* Owner 2026-12-10: the bell is in the top bar, so the panel opens under it (top right); shorter, smaller messages */
+.np{top:60px;left:auto;right:16px;width:min(390px,calc(100vw - 24px));max-height:calc(100dvh - 76px);border-radius:14px}
+.np-h{padding:10px 14px}.np-h b{font-size:14px}
+.np-s{padding:6px 14px;font-size:10.5px}
+.ni{padding:8px 14px;gap:10px}
+.ni .ic{width:28px;height:28px}.ni .ic svg.lucide{width:14px;height:14px}
+.ni .tx b{font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ni .tx span{font-size:12px;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ni .tx small{font-size:11px;margin-top:2px}
+.np-e{padding:14px;font-size:12.5px}
+html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}

@@ -306,3 +306,6 @@ DB_PASSWORD=
 
 ## Smaller people box, roomier drop-down rows（2026-12-10）✅
 - The "Add a person…" box (Assign To, PM, PIC, Designers) is smaller: 32px button, tighter padding. The opened list has a little more space between rows (6px padding).
+
+## Notifications panel under the bell, shorter messages（2026-12-10）✅
+- The bell is in the top bar, so the panel now opens under it at the top right (it used to open beside the sidebar). Messages are smaller: 12.5px title on one line, detail clipped to two lines, 28px icon, tighter rows.
