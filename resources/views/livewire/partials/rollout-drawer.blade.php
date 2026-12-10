@@ -49,7 +49,7 @@
             @else
                 <p class="small muted">No requirements yet. Share the form link with the client.</p>
             @endif
-            <div class="wc">@if ($mv || $mgr)<a class="btn sm sec" href="{{ route('requirements', $r) }}"><x-ic name="file-pen-line" />{{ $req ? 'Update requirements' : 'Fill in requirements' }}</a>@endif
+            <div class="wc">@if ($mv || $mgr)<button type="button" class="btn sm sec" wire:click="openReq"><x-ic name="file-pen-line" />{{ $req ? 'Update requirements' : 'Fill in requirements' }}</button>@endif
                 @if ($r->requirements->isNotEmpty())<button type="button" class="btn sm sec" wire:click="openHistory"><x-ic name="history" />Change history ({{ $r->requirements->count() }})</button>@endif
                 @if ($mgr)<button type="button" class="btn sm sec" wire:click="openShare"><x-ic name="link" />Share the requirements form</button>@endif</div>
 </div>

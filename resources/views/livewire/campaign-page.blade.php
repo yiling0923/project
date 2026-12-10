@@ -83,7 +83,7 @@
         <livewire:work-activity type="campaign" :wid="$c->id" :key="'ca-'.$c->id" />
     @endif
 
-    @if ($this->roll)
+    @if ($this->roll && ! $modal)   {{-- one pop-up at a time: the brand task waits while another box is open --}}
         @include('livewire.partials.rollout-drawer')
     @endif
 

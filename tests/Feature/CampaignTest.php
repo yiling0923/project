@@ -163,6 +163,11 @@ class CampaignTest extends TestCase
         $p->call('openRenameFeature', $spin->id)->set('f.name', 'Lucky Spin Wheel')->call('saveRenameFeature');
         $this->assertSame('Lucky Spin Wheel', $spin->fresh()->name);
 
+        // requirements: filled in from a pop-up on the same page (owner 2026-12-10), each save is a new version
+        $r0 = $c->rollouts()->where('stage', '!=', 'Live')->orderBy('id')->first();
+        $p->call('viewRoll', $r0->id)->call('openReq')->assertSet('modal', 'req')->set('f.objective', 'Bring players back every day')->call('saveReq')->assertSet('modal', null);
+        $this->assertSame('Bring players back every day', $r0->requirements()->get()->last()->fields['objective']);
+
         // bulk: put two brand tasks on hold
         $ids = $c->rollouts()->where('stage', 'In progress')->take(2)->pluck('id')->all();
         $p->call('toggleSelecting')->set('sel', $ids)->call('openBulk', 'hold')->set('f.note', 'Waiting for the client')->call('saveBulk');

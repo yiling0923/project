@@ -659,6 +659,40 @@ class CampaignPage extends Component
         $this->popupDone('Saved');
     }
 
+    /** Fill in / update the requirements in a pop-up (owner 2026-12-10); the full page stays for the client's shared link. */
+    public function openReq(): void
+    {
+        $r = $this->roll;
+        if ($r && $this->rules->canEditRequirements($this->campaign, $r)) {
+            $cur = $r->requirements->last()?->fields ?? [];
+            $this->openPopup('req', [], collect(\App\Models\RolloutRequirement::FIELDS)->map(fn ($l, $k) => (string) ($cur[$k] ?? ''))->all());
+        }
+    }
+
+    public function saveReq(): void
+    {
+        $r = $this->roll;
+        $c = $this->campaign;
+        if (! $r || ! $this->rules->canEditRequirements($c, $r)) {
+            $this->closeModal();
+
+            return;
+        }
+        $next = collect(\App\Models\RolloutRequirement::FIELDS)->map(fn ($l, $k) => mb_substr(trim((string) ($this->f[$k] ?? '')), 0, 5000))->all();
+        $cur = $r->requirements->last()?->fields ?? [];
+        $changed = collect(\App\Models\RolloutRequirement::FIELDS)->filter(fn ($l, $k) => ($cur[$k] ?? '') !== $next[$k])->count();
+        if (! $changed) {
+            $this->err = 'Nothing was changed.';
+
+            return;
+        }
+        $v = $r->requirements->count() + 1;
+        $r->requirements()->create(['version' => $v, 'user_id' => $this->me->id, 'fields' => $next]);
+        RolloutRules::log($r, $this->me, "{$this->me->name} updated the requirements (version {$v})");
+        WorkLog::record($c, $this->me, 'Requirements updated', "{$r->title} · {$r->brand->label()} · version {$v} by {$this->me->name} · {$changed} ".($changed === 1 ? 'thing' : 'things').' changed');
+        $this->popupDone("Saved as version {$v} · the team is told", 'save');
+    }
+
     /** Change history of the requirements (mock reqHistory). */
     public function openHistory(): void
     {

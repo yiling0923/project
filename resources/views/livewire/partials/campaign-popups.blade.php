@@ -6,7 +6,7 @@
     use App\Support\WorkPeople;
     $req = '<b class="req">*</b>';
     $r = $this->roll;
-    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
+    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
 @endphp
 @if (in_array($modal, $kinds, true))
     <div class="overlay" id="overlay" wire:key="ov-cp-{{ $modal }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()" style="z-index:90">
@@ -48,6 +48,7 @@
                 'schedule' => ['Schedule go-live', $r?->title.' · '.$r?->brand?->label(), 'calendar-clock', 'saveSchedule', 'Schedule', 'calendar-clock'],
                 'hold-roll' => ['Put on hold', $r?->title.' · '.$r?->brand?->label(), 'pause', 'saveHold', 'Put on hold', 'pause'],
                 'edit-roll' => [($f['start'] ?? false) ? 'Add member · '.$r?->title : 'Edit · '.$r?->title.' · '.$r?->brand?->label(), ($f['start'] ?? false) ? $r?->brand?->label() : '', ($f['start'] ?? false) ? 'user-plus' : 'square-pen', 'saveEditRoll', ($f['start'] ?? false) ? 'Save and start work' : 'Save', ($f['start'] ?? false) ? 'play' : 'check'],
+                'req' => ['Requirements', $r?->title.' · '.$r?->brand?->label(), 'file-pen-line', 'saveReq', 'Save', 'save'],
                 'quick' => ['Add '.($c->features->firstWhere('id', (int) ($f['fid'] ?? 0))?->name).' for '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), '', 'copy-plus', 'saveQuickAdd', 'Add', 'plus'],
                 'feature' => ['Add feature', $c->name, 'layers', 'saveFeature', 'Add feature', 'check'],
                 'brands' => ['Add brand to campaign', $c->name, 'store', 'saveBrands', 'Add', 'check'],
@@ -72,6 +73,13 @@
                     <div><label for="cp-d">Date {!! $req !!}</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
                     <div><label for="cp-t">Time {!! $req !!}</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
                     @break
+                @case('req')
+                    <div class="note full"><x-ic name="info" /><span>Change anything that is different and save. Each save is kept as a new version with your name and the time, and the team is told.</span></div>
+                    @foreach (\App\Models\RolloutRequirement::FIELDS as $k => $l)
+                        <div class="{{ in_array($k, ['objective', 'mechanics', 'assets', 'notes'], true) ? 'full' : '' }}"><label for="rq-{{ $k }}">{{ $l }}</label>
+                            <textarea class="input" id="rq-{{ $k }}" rows="2" maxlength="5000" wire:model="f.{{ $k }}" placeholder="{{ \App\Models\RolloutRequirement::EXAMPLES[$k] ?? '' }}"></textarea></div>
+                    @endforeach
+                    @break
                 @case('hold-roll')
                     <div class="full"><label for="cp-n">Why is it on hold? {!! $req !!}</label><textarea class="input" id="cp-n" rows="3" maxlength="2000" placeholder="e.g. Waiting for the client to confirm the game provider" wire:model="f.note" autofocus></textarea></div>
                     @break
@@ -93,15 +101,15 @@
                     <div><label for="cp-prod">Live site link</label><input class="input" id="cp-prod" maxlength="500" placeholder="https://…" wire:model="f.prod"></div>
                     @if ($a->canAssign($c))
                         @if (($f['pic'] ?? '') === '')
-                            <div class="full"><label>Who works on it @if ($f['start'] ?? false){!! $req !!}@endif</label><div class="note"><x-ic name="info" /><span>Pick the PIC first. This lists the people of the PIC's department.</span></div></div>
+                            <div class="full"><label>Assign to @if ($f['start'] ?? false){!! $req !!}@endif</label><div class="note"><x-ic name="info" /><span>Pick the PIC first. This lists the people of the PIC's department.</span></div></div>
                         @else
                             <div class="full" wire:key="cp-who-{{ $f['pic'] }}">
-                                @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Who works on it', 'req' => (bool) ($f['start'] ?? false),
+                                @include('livewire.partials.people-pick', ['field' => 'who', 'label' => 'Assign to', 'req' => (bool) ($f['start'] ?? false),
                                     'options' => $this->rollWhoOptions(), 'value' => $f['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'Not assigned yet', 'help' => "People of the PIC's department."])
                             </div>
                         @endif
                     @else
-                        <div class="note full"><x-ic name="info" /><span>Who works on it: {{ $r?->people->pluck('name')->implode(', ') ?: 'nobody yet' }}. Only the Project Manager, PIC or designer can assign people.</span></div>
+                        <div class="note full"><x-ic name="info" /><span>Assigned to: {{ $r?->people->pluck('name')->implode(', ') ?: 'nobody yet' }}. Only the Project Manager, PIC or designer can assign people.</span></div>
                     @endif
                     <div class="full"><label for="cp-note">Note</label><textarea class="input" id="cp-note" rows="2" maxlength="2000" wire:model="f.note"></textarea></div>
                     @break

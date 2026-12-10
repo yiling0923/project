@@ -373,3 +373,8 @@ DB_PASSWORD=
 - The brand task (formerly a right-hand drawer) now opens as a centred pop-up box: stage track and next-step buttons on top, **Details** and **Requirements** as two cards side by side, Activity below. One column on phones.
 - Feature names and "N live" under them on the campaign grid are Title Case (no all-capitals).
 - Campaign grid: the feature column is a fixed 190px and the rename pencil sits at its right edge on every row.
+
+## 2026-12-10 – One pop-up at a time; requirements in a pop-up; "Assign to"
+- The brand task pop-up now hides while another box (Add Member, Requirements, Hold, Schedule …) is open and comes back when it closes, so two boxes are never stacked.
+- Fill in / Update requirements is a pop-up on the campaign page (`openReq` / `saveReq`, same versions as the page). The full page `req/{rollout}` stays for the client's shared link.
+- "Who works on it" is "Assign to" in the Add Member / Edit pop-up.
