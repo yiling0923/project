@@ -296,7 +296,7 @@ class Templates extends Component
     {
         $x = $id ? LibraryFeature::find($id) : null;
         if ($this->canManage && (! $id || ($x && ! $x->archived_on))) {
-            $this->open('feat', 'f', $x?->id, ['name' => $x?->name ?? '']);
+            $this->open('feat', 'f', $x?->id, ['name' => $x?->name ?? '', 'desc' => (string) ($x?->description ?? '')]);
         }
     }
 
@@ -309,10 +309,12 @@ class Templates extends Component
             return;
         }
         $name = $this->clean($this->f['name'] ?? '');
+        $desc = trim((string) ($this->f['desc'] ?? ''));
         $this->err = match (true) {
             $name === '' => 'Fill in "Feature name".',
             mb_strlen($name) > 100 => 'Use at most 100 characters for the feature name.',
-            $x && $name === $x->name => 'Nothing was changed.',
+            mb_strlen($desc) > 1000 => 'Use at most 1000 characters for the details.',
+            $x && $name === $x->name && $desc === (string) $x->description => 'Nothing was changed.',
             LibraryFeature::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->when($x, fn ($q) => $q->whereKeyNot($x->id))->exists() => 'This feature is already in the list.',
             default => null,
         };
@@ -321,13 +323,13 @@ class Templates extends Component
         }
         if ($x) {
             $was = $x->name;
-            $x->update(['name' => $name]);
-            AuditLog::record('Feature renamed', "Template: {$name}", "{$was} → {$name}");
-            $this->done('Feature renamed');
+            $x->update(['name' => $name, 'description' => $desc !== '' ? $desc : null]);
+            AuditLog::record($was !== $name ? 'Feature renamed' : 'Feature changed', "Template: {$name}", $was !== $name ? "{$was} → {$name}" : 'Details updated');
+            $this->done($was !== $name ? 'Feature renamed' : 'Feature saved');
 
             return;
         }
-        LibraryFeature::create(['name' => $name, 'created_by' => $this->me->id, 'created_on' => today()]);
+        LibraryFeature::create(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'created_by' => $this->me->id, 'created_on' => today()]);
         AuditLog::record('Feature added', "Template: {$name}");
         $this->done('Feature added');
     }

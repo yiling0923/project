@@ -2389,3 +2389,6 @@ td.idcol .idtag{font-weight:500}
 .pstats .tl u{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
 .pstats .tl.late i{background:#d94a4a}.pstats .tl.late u{border-color:#d94a4a}
 .pstats .sch-m .xs{display:block;font-size:10.5px}
+
+/* Owner 2026-12-10: current status row in the Change Status menu */
+.mmenu button.cur{background:#f2f7ff;cursor:default;opacity:1}.mmenu button.cur .mi{color:var(--blue)}

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** A feature of one campaign, e.g. Lucky Spin (mock c.features). Brand tasks keep their own titles. */
 class CampaignFeature extends Model
 {
-    protected $fillable = ['campaign_id', 'name'];
+    protected $fillable = ['campaign_id', 'name', 'description'];
 
     public function campaign(): BelongsTo
     {

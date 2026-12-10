@@ -26,13 +26,15 @@ class WorkActivity extends WorkCard
 
     public string $q = '';
 
+    public string $act = '';
+
     public int $shown = 20;
 
     public bool $histAll = false;
 
     public function updated($name): void
     {
-        if (in_array($name, ['kind', 'who', 'q'], true)) {
+        if (in_array($name, ['kind', 'who', 'q', 'act'], true)) {
             $this->shown = 20;
         }
     }
@@ -43,6 +45,11 @@ class WorkActivity extends WorkCard
             $this->kind = $k;
             $this->shown = 20;
         }
+    }
+
+    public function clearFilters(): void
+    {
+        $this->reset('who', 'act', 'q');
     }
 
     public function seesAll(): bool

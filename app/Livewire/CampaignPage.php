@@ -555,6 +555,11 @@ class CampaignPage extends Component
     /** A new PIC → a new department: drop anyone who is not in it. */
     public function updatedF($value, ?string $key = null): void
     {
+        // Add task: a feature from Templates brings its details along (owner 2026-12-10)
+        if ($key === 'name' && $this->modal === 'feature' && trim((string) ($this->f['desc'] ?? '')) === '') {
+            $lib = LibraryFeature::whereNull('archived_on')->whereRaw('LOWER(name) = ?', [mb_strtolower(trim((string) $value))])->first();
+            $this->f['desc'] = (string) ($lib?->description ?? '');
+        }
         if ($key === 'pic' && $this->modal === 'edit-roll') {
             $ok = $this->rollWhoOptions()->pluck('id')->map(fn ($i) => (string) $i)->all();
             $this->f['who'] = array_values(array_intersect($this->f['who'] ?? [], $ok));
@@ -733,7 +738,7 @@ class CampaignPage extends Component
     public function openAddFeature(): void
     {
         if ($this->canManage() && $this->campaign->isLive()) {
-            $this->openPopup('feature', [], ['name' => '', 'ms' => [], 'd' => '', 't' => '10:00']);
+            $this->openPopup('feature', [], ['name' => '', 'desc' => '', 'keep' => true, 'ms' => [], 'd' => '', 't' => '10:00']);
         }
     }
 
@@ -764,6 +769,12 @@ class CampaignPage extends Component
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
         $ms = array_values(array_intersect(array_map('intval', $this->f['ms'] ?? []), $this->markets->pluck('id')->all()));
         $d = (string) ($this->f['d'] ?? '');
+        $desc = trim((string) ($this->f['desc'] ?? ''));
+        if (mb_strlen($desc) > 1000) {
+            $this->err = 'Use at most 1000 characters for the details.';
+
+            return;
+        }
         if ($name === '' || mb_strlen($name) > 100 || ! $ms) {
             $this->err = 'Name the feature and tick at least one brand.';
 
@@ -783,8 +794,11 @@ class CampaignPage extends Component
             return;
         }
         $made = [];
-        DB::transaction(function () use ($c, $name, $ms, $d, $same, &$made) {
-            $feat = $same ?? $c->features()->create(['name' => $name]);
+        DB::transaction(function () use ($c, $name, $desc, $ms, $d, $same, &$made) {
+            $feat = $same ?? $c->features()->create(['name' => $name, 'description' => $desc !== '' ? $desc : null]);
+            if (! $same && ! empty($this->f['keep']) && ! LibraryFeature::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->exists()) {
+                LibraryFeature::create(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'created_by' => $this->me->id, 'created_on' => today()]);
+            }
             foreach ($ms as $bid) {
                 $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => $bid, 'title' => $name, 'stage' => 'To do',
                     'publish_at' => $d !== '' ? $d.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['t'] ?? '')) ? $this->f['t'] : '10:00') : null]);
@@ -868,24 +882,16 @@ class CampaignPage extends Component
 
             return;
         }
-        $ld = (string) ($this->f['ld'] ?? '');
         $dd = (string) ($this->f['dd'] ?? '');
-        if (($ld !== '' && ! $this->isDate($ld)) || ($dd !== '' && ! $this->isDate($dd))) {
-            $this->err = 'Check the dates.';
+        if ($dd !== '' && ! $this->isDate($dd)) {
+            $this->err = 'Check the deadline date.';
 
             return;
         }
-        if ($ld !== '' && $dd !== '' && $dd > $ld) {
-            $this->err = 'The deadline cannot be after the go-live.';
-
-            return;
-        }
-        $live = $ld !== '' ? $ld.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['lt'] ?? '')) ? $this->f['lt'] : '10:00') : null;
         $due = $dd !== '' ? $dd.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['dt'] ?? '')) ? $this->f['dt'] : '18:00') : null;
-        CampaignBrand::updateOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid], ['go_live_at' => $live, 'deadline_at' => $due]);
-        $fmt = fn ($x) => $x ? date('d/m/y H:i', strtotime($x)) : '—';
-        WorkLog::record($c, $this->me, 'Brand dates changed', $brand->label().' · go-live '.$fmt($live).' · deadline '.$fmt($due));
-        $this->popupDone('Dates saved');
+        CampaignBrand::updateOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid], ['deadline_at' => $due]);
+        WorkLog::record($c, $this->me, 'Brand deadline changed', $brand->label().' · deadline '.($due ? date('d/m/y H:i', strtotime($due)) : '—'));
+        $this->popupDone('Deadline saved');
     }
 
     public function openRenameFeature(int $fid): void
@@ -977,23 +983,23 @@ class CampaignPage extends Component
         if ($a->canEdit($c) && ! $c->isClosed()) {
             $b[] = $btn('edit', 'pencil', 'Edit campaign');
         }
-        // the small icon buttons are one "Actions" menu, same as a project (user 2026-12-10)
+        // one visible "Change Status" button: the status moves, plus Finish features (owner 2026-12-10)
         $more = [];
         if ($a->canStatus($c)) {
-            if ($c->status === 'active') {
-                $more[] = ['hold', 'pause', 'Put on hold', 'Pause it for a while'];
-            }
-            if ($c->status === 'paused') {
-                $more[] = ['restart', 'play', 'Restart campaign', 'Back to active'];
-            }
+            $st = $c->status;
+            // [act, icon, label, sub, danger, current]
+            $more[] = ['restart', 'play', 'Active', $st === 'active' ? 'Current status' : 'Back to active', false, $st === 'active'];
+            $more[] = ['hold', 'pause', 'On Hold', $st === 'paused' ? 'Current status' : 'Pause it for a while', false, $st === 'paused'];
+            $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true, false];
             if (! $c->isClosed()) {
-                $more[] = $c->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays'];
+                $more[] = $c->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features', false, false] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays', false, false];
             }
-            $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true];
         }
         if ($more) {
-            $b[] = '<details class="mm wl-dd" ontoggle="wlMenuPos(this)"><summary class="btn sec">'.Icon::svg('ellipsis').'Actions</summary><div class="mmenu wl-menu">'
-                .collect($more)->map(fn ($it) => '<button type="button" class="'.(! empty($it[4]) ? 'dng' : '').'" onclick="this.closest(\'details\').open=false;Livewire.dispatch(\'campaign-act\', { act: \''.$it[0].'\' })"><span class="mi">'.Icon::svg($it[1]).'</span><span class="mt"><b>'.e($it[2]).'</b><small>'.e($it[3]).'</small></span></button>')->implode('').'</div></details>';
+            $b[] = '<details class="mm wl-dd" ontoggle="wlMenuPos(this)"><summary class="btn sec">'.Icon::svg('refresh-cw').'Change Status</summary><div class="mmenu wl-menu">'
+                .collect($more)->map(fn ($it) => $it[5]
+                    ? '<button type="button" class="cur" disabled><span class="mi">'.Icon::svg('check').'</span><span class="mt"><b>'.e($it[2]).'</b><small>'.e($it[3]).'</small></span></button>'
+                    : '<button type="button" class="'.($it[4] ? 'dng' : '').'" onclick="this.closest(\'details\').open=false;Livewire.dispatch(\'campaign-act\', { act: \''.$it[0].'\' })"><span class="mi">'.Icon::svg($it[1]).'</span><span class="mt"><b>'.e($it[2]).'</b><small>'.e($it[3]).'</small></span></button>')->implode('').'</div></details>';
         }
 
         return implode('', $b);

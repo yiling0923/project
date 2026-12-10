@@ -37,7 +37,7 @@
 </section>
 
 {{-- Add feature / Add brand: right side, between the toolbar and the grid (user 2026-11-25) --}}
-@if ($mg)<div class="cg-add"><button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Add feature</button><button type="button" class="btn sec" wire:click="openAddBrands"><x-ic name="store" />Add brand</button></div>@endif
+@if ($mg)<div class="cg-add"><button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Add task</button><button type="button" class="btn sec" wire:click="openAddBrands"><x-ic name="store" />Add brand</button></div>@endif
 
 @if ($selecting && $sel)
     <div class="bulk"><b>{{ count($sel) }} selected</b>
@@ -102,7 +102,7 @@
                 @foreach ($feats as $fe)
                     @php $rs = $all->where('campaign_feature_id', $fe->id); @endphp
                     <tr wire:key="cgf-{{ $fe->id }}"><th class="feat"><div class="fn">{!! $pickAll($rs->pluck('id')->values()->all(), 'Select all in '.$fe->name) !!}
-                        <div class="fn-t"><b>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div>
+                        <div class="fn-t"><b @if ($fe->description) data-tip="{{ $fe->description }}" @endif>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div>
                         @if ($mg && ! $selecting)<x-ib icon="pencil" tip="Rename feature" wire:click="openRenameFeature({{ $fe->id }})" />@endif</div></th>
                         @foreach ($cols as $b)
                             @php $r = $rs->firstWhere('brand_id', $b->id); @endphp
@@ -129,7 +129,7 @@
                 @php $rs = $all->where('campaign_feature_id', $fe->id); @endphp
                 <section class="card cg-mf" wire:key="cgm-{{ $fe->id }}">
                     <div class="cg-mh fn">{!! $pickAll($rs->pluck('id')->values()->all(), 'Select all in '.$fe->name) !!}
-                        <div class="fn-t"><b>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div>
+                        <div class="fn-t"><b @if ($fe->description) data-tip="{{ $fe->description }}" @endif>{{ $fe->name }}@if ($rs->isNotEmpty() && $rs->every(fn ($r) => $r->stage === 'Live')) <span class="ok-i" data-tip="Feature complete"><x-ic name="circle-check" /></span>@endif</b><span class="xs muted">{{ $rs->where('stage', 'Live')->count() }} live</span></div>
                         @if ($mg && ! $selecting)<x-ib icon="pencil" tip="Rename feature" wire:click="openRenameFeature({{ $fe->id }})" />@endif</div>
                     <div class="cg-tiles">
                         @foreach ($cols as $b)

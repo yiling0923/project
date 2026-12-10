@@ -159,7 +159,7 @@
                         'rename' => ['Rename the template', $t?->name, 'pencil', '', 'saveRename', 'Save', 'check', ''],
                         'pre' => [$t ? 'Edit prerequisite template' : 'template', $t?->name, 'clipboard-list', '', 'savePre', $t ? 'Save' : 'Create template', 'check', ''],
                         'archive' => ['Archive the template', $t?->name, 'archive', 'bad', 'archive', 'Archive', 'archive', 'danger'],
-                        'feat' => [$t ? 'Rename the feature' : 'New campaign feature', $t?->name, $t ? 'pencil' : 'puzzle', '', 'saveFeature', $t ? 'Save' : 'Add feature', 'check', ''],
+                        'feat' => [$t ? 'Edit the feature' : 'New campaign feature', $t?->name, $t ? 'pencil' : 'puzzle', '', 'saveFeature', $t ? 'Save' : 'Add feature', 'check', ''],
                     };
                 @endphp
                 <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="m-title" wire:submit="{{ $submit }}" novalidate>
@@ -177,6 +177,7 @@
                         @else
                             <div class="full"><label for="f-fname">Feature name {!! $req !!}</label><input class="input" id="f-fname" maxlength="100" autocomplete="off" @unless ($t) placeholder="e.g. Lucky Draw" @endunless wire:model="f.name" autofocus>
                                 @if ($t)<div class="xs muted" style="margin-top:4px">Campaigns that already use it keep the old name.</div>@endif</div>
+                            <div class="full"><label for="f-fdesc">Details <span class="muted xs">(Optional)</span></label><textarea class="input" id="f-fdesc" rows="3" maxlength="1000" placeholder="What is this feature? What does the team need to know or prepare?" wire:model="f.desc"></textarea></div>
                         @endif
                     </div>
                     @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif

@@ -10,7 +10,7 @@ class LibraryFeature extends Model
 {
     protected $table = 'feature_library';
 
-    protected $fillable = ['name', 'created_by', 'created_on', 'archived_on', 'archived_by'];
+    protected $fillable = ['name', 'description', 'created_by', 'created_on', 'archived_on', 'archived_by'];
 
     protected function casts(): array
     {

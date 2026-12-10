@@ -135,7 +135,7 @@ class DataPackage
             'projects' => $tpl('project_templates', 'milestones'),
             'prerequisites' => $tpl('prerequisite_templates', 'items'),
             'features' => DB::table('feature_library')->orderBy('name')->get()->map(fn ($f) => [
-                'name' => $f->name, 'created_by' => $un($f->created_by), 'created_on' => $date($f->created_on),
+                'name' => $f->name, 'description' => $f->description, 'created_by' => $un($f->created_by), 'created_on' => $date($f->created_on),
                 'archived_on' => $date($f->archived_on), 'archived_by' => $un($f->archived_by),
             ])->all(),
         ];
@@ -696,7 +696,7 @@ class DataPackage
                 continue;
             }
             $this->upsert('templates', 'feature_library', ['name' => $f['name']], [
-                'created_by' => $this->user($f['created_by'] ?? null), 'created_on' => self::d($f['created_on'] ?? null),
+                'description' => $f['description'] ?? null, 'created_by' => $this->user($f['created_by'] ?? null), 'created_on' => self::d($f['created_on'] ?? null),
                 'archived_on' => self::d($f['archived_on'] ?? null), 'archived_by' => $this->user($f['archived_by'] ?? null),
             ]);
         }

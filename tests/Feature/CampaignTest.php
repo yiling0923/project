@@ -138,8 +138,11 @@ class CampaignTest extends TestCase
         $this->assertSame(1, $copy->requirements()->count());   // copied from Neko89's latest version
 
         $p->call('openAddFeature')->set('f.name', 'Mission Board')->call('saveFeature')->assertSet('err', 'Name the feature and tick at least one brand.')
-            ->set('f.ms', [(string) $h5->id])->call('saveFeature')->assertSet('modal', null);
+            ->set('f.desc', 'Daily missions with rewards')->set('f.ms', [(string) $h5->id])->call('saveFeature')->assertSet('modal', null);
         $this->assertTrue($c->features()->where('name', 'Mission Board')->exists());
+        // the details are kept on the feature and, ticked by default, saved to Templates for the next campaigns
+        $this->assertSame('Daily missions with rewards', $c->features()->where('name', 'Mission Board')->value('description'));
+        $this->assertTrue(\App\Models\LibraryFeature::where('name', 'Mission Board')->exists());
 
         // the same name again (any case) goes into the same row: only empty boxes are filled, one brand task per box (user 2026-11-25)
         $rows = $c->features()->count();
@@ -155,7 +158,7 @@ class CampaignTest extends TestCase
         $pic = $c->members()->where('role', 'pic')->value('user_id');
         $this->assertDatabaseHas('user_notifications', ['user_id' => $pic, 'kind' => 'act', 'link_type' => 'roll', 'sub' => 'Add members to start · '.$c->name]);
 
-        $p->call('openBrandDates', $h5->id)->set('f.ld', '2026-12-01')->set('f.dd', '2026-12-05')->call('saveBrandDates')->assertSet('err', 'The deadline cannot be after the go-live.')
+        $p->call('openBrandDates', $h5->id)->set('f.dd', 'not a date')->call('saveBrandDates')->assertSet('err', 'Check the deadline date.')
             ->set('f.dd', '2026-11-28')->call('saveBrandDates')->assertSet('modal', null);
         $p->call('openRenameFeature', $spin->id)->set('f.name', 'Lucky Spin Wheel')->call('saveRenameFeature');
         $this->assertSame('Lucky Spin Wheel', $spin->fresh()->name);

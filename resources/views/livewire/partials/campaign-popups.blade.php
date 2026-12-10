@@ -49,9 +49,9 @@
                 'hold-roll' => ['Put on hold', $r?->title.' · '.$r?->brand?->label(), 'pause', 'saveHold', 'Put on hold', 'pause'],
                 'edit-roll' => [($f['start'] ?? false) ? 'Add member · '.$r?->title : 'Edit · '.$r?->title.' · '.$r?->brand?->label(), ($f['start'] ?? false) ? $r?->brand?->label() : '', ($f['start'] ?? false) ? 'user-plus' : 'square-pen', 'saveEditRoll', ($f['start'] ?? false) ? 'Save and start work' : 'Save', ($f['start'] ?? false) ? 'play' : 'check'],
                 'quick' => ['Add '.($c->features->firstWhere('id', (int) ($f['fid'] ?? 0))?->name).' for '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), '', 'copy-plus', 'saveQuickAdd', 'Add', 'plus'],
-                'feature' => ['Add feature', '', 'layers', 'saveFeature', 'Add feature', 'check'],
+                'feature' => ['Add task', $c->name, 'layers', 'saveFeature', 'Add task', 'check'],
                 'brands' => ['Add brand to campaign', $c->name, 'store', 'saveBrands', 'Add', 'check'],
-                'dates' => ['Dates · '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), $c->name, 'calendar', 'saveBrandDates', 'Save', 'check'],
+                'dates' => ['Deadline · '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), $c->name, 'calendar', 'saveBrandDates', 'Save', 'check'],
                 'rename' => ['Rename feature', $c->name, 'pencil', 'saveRenameFeature', 'Save', 'check'],
                 'bulk-status' => ['Set status · '.count($sel).' brand tasks', '', 'list-checks', 'saveBulk', 'Set status', 'check'],
                 'bulk-shift' => ['Move go-live', count($sel).' brand tasks', 'calendar-range', 'saveBulk', 'Move', 'check'],
@@ -119,6 +119,14 @@
                         <datalist id="af-lib">@foreach ($this->libraryNames() as $n)<option value="{{ $n }}">@endforeach</datalist></div>
                     <div class="full"><label>Which brands get it?</label><div class="wz-chips">@foreach ($this->markets as $b)@php $on = in_array((string) $b->id, $f['ms'] ?? [], true); $has = in_array($b->id, $taken, true); @endphp<label class="check-row {{ $on && ! $has ? 'on' : '' }} {{ $has ? 'off' : '' }}" @if ($has) data-tip="Already has {{ $sameF?->name }}" @endif><input type="checkbox" value="{{ $b->id }}" wire:model.live="f.ms" @disabled($has)>{{ $b->label() }}@if ($has) <small class="muted">· already has it</small>@endif</label>@endforeach</div>
                         @if ($sameF)<div class="note" style="margin-top:8px"><x-ic name="info" /><span><b>{{ $sameF->name }}</b> is already on the grid. It goes into the same row, in the empty boxes of the brands you tick.</span></div>@endif</div>
+                    @php $inLib = $this->libraryNames()->contains(fn ($n) => mb_strtolower($n) === mb_strtolower(trim((string) ($f['name'] ?? '')))); @endphp
+                    @unless ($sameF)
+                        <div class="full"><label for="af-desc">Details <span class="muted xs">(Optional)</span></label><textarea class="input" id="af-desc" rows="3" maxlength="1000" placeholder="What is this task? What should the team know or prepare?" wire:model="f.desc"></textarea>
+                            @if ($inLib)<div class="xs muted" style="margin-top:4px">Filled in from the Templates list. You can change it for this campaign.</div>@endif</div>
+                        @if (trim((string) ($f['name'] ?? '')) !== '' && ! $inLib)
+                            <div class="full"><label class="check-row {{ ! empty($f['keep']) ? 'on' : '' }}" style="display:inline-flex"><input type="checkbox" wire:model="f.keep"><span>Save it to Templates for the next campaigns</span></label></div>
+                        @endif
+                    @endunless
                     <div><label for="af-dd">Go-live date</label><input class="input" id="af-dd" type="date" wire:model="f.d"></div>
                     <div><label for="af-h">Time</label><input class="input" id="af-h" type="time" wire:model="f.t"></div>
                     @break
@@ -127,11 +135,9 @@
                     <div class="note full"><x-ic name="info" /><span>A new column appears on the grid. Click + in it to add features for that brand.</span></div>
                     @break
                 @case('dates')
-                    <div><label for="bd-ld">Go-live date</label><input class="input" id="bd-ld" type="date" wire:model="f.ld"></div>
-                    <div><label for="bd-lt">Go-live time</label><input class="input" id="bd-lt" type="time" wire:model="f.lt"></div>
                     <div><label for="bd-dd">Deadline date</label><input class="input" id="bd-dd" type="date" wire:model="f.dd"></div>
                     <div><label for="bd-dt">Deadline time</label><input class="input" id="bd-dt" type="time" wire:model="f.dt"></div>
-                    <div class="note full"><x-ic name="info" /><span>Brand tasks without their own go-live use this date. The deadline is when everything for this brand must be ready.</span></div>
+                    <div class="note full"><x-ic name="info" /><span>The deadline is when everything for this brand must be ready. Each brand task has its own go-live date.</span></div>
                     @break
                 @case('rename')
                     <div class="full"><label for="rf-n">Feature name {!! $req !!}</label><input class="input" id="rf-n" maxlength="100" wire:model="f.name" autofocus><div class="xs muted" style="margin-top:4px">Brand tasks keep the name each brand uses.</div></div>

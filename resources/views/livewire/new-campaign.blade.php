@@ -36,17 +36,16 @@
                     </div></div>
                 @endforeach
                 <div class="wz-bd">
-                    <div class="wz-bd-h"><b>Dates for each brand</b>@if (count($markets) > 1)<button type="button" class="btn sm sec" wire:click="sameDates"><x-ic name="copy" />Use the first brand's dates for all</button>@endif</div>
+                    <div class="wz-bd-h"><b>Deadline for each brand</b>@if (count($markets) > 1)<button type="button" class="btn sm sec" wire:click="sameDates"><x-ic name="copy" />Use the first brand's deadline for all</button>@endif</div>
                     @if ($markets)
-                        <div class="scroll"><table class="tbl mini"><thead><tr><th>Brand</th><th>Go-live</th><th>Deadline</th></tr></thead><tbody>
+                        <div class="scroll"><table class="tbl mini"><thead><tr><th>Brand</th><th>Deadline</th></tr></thead><tbody>
                             @foreach ($markets as $bid)@php $b = $this->brands->firstWhere('id', (int) $bid); @endphp
                                 <tr wire:key="wzd-{{ $bid }}"><td><b>{{ $b?->label() }}</b><div class="xs muted">{{ $b?->client?->name }}</div></td>
-                                    <td><div class="dt"><input class="input" type="date" aria-label="{{ $b?->label() }} go-live date" wire:model="mdates.{{ $bid }}.ld"><input class="input" type="time" aria-label="go-live time" wire:model="mdates.{{ $bid }}.lt"></div></td>
                                     <td><div class="dt"><input class="input" type="date" aria-label="{{ $b?->label() }} deadline date" wire:model="mdates.{{ $bid }}.dd"><input class="input" type="time" aria-label="deadline time" wire:model="mdates.{{ $bid }}.dt"></div></td></tr>
                             @endforeach
                         </tbody></table></div>
-                    @else<p class="xs muted">Tick a brand above to set its go-live and deadline.</p>@endif
-                    <p class="xs muted">Brand tasks without their own go-live use their brand's date. The deadline is when everything for that brand must be ready.</p>
+                    @else<p class="xs muted">Tick a brand above to set its deadline.</p>@endif
+                    <p class="xs muted">The deadline is when everything for that brand must be ready. Each feature gets its own go-live date in step 4.</p>
                 </div>
 
             @elseif ($step === 2)

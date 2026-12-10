@@ -360,3 +360,11 @@ DB_PASSWORD=
 - Project and campaign tabs: the count numbers on Milestones, Tasks and Brand tasks are gone; only the red "N overdue" stays.
 - Campaign Overview: the colour bar and its "complete when every brand task is Live" note are removed. The Schedule And Progress card is removed too: Schedule, Time left and Live count were already in the header, so only "Next go-live" moved there (new stat in the header row).
 - Project and campaign header: a slim Today line (bar + dot, red when past the end date) under the Schedule dates, with "N% of the time has passed" (the owner's option A).
+
+## 2026-12-10 – Campaign flow rearranged
+- **Change Status** button in the campaign header (Active / On Hold / Archive, current status ticked; Finish features is in the same menu). Replaces the Actions menu on campaigns.
+- **Add task** (was "Add feature"): same popup, plus optional **Details**. A feature picked from Templates brings its details in; a new name can be saved to Templates ("Save it to Templates for the next campaigns", on by default). The details show when you hover the feature name on the grid.
+- Templates › Campaign features: each feature has optional Details (new column `feature_library.description`, `campaign_features.description`, migration `2026_12_10_000002`; also in the data export/import).
+- Go-live per **brand** removed (New campaign step 2 and the brand popup): only the brand deadline stays. Each feature / brand task keeps its own go-live date.
+- History tab (project and campaign): search + Filters (Person, Action) with removable chips.
+- Not done (owner said skip / not first): brand limit, top-of-page wording.
