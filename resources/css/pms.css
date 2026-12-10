@@ -2489,3 +2489,5 @@ td.idcol .idtag{font-weight:500}
 .ftk .ftk-who{max-width:260px;margin-top:3px}
 .ftk .ftk-who .cs-b{min-height:30px;height:30px;padding:0 10px;font-size:12.5px}
 .ftk .ftk-who{max-width:340px}
+/* the form rule above has higher specificity (form.modal>.fgrid): match it so the focus ring has room on every side */
+form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px;margin:0 -6px 0 -4px}

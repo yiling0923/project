@@ -450,3 +450,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks pop-up: same people picker as the project, no clipped focus ring
 - "Assign to" (the add form and the one under each open task) now uses the shared people picker (`<x-pick>`: search box, name + position · department), like the PIC and project pickers; choosing a person in a task row reassigns it at once (same notifications). The Description / other boxes no longer lose their focus ring on the left (the form's scroll area clipped it). View, CSS and a small `$ftw` property — no migration.
+
+### 2026-12-10 — Feature tasks pop-up: focus ring really fixed (CSS only)
+- The earlier fix lost to a more specific rule (`form.modal>.fgrid`), so the left side of the focused box was still clipped. The new rule matches that specificity; the boxes stay aligned with the task list and the blue ring shows on all four sides.
