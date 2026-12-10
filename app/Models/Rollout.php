@@ -24,7 +24,7 @@ class Rollout extends Model
 
     protected $fillable = [
         'campaign_id', 'campaign_feature_id', 'brand_id', 'pic_id', 'title', 'stage', 'publish_at', 'staging_url', 'live_url',
-        'note', 'hold_since', 'lived_at', 'copied_from_id', 'client_ok_by', 'client_ok_at',
+        'note', 'description', 'hold_since', 'lived_at', 'copied_from_id', 'client_ok_by', 'client_ok_at',
     ];
 
     protected function casts(): array

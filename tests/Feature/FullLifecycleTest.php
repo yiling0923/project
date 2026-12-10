@@ -119,7 +119,7 @@ foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as
         $c->members()->firstOrCreate(['user_id' => $pic->id, 'role' => 'pic']);
         $page = Livewire::test(CampaignPage::class, ['campaign' => $c->fresh()])->call('viewRoll', $r->id)->call('goNext')->assertSet('modal', 'edit-roll')->set('f.pic', (string) $pic->id);
         $worker = User::findOrFail($page->instance()->rollWhoOptions()->first()['id']);
-        $page->call('pickAdd', 'who', (string) $worker->id)->call('saveEditRoll');
+        $page->set('f.desc', 'Event page build')->call('pickAdd', 'who', (string) $worker->id)->call('saveEditRoll');
         $this->assertSame('To do', $r->fresh()->stage);                              // blocked by the prerequisites
         $this->assertTrue($r->fresh('people')->people->isNotEmpty());
 

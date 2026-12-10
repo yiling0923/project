@@ -595,7 +595,7 @@ class CampaignPage extends Component
         }
         $pics = $this->rollPicOptions();
         $this->openPopup('edit-roll', [], ['start' => $thenStart, 'pic' => (string) ($r->pic_id ?? ($pics->count() === 1 ? $pics[0]['id'] : '')), 'title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
-            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'note' => (string) $r->note, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()]);
+            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()]);
     }
 
     public function saveEditRoll(): void
@@ -614,6 +614,7 @@ class CampaignPage extends Component
         $staging = trim((string) ($this->f['staging'] ?? ''));
         $prod = trim((string) ($this->f['prod'] ?? ''));
         $pic = (int) ($this->f['pic'] ?? 0);
+        $desc = trim((string) ($this->f['desc'] ?? ''));
         $valid = $this->rollWhoOptions()->pluck('id')->all();   // the PIC's department only (user 2026-11-25)
         $who = $canAssign ? array_values(array_intersect(array_map('intval', $this->f['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
         $bad = collect([$staging, $prod])->first(fn ($u) => $u !== '' && (! preg_match('#^https?://\S+$#', $u) || mb_strlen($u) > 500));
@@ -621,10 +622,12 @@ class CampaignPage extends Component
             $canAssign && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
             $title === '' => 'Fill in "Name the brand uses".',
             mb_strlen($title) > 150 => 'Use at most 150 characters for the name.',
+            $desc === '' => 'Fill in "Description".',
+            mb_strlen($desc) > 2000 => 'Use at most 2000 characters for the description.',
             $d !== '' && ! $this->isDate($d) => 'Check the go-live date.',
             (bool) $bad => "This link must start with https:// : {$bad}",
             ! $who && ! in_array($r->stage, ['To do', 'On hold'], true) => 'Keep at least one person on it. Work has already started.',
-            ($this->f['start'] ?? false) && ! $who => 'Fill in "Who works on it".',
+            ($this->f['start'] ?? false) && ! $who => 'Fill in "Assign to".',
             default => null,
         };
         if ($this->err) {
@@ -649,8 +652,8 @@ class CampaignPage extends Component
         if ($canAssign && $pic !== (int) $r->pic_id) {
             $ch[] = 'PIC → '.User::find($pic)?->name;
         }
-        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic) {
-            $r->update([...($canAssign && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'note' => trim((string) ($this->f['note'] ?? '')) ?: null]);
+        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic, $desc) {
+            $r->update([...($canAssign && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'description' => $desc]);
             $r->people()->sync($who);
         });
         WorkLog::record($c, $this->me, 'Brand task edited', "{$title} · {$r->brand->label()}".($ch ? ' · '.implode(' · ', $ch) : ''));
@@ -761,6 +764,7 @@ class CampaignPage extends Component
         $src = ($this->f['src'] ?? null) ? $c->rollouts->firstWhere('id', (int) $this->f['src']) : null;
         $r = DB::transaction(function () use ($c, $fid, $bid, $title, $d, $src) {
             $r = $c->rollouts()->create(['campaign_feature_id' => $fid, 'brand_id' => $bid, 'title' => $title, 'stage' => 'To do',
+                'description' => $src?->description ?: $c->features->firstWhere('id', $fid)?->description,
                 'publish_at' => $d !== '' ? $d.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['t'] ?? '')) ? $this->f['t'] : '10:00') : null, 'copied_from_id' => $src?->id]);
             if ($src && $this->access->canAssign($c)) {
                 $r->people()->sync($src->people->pluck('id'));
@@ -843,7 +847,7 @@ class CampaignPage extends Component
                 LibraryFeature::create(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'created_by' => $this->me->id, 'created_on' => today()]);
             }
             foreach ($ms as $bid) {
-                $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => $bid, 'title' => $name, 'stage' => 'To do',
+                $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => $bid, 'title' => $name, 'stage' => 'To do', 'description' => $feat->description,
                     'publish_at' => $d !== '' ? $d.' '.(preg_match('/^\d\d:\d\d$/', (string) ($this->f['t'] ?? '')) ? $this->f['t'] : '10:00') : null]);
                 RolloutRules::log($r, $this->me, 'Created');
                 $made[] = $r->id;

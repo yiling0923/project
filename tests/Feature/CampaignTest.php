@@ -104,7 +104,8 @@ class CampaignTest extends TestCase
         $p = Livewire::test(CampaignPage::class, ['campaign' => $c])->call('viewRoll', $r->id)->assertSet('rid', $r->id)
             ->call('goNext')->assertSet('modal', 'edit-roll')->assertSet('f.start', true)
             ->set('f.pic', '')->call('saveEditRoll')->assertSet('err', 'Pick the PIC.')
-            ->set('f.pic', (string) $pic->id)->call('saveEditRoll')->assertSet('err', 'Fill in "Who works on it".');
+            ->set('f.pic', (string) $pic->id)->call('saveEditRoll')->assertSet('err', 'Fill in "Description".')
+            ->set('f.desc', 'Daily missions with rewards')->call('saveEditRoll')->assertSet('err', 'Fill in "Assign to".');
         $pool = $p->instance()->rollWhoOptions();
         $this->assertTrue($pool->every(fn ($o) => \App\Models\User::with('employee')->find($o['id'])->employee?->department_id === $pic->employee?->department_id || ! $pic->employee?->department_id));
         $worker = \App\Models\User::find($pool->first()['id']);

@@ -135,7 +135,7 @@
                     @else
                         <div class="note full"><x-ic name="info" /><span>Assigned to: {{ $r?->people->pluck('name')->implode(', ') ?: 'nobody yet' }}. Only the Project Manager, PIC or designer can assign people.</span></div>
                     @endif
-                    <div class="full"><label for="cp-note">Note</label><textarea class="input" id="cp-note" rows="2" maxlength="2000" wire:model="f.note"></textarea></div>
+                    <div class="full"><label for="cp-desc">Description {!! $req !!}</label><textarea class="input" id="cp-desc" rows="3" maxlength="2000" placeholder="What this brand task is and what the team must do" wire:model="f.desc"></textarea></div>
                     @break
                 @case('quick')
                     @php $src = ($f['src'] ?? null) ? $c->rollouts->firstWhere('id', (int) $f['src']) : null; @endphp

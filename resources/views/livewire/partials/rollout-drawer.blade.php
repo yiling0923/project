@@ -38,7 +38,7 @@
                 <dt>Test site</dt><dd>@if ($r->staging_url)<a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">{{ $r->staging_url }}</a>@else—@endif</dd>
                 <dt>Live site</dt><dd>@if ($r->live_url)<a class="link" href="{{ $r->live_url }}" target="_blank" rel="noopener noreferrer">{{ $r->live_url }}</a>@else—@endif</dd>
                 @if ($r->copiedFrom)<dt>Copied from</dt><dd>{{ $r->copiedFrom->brand?->label() }}</dd>@endif
-                @if ($r->note && $r->stage !== 'On hold')<dt>Note</dt><dd>{{ $r->note }}</dd>@endif</dl>
+                <dt>Description</dt><dd>{{ $r->description ?: '—' }}</dd></dl>
             @if (($mgr || ($a->isDesigner($c) && $a->canAssign($c))) && $c->isLive())<button type="button" class="btn sm sec" wire:click="openEditRoll(false)"><x-ic name="square-pen" />Edit details</button>@endif
 </div>
 <div class="dr-card">

@@ -401,3 +401,7 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign stages: every stage with brand tasks is lit
 - The strip only lit the earliest stage, so "To do" looked current even when some brand tasks were already Live. Now: a stage is ✓ when every brand task is past it, highlighted when it holds brand tasks (count badge beside the name), grey when empty and ahead. All Live = all ✓. View only, no migration.
+
+### 2026-12-10 — Brand task: "Note" becomes a required "Description"
+- Edit brand task (and "Add member / assign to start") now has a **Description** box instead of Note, and it must be filled in (error: Fill in "Description".). It is shown in the brand task pop-up (always, "—" when empty). New brand tasks start with the feature's Details (or the copied task's description) so they usually need no extra typing. The on-hold reason keeps its own field (`note`), so editing a description can no longer overwrite it. The "Who works on it" error now says "Assign to".
+- **Migration:** `2026_12_10_000004_add_description_to_rollouts` (`campaign_rollouts.description`) — run `php artisan migrate`. Existing brand tasks have an empty description and will ask for one the next time they are edited.
