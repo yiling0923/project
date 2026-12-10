@@ -378,3 +378,6 @@ DB_PASSWORD=
 - The brand task pop-up now hides while another box (Add Member, Requirements, Hold, Schedule …) is open and comes back when it closes, so two boxes are never stacked.
 - Fill in / Update requirements is a pop-up on the campaign page (`openReq` / `saveReq`, same versions as the page). The full page `req/{rollout}` stays for the client's shared link.
 - "Who works on it" is "Assign to" in the Add Member / Edit pop-up.
+
+### 2026-12-10 — Campaign grid: flat, wider feature column
+- The feature column was a floating white card (the generic `.feat` card style leaked into the grid, plus a shadow and a white gap). It is now a flat cell with a thin right edge, a quiet edit pencil, and 250px wide so the full title fits on one line (CSS only, no migration).

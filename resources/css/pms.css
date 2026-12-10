@@ -2415,3 +2415,17 @@ td.idcol .idtag{font-weight:500}
 .cgrid th.feat .fn{width:100%}
 .cgrid th.feat .fn-t{flex:1 1 auto;min-width:0}
 .cgrid th.feat .fn .icon-btn{margin-left:auto;flex:none}
+
+/* Owner 2026-12-10: feature column is a flat cell like the rest of the grid — no floating card, no shadow bubbles, no white gap */
+.cg-desk>.scroll.drag{padding:0}
+.cg-desk .cgrid th.feat,.cg-desk .cgrid th.corner{box-shadow:none;border-right:1px solid var(--line);background:#fff}
+.cg-desk .cgrid th.corner{background:#f7faff;padding-left:12px}
+.cg-desk .cgrid th.feat{padding:8px 8px 8px 12px;width:200px;min-width:200px;max-width:200px}
+.cgrid th.feat .fn .icon-btn{background:transparent;border:0;box-shadow:none;width:24px;height:24px;color:var(--muted)}
+.cgrid th.feat .fn .icon-btn:hover{background:var(--blue-xl);color:var(--blue-t)}
+.cgrid th.feat .fn-t b{font-weight:600}
+.cgrid th.feat{display:table-cell;border-radius:0;max-width:200px}   /* the generic .feat card style must not leak into the grid */
+.cgrid th.feat .fn{display:flex}
+/* Owner 2026-12-10: feature column wide enough for the whole title on one line */
+.cg-desk .cgrid th.feat,.cg-desk .cgrid th.corner{width:250px;min-width:250px;max-width:250px}
+.cgrid th.feat .fn-t b{white-space:normal}
