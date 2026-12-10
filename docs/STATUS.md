@@ -395,3 +395,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign stages card: click a stage to filter
 - On the campaign Overview, each stage that has brand tasks is clickable (To do … Live): it opens Brand tasks filtered to that stage, with the "Status: …" chip so one click clears it. Not for client accounts (overview only). View + one method (`showStage`), no migration. Test added to CampaignTest.
+
+### 2026-12-10 — Campaign stages: count beside each stage name
+- The compact stage strip hid the "N brand tasks" line, so you could not see which stage had any. Each stage with brand tasks now shows a small count badge next to its name (CSS + one view line, no migration).

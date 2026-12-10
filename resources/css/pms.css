@@ -2450,3 +2450,4 @@ td.idcol .idtag{font-weight:500}
 .st.clk{cursor:pointer;border-radius:10px}
 .st.clk:hover .stt b{color:var(--blue-t);text-decoration:underline}
 .st.clk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.stp .stc{font-style:normal;font-size:11px;font-weight:700;color:var(--blue-t);background:var(--blue-xl);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}

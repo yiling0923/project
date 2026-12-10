@@ -15,7 +15,7 @@
         @foreach ($flow as $i => $s)
             @php $n = $all->where('stage', $s)->count(); $st = $all->isEmpty() ? 'next' : ($i < $first ? 'done' : ($i === $first ? ($s === 'Live' ? 'done' : 'now') : 'next')); @endphp
             <div class="st {{ $st }} {{ $n && ! $this->overviewOnly ? 'clk' : '' }}" @if ($n && ! $this->overviewOnly) wire:click="showStage('{{ $s }}')" role="button" tabindex="0" x-on:keydown.enter="$el.click()" data-tip="Show the {{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }} in {{ $s }}" @endif><span class="sd">@if ($st === 'done')<x-ic name="check" />@else{{ $i + 1 }}@endif</span>
-                <div class="stt"><small>{{ ['done' => 'Done', 'now' => 'In progress', 'next' => 'Next'][$st] }}</small><b>{{ $s }}</b><span>{{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }}</span></div></div>
+                <div class="stt"><small>{{ ['done' => 'Done', 'now' => 'In progress', 'next' => 'Next'][$st] }}</small><b>{{ $s }}@if ($n)<i class="stc">{{ $n }}</i>@endif</b><span>{{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }}</span></div></div>
         @endforeach
     </div>
     @php $preLeft = \App\Support\RolloutRules::prerequisitesLeft($c ?? $this->campaign); @endphp
