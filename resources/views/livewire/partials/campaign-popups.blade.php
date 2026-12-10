@@ -33,7 +33,7 @@
             @if ($mgT)
                 <form class="ftk-add" wire:submit="addFeatureTask" novalidate>
                     <input class="input" maxlength="200" placeholder="New task…" wire:model="f.name" aria-label="Task name">
-                    <select class="input" wire:model="f.who" aria-label="Assign to"><option value="">Assign to…</option>@foreach ($c->members->sortBy(fn ($m) => $m->user?->name) as $m)@if ($m->user)<option value="{{ $m->user_id }}">{{ $m->user->name }}</option>@endif @endforeach</select>
+                    <select class="input" wire:model="f.who" aria-label="Assign to"><option value="">Assign to…</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select>
                     <input class="input" type="date" wire:model="f.d" aria-label="Due date">
                     <button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="plus" />Add</button>
                 </form>

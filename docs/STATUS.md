@@ -432,3 +432,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Project tasks: Reopen is back (reverses ui-standards #44 for Reopen only)
 - A Done (accepted) task can be reopened by its reviewer or a manager (not by the person who did the work): row action ↺ "Reopen the task" (also on Milestones task rows). A pop-up asks "Why is it reopened?" (required, 5–1000 chars); the task goes back to **Rework** (progress capped at 90%, accepted-by / date cleared, rework count +1), a task update (kind `reopen`) and a History line "Reopened · Done → Rework" are written, and the assignee gets a "Reopened: …" bell message (the PM / PIC / Designers get the info copy). "New due date" stays removed. No migration. MyTasksTest's old "done cannot be reopened" test replaced.
+
+### 2026-12-10 — Feature tasks: "Assign to" lists the whole team
+- The list only had the campaign's PM / PIC / Designers. It now also includes everyone assigned to the campaign's brand tasks (the same people as the Team card, active users only), so team members can be given feature tasks. No migration. Test extended.

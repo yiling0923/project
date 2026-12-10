@@ -176,8 +176,14 @@ class CampaignTest extends TestCase
         $mate = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
         $p->set('f.name', 'Get legal approval')->set('f.who', (string) $mate)->call('addFeatureTask')->set('f.name', 'My own reminder')->set('f.who', (string) $this->user('leon.ong')->id)->call('addFeatureTask');
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'campaign', 'link_id' => $c->id]);
+        // the list is the whole team: also people who are only assigned to a brand task, not PM / PIC / Designer
+        $workerOnly = $c->rollouts()->with('people')->get()->flatMap(fn ($r) => $r->people->pluck('id'))->unique()->first(fn ($id) => ! $c->members->contains('user_id', $id));
+        if ($workerOnly) {
+            $this->assertTrue($p->instance()->featureTaskPeople()->contains('id', $workerOnly));
+            $p->set('f.name', 'Check the build')->set('f.who', (string) $workerOnly)->call('addFeatureTask')->assertSet('err', null);
+        }
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $this->user('leon.ong')->id, 'title' => 'Leon Ong gave you a task: My own reminder']);
-        \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();
+        \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();   // keep only the first task for the steps below
         // ticking a task done tells whoever gave it (here: the same person, so nobody) and the assignee
         $ft->update(['created_by' => $mate]);
         $p->call('toggleFeatureTask', $ft->id);

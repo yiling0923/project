@@ -950,6 +950,15 @@ class CampaignPage extends Component
         }
     }
 
+    /** Who a feature task can be given to: the whole campaign team, i.e. PM / PIC / Designers and everyone on its brand tasks (same people as the Team card). */
+    public function featureTaskPeople(): Collection
+    {
+        $c = $this->campaign;
+        $ids = $c->members->pluck('user_id')->merge($c->rollouts->flatMap(fn ($r) => $r->people->pluck('id')))->unique()->values();
+
+        return User::whereIn('id', $ids)->where('is_active', true)->orderBy('name')->get();
+    }
+
     private function featureOf(): ?\App\Models\CampaignFeature
     {
         return $this->me->isClient() ? null : $this->campaign->features->firstWhere('id', (int) ($this->f['fid'] ?? 0));
@@ -974,7 +983,7 @@ class CampaignPage extends Component
 
             return;
         }
-        if ($who && ! $this->campaign->members->contains('user_id', $who)) {
+        if ($who && ! $this->featureTaskPeople()->contains('id', $who)) {
             $this->err = 'Pick someone from the campaign team.';
 
             return;
