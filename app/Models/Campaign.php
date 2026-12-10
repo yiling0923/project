@@ -43,6 +43,12 @@ class Campaign extends Model
         return 'CMP-'.str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
     }
 
+    /** Automatic "All features live": there is at least one brand task and every one is Live (owner 2026-12-10, replaces the Finish features button). */
+    public function allFeaturesLive(): bool
+    {
+        return $this->rollouts->isNotEmpty() && $this->rollouts->every(fn ($r) => $r->stage === 'Live');
+    }
+
     public function members(): HasMany
     {
         return $this->hasMany(CampaignMember::class);

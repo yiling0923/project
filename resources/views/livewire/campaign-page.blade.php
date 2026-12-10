@@ -35,7 +35,7 @@
         <div class="ptop">
             <div class="ring" style="--p:{{ $prog }}" data-tip="Share of brand tasks that are live"><span>{{ $prog }}%</span></div>
             <div class="pmid">
-                <div class="wc"><span class="idtag">{{ $c->code() }}</span>{!! $priChip !!}@if ($pastEnd)<span class="chip c-red">Past end date</span>@endif @if ($c->features_done_on)<span class="chip c-green"><x-ic name="flag" />Features finished</span>@endif</div>
+                <div class="wc"><span class="idtag">{{ $c->code() }}</span>{!! $priChip !!}@if ($pastEnd)<span class="chip c-red">Past end date</span>@endif @if ($c->allFeaturesLive())<span class="chip c-green" data-tip="Every brand task is Live"><x-ic name="rocket" />All features live</span>@endif</div>
                 @if ($c->description)<p class="small pdesc">{{ $c->description }}</p>@endif
             </div>
         </div>

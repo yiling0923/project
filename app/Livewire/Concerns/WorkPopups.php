@@ -133,7 +133,7 @@ trait WorkPopups
         [$xs, $skip] = match ($action) {
             'hold' => $this->pick($keys, fn ($x) => $x->status === 'active' && ! $x->is_archived),
             'restart' => $this->pick($keys, fn ($x) => $x->status === 'paused' && ! $x->isShelved()),
-            'feat' => $this->pick($keys, fn ($x) => ! $x->isClosed() && ! $x->features_done_on && ! $x->is_archived),
+            'feat' => $this->pick($keys, fn ($x) => ! $x instanceof \App\Models\Campaign && ! $x->isClosed() && ! $x->features_done_on && ! $x->is_archived),
             'undo' => $this->pick($keys, fn ($x) => (bool) $x->features_done_on && ! $x->isClosed()),
             'archive' => $this->pick($keys, fn ($x) => ! $x->isShelved()),
             'restore' => $this->pick($keys, fn ($x) => $x->isShelved()),
@@ -335,7 +335,7 @@ trait WorkPopups
 
     public function finishFeatures(): void
     {
-        $xs = $this->modalItems(fn ($x) => ! $x->isClosed() && ! $x->features_done_on && ! $x->is_archived);
+        $xs = $this->modalItems(fn ($x) => ! $x instanceof \App\Models\Campaign && ! $x->isClosed() && ! $x->features_done_on && ! $x->is_archived);
         $note = trim((string) ($this->f['note'] ?? ''));
         foreach ($xs as $x) {
             $x->update(['features_done_by' => $this->me->id, 'features_done_on' => today(), 'features_done_note' => $note ?: null]);

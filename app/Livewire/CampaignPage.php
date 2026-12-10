@@ -1094,9 +1094,6 @@ class CampaignPage extends Component
             $more[] = ['restart', 'play', 'Active', $st === 'active' ? 'Current status' : 'Back to active', false, $st === 'active'];
             $more[] = ['hold', 'pause', 'On Hold', $st === 'paused' ? 'Current status' : 'Pause it for a while', false, $st === 'paused'];
             $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true, false];
-            if (! $c->isClosed()) {
-                $more[] = $c->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features', false, false] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays', false, false];
-            }
         }
         if ($more) {
             $b[] = '<details class="mm wl-dd" ontoggle="wlMenuPos(this)"><summary class="btn sec">'.Icon::svg('refresh-cw').'Change Status</summary><div class="mmenu wl-menu">'

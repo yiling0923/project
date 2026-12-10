@@ -389,3 +389,6 @@ DB_PASSWORD=
 - Each feature row on the Brand tasks grid has a small to-do list: the feature cell shows "+ Tasks" (or "1/3 tasks"); click it for a pop-up with the list, a tick box, assignee (campaign team), due date (red when late) and remove. Add / remove: people who can manage the campaign; tick: them or the assignee. Hidden from client accounts; read-only once the campaign is not Live.
 - **Migration:** `2026_12_10_000003_create_feature_tasks_table` (new table `feature_tasks`) — run `php artisan migrate`. Changes show in the campaign History tab (Feature task added / done / reopened / removed).
 - Tests: CampaignTest extended (add, tick, untick, remove). Suite 302; the 3 known date-related ClientWorkTest failures remain.
+
+### 2026-12-10 — Campaigns: "Finish features" replaced by an automatic "All features live"
+- The Finish features / Undo button is gone from the campaign Change Status menu, the list row menu and the bulk bar (it only recorded a date and changed nothing). A campaign now shows a green "All features live" chip by itself (header and Projects & Campaigns list) when it has brand tasks and every one is Live. Projects keep Finish features. No migration; old campaign `features_done_*` values are simply no longer shown.
