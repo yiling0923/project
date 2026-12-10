@@ -408,3 +408,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign Overview: no "Staging and live links" card
 - Removed from campaigns (each brand task keeps its own Test and Live site link; a campaign has no single site). The Team card now uses the full width. Projects keep the card. View only, no migration.
+
+### 2026-12-10 — Campaign list view: Test and Live link columns
+- Brand tasks › List now ends with two narrow icon columns, Test (flask) and Live (globe): click opens the brand task's link in a new tab (hover shows the site name); a dashed grey box means none yet. On phones the card shows small "Test" / "Live" links at the bottom. View only, no migration.

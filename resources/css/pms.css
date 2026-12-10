@@ -2451,3 +2451,13 @@ td.idcol .idtag{font-weight:500}
 .st.clk:hover .stt b{color:var(--blue-t);text-decoration:underline}
 .st.clk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .stp .stc{font-style:normal;font-size:11px;font-weight:700;color:var(--blue-t);background:var(--blue-xl);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+
+/* Campaign list view: Test and Live link columns (owner 2026-12-10, option A) */
+.cgl th.lkcol,.cgl td.lkcol{width:56px;text-align:center;padding-left:6px;padding-right:6px}
+.cgl .lkb{display:inline-flex;width:28px;height:28px;border-radius:8px;border:1px solid var(--line);align-items:center;justify-content:center;color:var(--blue-t);background:#fff}
+.cgl a.lkb:hover{background:var(--blue-xl)}
+.cgl .lkb svg.lucide{width:15px;height:15px}
+.cgl .lkb.no{border-style:dashed;color:#b4bdd0;background:#fafbfe}
+.mc-lk{display:flex;gap:12px;margin-top:6px}
+.mc-lk a{display:inline-flex;align-items:center;gap:4px;color:var(--blue-t);font-weight:600;font-size:12.5px}
+.mc-lk svg.lucide{width:14px;height:14px}

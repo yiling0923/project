@@ -62,7 +62,7 @@
     @else
         <section class="card"><div class="scroll mcards"><table class="tbl cgl mcards"><thead><tr>
             @if ($selecting)<th class="cbcol"><input type="checkbox" class="cb" aria-label="Select all" @checked($rows->every(fn ($r) => in_array($r->id, $sel, true))) wire:click="selMany(@js($rows->pluck('id')->all()), $event.target.checked)"></th>@endif
-            <th>ID</th><th>Brand task</th>{!! $th('brand', 'Brand') !!}{!! $th('status', 'Status') !!}{!! $th('golive', 'Go-live') !!}<th>Assigned to</th>{!! $th('feature', 'Feature') !!}</tr></thead><tbody>
+            <th>ID</th><th>Brand task</th>{!! $th('brand', 'Brand') !!}{!! $th('status', 'Status') !!}{!! $th('golive', 'Go-live') !!}<th>Assigned to</th>{!! $th('feature', 'Feature') !!}<th class="lkcol">Test</th><th class="lkcol">Live</th></tr></thead><tbody>
             @foreach ($rows as $r)
                 <tr class="rlink mrow {{ in_array($r->id, $sel, true) ? 'sel' : '' }}" wire:key="cgl-{{ $r->id }}" wire:click="{{ $selecting ? "toggleSel({$r->id})" : "viewRoll({$r->id})" }}">
                     @if ($selecting)<td class="cbcol"><input type="checkbox" class="cb" @checked(in_array($r->id, $sel, true)) aria-label="Select {{ $r->title }}" onclick="event.stopPropagation()" wire:click="toggleSel({{ $r->id }})"></td>@endif
@@ -72,9 +72,12 @@
                     <td class="nowrap">@if ($r->stage === 'On hold')<span class="muted">On hold</span>@elseif ($r->stage === 'Live'){{ $fmtDT($r->lived_at ?? $r->publish_at) }}@elseif ($r->publish_at)<span class="{{ $r->publish_at->lt(now()) ? 'red' : '' }}">{{ $fmtDT($r->publish_at) }}</span>@else<span class="muted">Not set</span>@endif</td>
                     <td>@if ($r->people->isNotEmpty())<span class="avs">@foreach ($r->people->take(3) as $u)<span class="av sm" style="{{ $u->avatarStyle() }}" data-tip="{{ $u->name }} · Works on it">{{ $u->initials() }}</span>@endforeach @if ($r->people->count() > 3)<span class="av sm more">+{{ $r->people->count() - 3 }}</span>@endif</span>@else<span class="xs muted">Not assigned</span>@endif</td>
                     <td class="small">{{ $r->feature?->name }}</td>
-                    <td class="mc" colspan="{{ $selecting ? 8 : 7 }}">
+                    @foreach ([['staging_url', 'Test site', 'flask-conical'], ['live_url', 'Live site', 'globe']] as [$col, $lab, $ico])
+                        <td class="lkcol">@if ($r->{$col})<a class="lkb" href="{{ $r->{$col} }}" target="_blank" rel="noopener noreferrer" data-tip="{{ $lab }} · {{ parse_url($r->{$col}, PHP_URL_HOST) }}" aria-label="Open the {{ $lab }}" onclick="event.stopPropagation()"><x-ic :name="$ico" /></a>@else<span class="lkb no" data-tip="No {{ strtolower($lab) }} link yet">–</span>@endif</td>
+                    @endforeach
+                    <td class="mc" colspan="{{ $selecting ? 10 : 9 }}">
                         <div class="mc-top">@if ($selecting)<input type="checkbox" class="cb" @checked(in_array($r->id, $sel, true)) onclick="event.stopPropagation()" wire:click="toggleSel({{ $r->id }})">@endif<span class="mc-t"><b>{{ $r->title }}</b><small>{{ $r->code() }} · {{ $r->brand?->label() }}</small></span>{!! $stageChip($r->stage) !!}</div>
-                        <div class="mc-mid"><div class="mc-meta"><span>Go-live {{ $r->stage === 'On hold' ? 'on hold' : $fmtDT($r->publish_at) }}<br>{{ $r->feature?->name }}</span></div></div>
+                        <div class="mc-mid"><div class="mc-meta"><span>Go-live {{ $r->stage === 'On hold' ? 'on hold' : $fmtDT($r->publish_at) }}<br>{{ $r->feature?->name }}</span>@if ($r->staging_url || $r->live_url)<span class="mc-lk">@if ($r->staging_url)<a href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><x-ic name="flask-conical" />Test</a>@endif @if ($r->live_url)<a href="{{ $r->live_url }}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"><x-ic name="globe" />Live</a>@endif</span>@endif</div></div>
                     </td>
                 </tr>
             @endforeach
