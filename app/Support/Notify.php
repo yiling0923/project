@@ -38,7 +38,7 @@ class Notify
      */
     public const TASK_EVENTS = ['Task added', 'Submitted for review', 'Work accepted', 'Returned for rework', 'Reassigned', 'Due date changed',
         'Task edited', 'Extension requested', 'Extension approved', 'Extension rejected', 'Delay recorded', 'Flagged', 'Flag cleared',
-        'Started', 'Rework started', 'Progress update'];
+        'Started', 'Rework started', 'Progress update', 'Reopened'];
 
     /** @return int[] assignee, PIC (reviewer), the project's PMs and Designers */
     public static function taskPeople(Model $x, Task $t): array

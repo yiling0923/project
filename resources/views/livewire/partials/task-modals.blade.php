@@ -15,6 +15,7 @@
         $M === 'submit' => ['Submit for review', $t ? $t->name.' · due '.$t->due_date->format('d/m/y') : '', 'send', '', 'Submit for review', 'send', true],
         $M === 'accept' => ['Accept the work?', null, 'circle-check', '', 'Accept', 'circle-check', false],
         $M === 'return' => ['Return the work', $t ? $t->name.' · '.$t->assignee->name : '', 'undo-2', 'bad', 'Return for rework', 'undo-2', true],
+        $M === 'reopen' => ['Reopen the task', $t ? $t->name.' · '.$t->assignee->name : '', 'rotate-ccw', 'bad', 'Reopen', 'rotate-ccw', true],
         $M === 'ext' => ['Request extension', $t ? $t->name.' · now due '.$t->due_date->format('d/m/y') : '', 'calendar-plus', '', 'Send request', 'send', true],
         $M === 'extDecide' => ['Extension request', $t?->pendingExtension ? $t->name.' · asked by '.$t->pendingExtension->requester->name.' on '.$t->pendingExtension->created_at->format('d/m/y') : '', 'calendar-check', '', 'Approve', 'check', true],
         $M === 'block' => ['Flag', $t ? $t->name.' · '.$t->project->name : '', 'flag', 'bad', 'Flag it', 'flag', true],
@@ -117,6 +118,13 @@
                 <div class="fgrid">
                     <div class="full"><label for="f-cat">Reason type <b class="req">*</b></label><select class="input" id="f-cat" wire:model="f.cat"><option value="">Choose a reason</option>@foreach (config('pms.rework_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
                     <div class="full"><label for="f-reason">Details for the assignee <b class="req">*</b></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason" placeholder="Tell them what needs to change"></textarea></div>
+                </div>
+                @break
+
+            @case('reopen')
+                <div class="fgrid">
+                    <div class="note full"><x-ic name="info" /><span>The task goes back to Rework. {{ $t->assignee->name }} is told and can start again. The reason is kept in the task history.</span></div>
+                    <div class="full"><label for="f-reason">Why is it reopened? <b class="req">*</b></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason" placeholder="Tell them what is still missing or wrong"></textarea></div>
                 </div>
                 @break
 

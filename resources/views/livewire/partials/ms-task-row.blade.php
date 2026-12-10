@@ -26,6 +26,7 @@
     <td><div class="tact"><x-ib icon="eye" tip="View task" onclick="{{ $openTask('view', $t->id) }}" />@if ($addT && $t->status !== TaskStatus::Done)<x-ib icon="pencil" tip="Edit task" onclick="{{ $openTask('edit', $t->id) }}" />@endif
         {{-- In review: Accept the work, right of the pencil (user 2026-11-24); same rule as My tasks (reviewer, PM or PIC) --}}
         @if ($t->status === TaskStatus::InReview && (new \App\Support\TaskRules(auth()->user()))->canReview($t))<x-ib icon="circle-check" tip="Accept the work" tone="ok" onclick="{{ $openTask('accept', $t->id) }}" />@endif
+        @if ($t->status === TaskStatus::Done && (new \App\Support\TaskRules(auth()->user()))->canReopen($t))<x-ib icon="rotate-ccw" tip="Reopen the task" onclick="{{ $openTask('reopen', $t->id) }}" />@endif
         {{-- the red flag: whoever raised it or the PM / PIC can say the problem is solved (user 2026-12-10) --}}
         @php $tr = new \App\Support\TaskRules(auth()->user()); @endphp
         @if ($tr->canClearFlag($t))<x-ib icon="flag-off" tip="Problem solved" tone="ok" onclick="{{ $openTask('unblock', $t->id) }}" />@elseif ($tr->canFlag($t))<x-ib icon="flag" tip="Flag a problem" onclick="{{ $openTask('block', $t->id) }}" />@endif</div></td></tr>

@@ -65,6 +65,13 @@ class TaskRules
             && ($t->reviewer_id === $this->me->id || $this->canManage($t));
     }
 
+    /** Accepted (Done) work needs more: the reviewer or a manager opens it again, with a reason. */
+    public function canReopen(Task $t): bool
+    {
+        return $t->isLive() && $t->status === TaskStatus::Done && ! $this->isMine($t)
+            && ($t->reviewer_id === $this->me->id || $this->canManage($t));
+    }
+
     public function canDecideExtension(Task $t): bool
     {
         return (bool) $t->pendingExtension && ! $this->isMine($t)
@@ -135,6 +142,9 @@ class TaskRules
         if ($this->canReview($t)) {
             $a[] = ['circle-check', 'Accept the work', 'accept', 'ok'];
             $a[] = ['undo-2', 'Return the work', 'return', ''];
+        }
+        if ($this->canReopen($t)) {
+            $a[] = ['rotate-ccw', 'Reopen the task', 'reopen', ''];
         }
         if ($this->canDecideExtension($t)) {
             $a[] = ['calendar-check', 'Review the extension request', 'extDecide', 'warn'];

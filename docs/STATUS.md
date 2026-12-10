@@ -429,3 +429,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: notifications for every action
 - Feature tasks now notify on every action: added (assignee), done (giver + assignee, info), **reopened** (giver + assignee, warn) and **removed** (giver + assignee, warn); the person doing it is never told. Project tasks already notify on every action they have (started, rework, submitted, accepted, returned, progress, extension ×3, flagged / flag cleared, due date, reassigned, added, edited) through `Notify::fanout`; they have no reopen or delete action, so nothing was missing. No migration. Test extended.
+
+### 2026-12-10 — Project tasks: Reopen is back (reverses ui-standards #44 for Reopen only)
+- A Done (accepted) task can be reopened by its reviewer or a manager (not by the person who did the work): row action ↺ "Reopen the task" (also on Milestones task rows). A pop-up asks "Why is it reopened?" (required, 5–1000 chars); the task goes back to **Rework** (progress capped at 90%, accepted-by / date cleared, rework count +1), a task update (kind `reopen`) and a History line "Reopened · Done → Rework" are written, and the assignee gets a "Reopened: …" bell message (the PM / PIC / Designers get the info copy). "New due date" stays removed. No migration. MyTasksTest's old "done cannot be reopened" test replaced.

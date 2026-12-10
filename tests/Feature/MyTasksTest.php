@@ -92,8 +92,8 @@ class MyTasksTest extends TestCase
         $this->assertSame(TaskStatus::InReview, $t->refresh()->status);
     }
 
-    /* Reopen was taken away (user 2026-11-25): a Done task stays Done */
-    public function test_reviewer_accepts_and_done_cannot_be_reopened(): void
+    /* Reopen was taken away on 2026-11-25 and brought back on 2026-12-10 (owner): the reviewer opens accepted work again, with a reason */
+    public function test_reviewer_accepts_and_can_reopen_with_a_reason(): void
     {
         $this->actingAs($this->user('gan.siong.yi'));
         $auth = $this->task('Auth token refresh', 'gary');
@@ -101,8 +101,20 @@ class MyTasksTest extends TestCase
         $c->call('open', 'accept', $auth->id)->assertSet('modal', 'accept')->call('save');
         $this->assertSame(TaskStatus::Done, $auth->refresh()->status);
 
-        $c->call('open', 'reopen', $auth->id)->assertSet('modal', null)->assertDontSee('Reopen (send it back to them)');
-        $this->assertSame(TaskStatus::Done, $auth->refresh()->status);
+        $c->call('open', 'reopen', $auth->id)->assertSet('modal', 'reopen')
+            ->call('save')->assertSet('err', 'Fill in "Why is it reopened?".')
+            ->set('f.reason', 'The refresh still fails after a day')->call('save')->assertSet('modal', null);
+        $auth->refresh();
+        $this->assertSame(TaskStatus::Rework, $auth->status);
+        $this->assertNull($auth->accepted_on);
+        $this->assertSame(1, $auth->rework_count);
+        $this->assertDatabaseHas('task_updates', ['task_id' => $auth->id, 'kind' => 'reopen']);
+        $this->assertDatabaseHas('activity_logs', ['task_id' => $auth->id, 'action' => 'Reopened', 'reason' => 'The refresh still fails after a day']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $this->user('gary')->id, 'kind' => 'warn', 'title' => 'Reopened: Auth token refresh']);
+
+        // the person who did the work cannot reopen their own task; open work cannot be reopened
+        $this->actingAs($this->user('gary'));
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'reopen', $auth->id)->assertSet('modal', null);
         $this->assertNotContains('reopen', array_column((new \App\Support\TaskRules($this->user('gan.siong.yi')))->actions($auth), 2));
     }
 

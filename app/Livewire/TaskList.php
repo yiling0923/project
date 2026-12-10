@@ -331,6 +331,7 @@ class TaskList extends Component
             'update' => ['pct' => $t->prog(), 'note' => ''],
             'submit' => ['note' => '', 'links' => ''],
             'return' => ['cat' => '', 'reason' => ''],
+            'reopen' => ['reason' => ''],
             'unblock' => [],
             'ext' => ['days' => '2', 'reason' => config('pms.ext_reasons')[0], 'details' => ''],
             'extDecide' => ['note' => ''],
@@ -418,6 +419,7 @@ class TaskList extends Component
             'start' => $this->doStart($t),
             'accept' => $this->doAccept($t),
             'return' => $this->doReturn($t),
+            'reopen' => $this->doReopen($t),
             'update' => $this->doUpdate($t),
             'submit' => $this->doSubmit($t),
             'ext' => $this->doExtension($t),
@@ -513,6 +515,26 @@ class TaskList extends Component
         });
 
         return ['toast' => 'Returned for rework'];
+    }
+
+    /** Reopen accepted work (Done → Rework): the assignee is told and can start the rework again (owner 2026-12-10). */
+    protected function doReopen(Task $t): array|string
+    {
+        if ($e = $this->need(['reason' => 'Why is it reopened?'])) {
+            return $e;
+        }
+        $reason = trim($this->f['reason']);
+        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
+            return 'Please say a little more about why (5 to 1000 characters).';
+        }
+        DB::transaction(function () use ($t, $reason) {
+            $t->update(['status' => TaskStatus::Rework, 'done_on' => null, 'accepted_by' => null, 'accepted_on' => null,
+                'rework_count' => $t->rework_count + 1, 'progress' => min($t->prog(), 90)]);
+            $t->updates()->create(['user_id' => $this->me->id, 'progress' => $t->progress, 'note' => "Reopened: {$reason}", 'kind' => 'reopen']);
+            $this->log($t, 'Reopened', 'Done → Rework', $reason);
+        });
+
+        return ['toast' => 'Task reopened'];
     }
 
     protected function doUpdate(Task $t): array|string
