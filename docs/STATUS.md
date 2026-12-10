@@ -318,3 +318,7 @@ DB_PASSWORD=
 
 ## Overdue without a banner（2026-12-10）✅
 - Project page: the red "N tasks are overdue" banner is gone. The Overdue figure in the header is a small red "N · View ›" button (opens the Tasks tab) and the Tasks tab shows a red "N overdue" count.
+
+## Quick add chips match; People & Roles hint（2026-12-10）✅
+- New Project / New Campaign prerequisites: "Custom Item" is a chip of the same size and shape as the other Quick add chips (dashed blue outline), and both pages use the same "Quick add" label.
+- People & Roles hint no longer says the PIC's team is ticked for you.

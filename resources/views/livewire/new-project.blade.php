@@ -54,7 +54,7 @@
                 <div class="sec-h"><x-ic name="users" />People &amp; Roles {!! $req !!}</div>
                 @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
 
-                <p class="xs muted">You can pick more than one Project Manager, PIC and Designer. Next, the PIC's team is ticked for you to choose who works on the project.</p>
+                <p class="xs muted">You can pick more than one Project Manager, PIC and Designer. Next, you choose from the PIC's team who works on the project.</p>
                 @endif
 
                 @if ($step === 3)
@@ -117,7 +117,7 @@
                     <div class="pre-add">
                         <span class="pre-lbl">Quick add</span>
                         @foreach ($this->preChips as $item)<button type="button" class="chip c-gray tpl-chip" x-show="! pre.some(r => r.item === @js($item))" x-on:click="add(@js($item))"><x-ic name="plus" />{{ $item }}</button>@endforeach
-                        <button type="button" class="btn sm sec" x-on:click="add('')"><x-ic name="plus" />Custom Item</button></div>
+                        <button type="button" class="chip c-blue tpl-chip custom" x-on:click="add('')"><x-ic name="plus" />Custom Item</button></div>
                     <p class="xs muted">On the project page you tick them off, add a note and attach a file or link.</p>
                 </div>
 

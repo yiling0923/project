@@ -2277,3 +2277,8 @@ html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}
 .od-btn:hover{background:#fbd3d3}
 .od-btn svg.lucide{width:13px;height:13px}
 .ptab .n.od{background:var(--red-bg);color:var(--red);margin-left:4px}
+
+/* Quick add chips: every chip, including "Custom Item", has the same size and shape (user 2026-12-10) */
+.tpl-chip{height:26px;padding:0 10px;font-size:12px;font-weight:600;line-height:1}
+.tpl-chip.custom{border:1px dashed #8fb4ee;background:var(--blue-xl);color:var(--blue-t)}
+.tpl-chip.custom:hover{background:var(--blue-l)}

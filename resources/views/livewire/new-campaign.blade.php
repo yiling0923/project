@@ -98,8 +98,8 @@
                             <x-pick id="wzp-own-{{ $i }}" :options="$owners" model="pre.{{ $i }}.owner" placeholder="Choose the owner" wire:key="wzp-own-{{ $i }}-{{ count($pre) }}-{{ md5(json_encode($roles)) }}" />
                             <input class="input" type="date" aria-label="Due" wire:model="pre.{{ $i }}.due">
                             <x-ib icon="x" tip="Remove" wire:click="removePre({{ $i }})" /></div>@endforeach</div>
-                    <div class="pre-add"><span class="xs muted">Add:</span>@foreach ($this->preChips as $item)<button type="button" class="chip c-gray tpl-chip" wire:click="addPre(@js($item))">{{ $item }}</button>@endforeach
-                        <button type="button" class="btn sm sec" wire:click="addPre('')"><x-ic name="plus" />Custom item</button></div>
+                    <div class="pre-add"><span class="pre-lbl">Quick add</span>@foreach ($this->preChips as $item)<button type="button" class="chip c-gray tpl-chip" wire:click="addPre(@js($item))">{{ $item }}</button>@endforeach
+                        <button type="button" class="chip c-blue tpl-chip custom" wire:click="addPre('')"><x-ic name="plus" />Custom Item</button></div>
                     <p class="xs muted">Leave the due date empty to use 3 days after the start. Owners can be changed later on the campaign page.</p>
                 </div>
             @endif
