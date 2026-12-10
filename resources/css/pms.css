@@ -2461,3 +2461,8 @@ td.idcol .idtag{font-weight:500}
 .mc-lk{display:flex;gap:12px;margin-top:6px}
 .mc-lk a{display:inline-flex;align-items:center;gap:4px;color:var(--blue-t);font-weight:600;font-size:12.5px}
 .mc-lk svg.lucide{width:14px;height:14px}
+/* Feature tasks button: a visible pill under the feature name (owner 2026-12-10) */
+.cgrid .ftl{display:inline-flex;align-items:center;gap:4px;margin-top:4px;padding:3px 10px 3px 8px;border:1px solid #b9cdf3;border-radius:99px;background:#fff;color:var(--blue-t);font-size:12px;font-weight:600;text-decoration:none}
+.cgrid .ftl:hover{background:var(--blue-xl);text-decoration:none}
+.cgrid .ftl svg.lucide{width:13px;height:13px}
+.cgrid .ftl.has{background:var(--blue-xl)}

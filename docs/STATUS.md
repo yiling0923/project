@@ -411,3 +411,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign list view: Test and Live link columns
 - Brand tasks › List now ends with two narrow icon columns, Test (flask) and Live (globe): click opens the brand task's link in a new tab (hover shows the site name); a dashed grey box means none yet. On phones the card shows small "Test" / "Live" links at the bottom. View only, no migration.
+
+### 2026-12-10 — Feature tasks: a visible "Add Task" button
+- The small "+ Tasks" text link under each feature name is now a pill button on its own line: "+ Add Task" when empty, "Tasks 1/3" (blue) once it has tasks. View and CSS only, no migration.
