@@ -1012,6 +1012,28 @@ class CampaignPage extends Component
         $this->afterChange();
     }
 
+    /** Give a feature task to someone else (or to nobody): the new person, the old person and the giver are told. */
+    public function reassignFeatureTask(int $id, string $to): void
+    {
+        $fe = $this->featureOf();
+        $t = $fe?->tasks->firstWhere('id', $id);
+        $new = (int) $to ?: null;
+        if (! $t || ! $this->canManage() || ! $this->campaign->isLive() || $t->isDone() || $new === $t->assignee_id) {
+            return;
+        }
+        if ($new && ! $this->featureTaskPeople()->contains('id', $new)) {
+            return;
+        }
+        $old = $t->assignee_id;
+        $t->update(['assignee_id' => $new]);
+        $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';
+        WorkLog::record($this->campaign, $this->me, 'Feature task reassigned', "{$fe->name} · {$t->name} · {$names($old)} → {$names($new)}");
+        $sub = "{$this->campaign->name} · {$fe->name}";
+        Notify::send($new, 'act', "{$this->me->name} gave you a task: {$t->name}", $sub, 'campaign', $this->campaign->id, $this->me);
+        Notify::send(array_diff([$old, $t->created_by], [$new]), 'info', "Task moved: {$t->name}", "Now with {$names($new)} · {$sub}", 'campaign', $this->campaign->id, $this->me);
+        $this->afterChange();
+    }
+
     public function deleteFeatureTask(int $id): void
     {
         $fe = $this->featureOf();

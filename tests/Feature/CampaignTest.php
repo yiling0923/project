@@ -183,6 +183,15 @@ class CampaignTest extends TestCase
             $p->set('f.name', 'Check the build')->set('f.who', (string) $workerOnly)->call('addFeatureTask')->assertSet('err', null);
         }
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $this->user('leon.ong')->id, 'title' => 'Leon Ong gave you a task: My own reminder']);
+        // reassign: the new person is asked, the old person and the giver hear it moved
+        $ft->update(['assignee_id' => $mate, 'created_by' => $this->user('tang')->id]);
+        $other = $p->instance()->featureTaskPeople()->first(fn ($u) => ! in_array($u->id, [$mate, $this->user('leon.ong')->id, $this->user('tang')->id], true))->id;
+        $p->call('reassignFeatureTask', $ft->id, (string) $other);
+        $this->assertSame($other, $ft->fresh()->assignee_id);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $other, 'kind' => 'act', 'title' => 'Leon Ong gave you a task: Design the wheel artwork']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'info', 'title' => 'Task moved: Design the wheel artwork']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $this->user('tang')->id, 'kind' => 'info', 'title' => 'Task moved: Design the wheel artwork']);
+        $ft->update(['assignee_id' => $mate, 'created_by' => $mate]);
         \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();   // keep only the first task for the steps below
         // ticking a task done tells whoever gave it (here: the same person, so nobody) and the assignee
         $ft->update(['created_by' => $mate]);

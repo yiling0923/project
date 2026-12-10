@@ -435,3 +435,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: "Assign to" lists the whole team
 - The list only had the campaign's PM / PIC / Designers. It now also includes everyone assigned to the campaign's brand tasks (the same people as the Team card, active users only), so team members can be given feature tasks. No migration. Test extended.
+
+### 2026-12-10 — Feature tasks: reassign, with notifications
+- In the Tasks pop-up, people who manage the campaign can change who an open task is assigned to (a small drop-down under the task name; "Not assigned" is allowed). The change is written to the campaign History ("Feature task reassigned · A → B"); the new person gets "<name> gave you a task: …" (bell), and the old person and the giver get an info "Task moved: …" ("Now with B"). Done tasks cannot be reassigned. No migration. Test extended.

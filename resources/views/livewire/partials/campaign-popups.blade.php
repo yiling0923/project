@@ -25,7 +25,7 @@
                 @php $can = $mgT || $t->assignee_id === $me->id; $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday(); @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
                     <button type="button" class="ftk-ck" @if ($can) wire:click="toggleFeatureTask({{ $t->id }})" @else disabled @endif aria-label="{{ $t->isDone() ? 'Mark as not done' : 'Mark as done' }}">@if ($t->isDone())<x-ic name="check" />@endif</button>
-                    <div class="ftk-n"><b>{{ $t->name }}</b><span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span></div>
+                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($mgT && ! $t->isDone())<select class="input ftk-who" wire:change="reassignFeatureTask({{ $t->id }}, $event.target.value)" aria-label="Assigned to"><option value="">Not assigned</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}" @selected($u->id === $t->assignee_id)>{{ $u->name }}</option>@endforeach</select>@else<span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif</div>
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                 </div>
