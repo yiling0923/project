@@ -359,3 +359,4 @@ DB_PASSWORD=
 - Milestone task rows now show 🚩 "Problem solved" (for whoever raised the flag, or the PM / PIC) or "Flag a problem", as My Tasks already did — before, a flagged task there had no way to continue.
 - Project and campaign tabs: the count numbers on Milestones, Tasks and Brand tasks are gone; only the red "N overdue" stays.
 - Campaign Overview: the colour bar and its "complete when every brand task is Live" note are removed. The Schedule And Progress card is removed too: Schedule, Time left and Live count were already in the header, so only "Next go-live" moved there (new stat in the header row).
+- Project and campaign header: a slim Today line (bar + dot, red when past the end date) under the Schedule dates, with "N% of the time has passed" (the owner's option A).

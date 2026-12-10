@@ -2380,3 +2380,12 @@ td.idcol .idtag{font-weight:500}
 /* Owner 2026-12-10: campaign links card sits beside the team (half width): brand-tasks note on one tidy block */
 .pv-two .lk-brands{display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:start}
 .pv-two .lk-brands .btn{grid-column:2;justify-self:start}
+
+/* Owner 2026-12-10 (option A): a slim Today line under the Schedule dates in the project / campaign header */
+.phero .pstats.pstats7{grid-template-columns:1.25fr 1fr 1fr 1fr 1.25fr 1fr 1.2fr}
+@media(max-width:1000px){.phero .pstats.pstats7{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pstats .tl{position:relative;height:4px;background:#e3ebf8;border-radius:4px;margin:7px 0 3px}
+.pstats .tl i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--blue)}
+.pstats .tl u{position:absolute;top:-3px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;border:2px solid var(--blue)}
+.pstats .tl.late i{background:#d94a4a}.pstats .tl.late u{border-color:#d94a4a}
+.pstats .sch-m .xs{display:block;font-size:10.5px}

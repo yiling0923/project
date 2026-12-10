@@ -31,7 +31,9 @@
             </div>
         </div>
         <div class="pstats">
-            <div><small>Schedule</small><b>{{ $p->start_date->format('d M') }} → {{ $p->end_date->format('d M Y') }}</b></div>
+            @php $tot = max(1, $p->start_date->diffInDays($p->end_date)); $pass = (int) min(100, max(0, round($p->start_date->diffInDays(today(), false) / $tot * 100))); @endphp
+            <div class="sch-m"><small>Schedule</small><b>{{ $p->start_date->format('d M') }} → {{ $p->end_date->format('d M Y') }}</b>
+                <div class="tl {{ $late ? 'late' : '' }}" data-tip="Today is {{ $pass }}% of the way through the planned time"><i style="width:{{ $pass }}%"></i><u style="left:{{ $pass }}%"></u></div><span class="xs muted">{{ $pass }}% of the time has passed</span></div>
             <div><small>Time left</small><b class="{{ $late ? 'red' : '' }}">{{ $timeLeft }}</b></div>
             <div><small>Tasks done</small><b>{{ $ts->where('status', \App\Enums\TaskStatus::Done)->count() }} of {{ $ts->count() }}</b></div>
             <div><small>Overdue</small><b class="{{ $od->count() ? 'red' : '' }}">@if ($od->count())<button type="button" class="od-btn" wire:click="setTab('tasks')" data-tip="Show the overdue tasks">{{ $od->count() }} · View<x-ic name="chevron-right" /></button>@else{{ $od->count() }}@endif</b></div>

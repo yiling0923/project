@@ -39,8 +39,10 @@
                 @if ($c->description)<p class="small pdesc">{{ $c->description }}</p>@endif
             </div>
         </div>
-        <div class="pstats">
-            <div><small>Schedule</small><b>{{ $c->start_date->format('d M') }} → {{ $c->end_date->format('d M Y') }}</b></div>
+        <div class="pstats pstats7">
+            @php $tot = max(1, $c->start_date->diffInDays($c->end_date)); $pass = (int) min(100, max(0, round($c->start_date->diffInDays(today(), false) / $tot * 100))); @endphp
+            <div class="sch-m"><small>Schedule</small><b>{{ $c->start_date->format('d M') }} → {{ $c->end_date->format('d M Y') }}</b>
+                <div class="tl {{ $pastEnd ? 'late' : '' }}" data-tip="Today is {{ $pass }}% of the way through the planned time"><i style="width:{{ $pass }}%"></i><u style="left:{{ $pass }}%"></u></div><span class="xs muted">{{ $pass }}% of the time has passed</span></div>
             <div><small>Time left</small><b class="{{ $pastEnd ? 'red' : '' }}">{{ $timeLeft }}</b></div>
             <div><small>Brand tasks live</small><b>{{ $liveN }} of {{ $all->count() }}</b></div>
             <div><small>Overdue</small><b class="{{ $late->count() ? 'red' : '' }}">@if ($late->count())<button type="button" class="od-btn" wire:click="showLate" data-tip="Show the late brand tasks">{{ $late->count() }} · View<x-ic name="chevron-right" /></button>@else{{ $late->count() }}@endif</b></div>
