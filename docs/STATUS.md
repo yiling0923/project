@@ -456,3 +456,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — People & Roles: a "Member" tick (projects and campaigns)
 - The People & Roles pop-up (project and campaign) now has a 4th tick, **Member**, next to PM / PIC / Design, and a "Members" column in the summary. A Member is on the team with no approval role and can be given tasks / feature tasks; the Team card shows them in the Members group together with the people who have tasks. A PM / PIC / Designer is never also saved as a Member; changes are written to History ("People & roles updated · Member: +Name") and notify like other role changes. The wizards (New Project / New Campaign) are unchanged. **No migration** (the `role` column is a plain string and projects already used the `member` role). Tests added to ProjectPageTest and CampaignTest.
+
+## 2026-12-10 — Feature tasks pop-up: equal focus ring left and right
+- The Description box now has the same room (8px) on the left and the right, so the blue focus ring shows fully on both sides. CSS only, no migration.
