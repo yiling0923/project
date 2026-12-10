@@ -192,8 +192,8 @@
                 @endphp
                 <tr class="rlink mrow {{ $isSel ? 'sel' : '' }}" tabindex="0" wire:key="wl-{{ $key }}" onclick="location.href='{{ $go }}'" onkeydown="if(event.key==='Enter'&&event.target===this)location.href='{{ $go }}'">
                     @if ($canBulk)<td class="cbcol" onclick="event.stopPropagation()"><input type="checkbox" class="cb" value="{{ $key }}" wire:model.live="sel" aria-label="Select {{ $r['name'] }}"></td>@endif
-                    <td class="idcol"><span class="idtag">{{ $r['code'] }}</span></td>
-                    <td class="namecol"><div class="nm-k"><span class="kind {{ $camp ? 'camp' : '' }}">{{ $r['kind'] }}</span></div><div class="nm"><b>{{ $r['name'] }}</b>{!! $priChip($r['pri']) !!}</div>@if ($warn)<div class="wc">{!! $warn !!}</div>@endif</td>
+                    <td class="idcol"><span class="idtag">{{ $r['code'] }}</span><div class="nm-k"><span class="kind {{ $camp ? 'camp' : '' }}">{{ $r['kind'] }}</span></div></td>
+                    <td class="namecol"><div class="nm"><b>{{ $r['name'] }}</b>{!! $priChip($r['pri']) !!}</div>@if ($warn)<div class="wc">{!! $warn !!}</div>@endif</td>
                     <td class="cocol">{!! $clientLine !!}</td>
                     <td><span class="chip {{ $cc }}">{{ $cs }}</span>
                         @if ($camp)<div style="margin-top:6px"><span class="chip sm c-gray">{{ $r['done'] }} of {{ $r['total'] }} live</span></div>

@@ -2301,3 +2301,11 @@ html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}
 .rp-main .rp-row.on{background:#f3f8ff}
 .rp-t{margin:0}
 @media(max-width:640px){.rp-pane{grid-template-columns:1fr}.rp-tabs{flex-direction:row;flex-wrap:wrap;gap:6px;max-height:none;border-right:0;border-bottom:1px solid var(--line2);padding:8px}.rp-tab{border:1px solid #d3e0f3;border-radius:999px;height:28px;padding:0 11px}.rp-tab[aria-pressed=true]{box-shadow:none;background:var(--blue);color:#fff}}
+
+/* Owner 2026-12-10: tighter hints, smaller Quick add chips, one-line pager, tag under the ID */
+.np-body .rp+p.xs{margin-top:-10px}
+.tpl-chip{height:24px;font-size:11.5px;font-weight:500;padding:0 9px}
+.pre-lbl{font-size:10.5px}
+label.pgs{display:inline-flex;align-items:center;gap:8px;white-space:nowrap;margin:0}
+label.pgs .cs-b{width:74px;min-width:0;height:30px}
+td.idcol .nm-k{margin:5px 0 0}

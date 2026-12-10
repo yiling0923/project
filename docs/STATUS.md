@@ -325,3 +325,9 @@ DB_PASSWORD=
 
 ## People & Roles: two panes（2026-12-10）✅
 - The picker (New Project step 2, project People & Roles, New Campaign) has departments in a left column (All, Picked, each department, Partners) and the search plus the people on the right, with PM / PIC / Design toggles. On phones the departments become pills above the list.
+
+## Small tidy-ups（2026-12-10）✅
+- People & Roles: the two hint lines sit close together.
+- Quick add chips: 11.5px, normal weight.
+- Pager: "Rows per page" and its list are on one line.
+- Projects & Campaigns table: the Project / Campaign tag sits under the ID.
