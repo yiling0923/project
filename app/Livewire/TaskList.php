@@ -326,7 +326,7 @@ class TaskList extends Component
             return;
         }
         $this->f = match ($modal) {
-            'edit' => ['name' => $t->name, 'mid' => (string) $t->milestone_id, 'who' => (string) $t->assignee_id, 'due' => $t->due_date->toDateString(),
+            'edit' => ['name' => $t->name, 'desc' => (string) $t->description, 'mid' => (string) $t->milestone_id, 'who' => (string) $t->assignee_id, 'due' => $t->due_date->toDateString(),
                 'pri' => $t->priority->value, 'reason' => ''],
             'update' => ['pct' => $t->prog(), 'note' => ''],
             'submit' => ['note' => '', 'links' => ''],
@@ -712,8 +712,15 @@ class TaskList extends Component
         }
         $rev = $canAssign && $who->id !== $t->assignee_id ? ($this->picFor($who->id) ?? $t->reviewer) : $t->reviewer;
         $name = trim($this->f['name']);
+        $desc = trim((string) ($this->f['desc'] ?? ''));
+        if (mb_strlen($desc) > 2000) {
+            return 'Use at most 2000 characters for the description.';
+        }
 
         $ch = [];
+        if ($desc !== (string) $t->description) {
+            $ch[] = 'description updated';
+        }
         if ($name !== $t->name) {
             $ch[] = "name: {$t->name} → {$name}";
         }
@@ -736,8 +743,8 @@ class TaskList extends Component
             return 'Nothing was changed.';
         }
         $old = [$t->assignee_id, $t->reviewer_id];
-        DB::transaction(function () use ($t, $name, $m2, $due, $pri, $rev, $who, $ch, $p) {
-            $t->update(['name' => $name, 'milestone_id' => $m2->id, 'due_date' => $due, 'priority' => $pri, 'reviewer_id' => $rev->id,
+        DB::transaction(function () use ($t, $name, $desc, $m2, $due, $pri, $rev, $who, $ch, $p) {
+            $t->update(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'milestone_id' => $m2->id, 'due_date' => $due, 'priority' => $pri, 'reviewer_id' => $rev->id,
                 'assignee_id' => $who->id, 'from_template' => false]);
             ActivityLog::create(['project_id' => $p->id, 'task_id' => $t->id, 'user_id' => $this->me->id, 'action' => 'Task edited',
                 'detail' => "{$name} · ".implode(' · ', $ch), 'reason' => trim($this->f['reason']) ?: null]);

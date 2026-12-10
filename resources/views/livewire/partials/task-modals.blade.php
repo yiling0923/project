@@ -56,6 +56,7 @@
                 @endphp
                 <div class="tv">
                     <div class="wc" style="margin:0"><span class="chip {{ $t->status->chip() }}">{{ $t->status->value }}</span><span class="chip {{ $t->priority->value === 'urgent' ? 'c-red' : 'c-gray' }}">{{ $t->priority->label() }} priority</span>@if ($t->isOverdue())<span class="chip c-red">Overdue</span>@endif</div>
+                    <div class="tv-d"><span class="k">Description</span>@if (trim((string) $t->description) !== '')<p>{!! nl2br(e($t->description)) !!}</p>@else<p class="muted">No description added.</p>@endif</div>
                     <div class="tv-g">
                         <div><span class="k">Milestone</span><b>{{ $t->milestone?->name ?? '–' }}</b>@if ($t->milestone)<small>due {{ $t->milestone->due_date->format('d/m/y') }}</small>@endif</div>
                         <div><span class="k">Due</span><b><span class="{{ $t->isDueOrLate() ? 'due-red' : '' }}">{{ $t->due_date->format('d/m/y') }}</span></b><small>{{ $t->done_on ? 'submitted '.$t->done_on->format('d/m/y') : $dueTxt }}</small></div>
@@ -150,6 +151,7 @@
                 @php $canAssign = $this->rules->canManage($t) || $t->project->isDesigner($this->me); @endphp
                 <div class="fgrid">
                     <div class="full"><label for="f-name">Task name <b class="req">*</b></label><input class="input" id="f-name" wire:model="f.name"></div>
+                    <div class="full"><label for="f-d">Description</label><textarea class="input" id="f-d" rows="3" maxlength="2000" wire:model="f.desc" placeholder="What needs to be done?"></textarea></div>
                     <div class="full"><label for="f-mid">Milestone <b class="req">*</b></label><select class="input" id="f-mid" wire:model.live="f.mid">@foreach ($t->project->milestones as $m)<option value="{{ $m->id }}">{{ $m->name }} · due {{ $m->due_date->format('d/m/y') }}</option>@endforeach</select></div>
                     @php $em = $t->project->milestones->firstWhere('id', (int) ($f['mid'] ?? 0)) ?? $t->milestone; @endphp
                     <div><label for="f-due">Due date <b class="req">*</b></label><input class="input" id="f-due" type="date" @if ($em) max="{{ $em->due_date->toDateString() }}" @endif wire:model="f.due">

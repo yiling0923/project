@@ -188,6 +188,16 @@ class MyTasksTest extends TestCase
         $this->assertSame('Search API v2', $t->refresh()->name);
     }
 
+    public function test_task_description_can_be_saved_and_is_shown(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));
+        $t = $this->task('Search API', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'review'])
+            ->call('open', 'edit', $t->id)->set('f.desc', 'Build the search endpoint')->call('save')->assertSet('modal', null);
+        $this->assertSame('Build the search endpoint', $t->refresh()->description);
+        Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'view', $t->id)->assertSee('Build the search endpoint');
+    }
+
     /* Edit task (user 2026-11-25): "Reviewer" is now "PIC" (only the project's PICs) and Assigned to follows the PIC's department. */
     public function test_edit_task_pic_and_assigned_to_follow_the_rule(): void
     {

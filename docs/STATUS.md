@@ -335,3 +335,9 @@ DB_PASSWORD=
 ## 2026-12-10 – Work table: lighter text, simpler dates
 - Name, ID and kind labels use weight 500–600 instead of bold; name 13px.
 - "Start to End" now shows only the end date (e.g. 26 Feb 2027) plus one small note ("78 days left", "Ended 22 days ago"; red when late, amber within 7 days). The "from" line and the chip are gone; the full range stays in the hover tip.
+
+## 2026-12-10 – Task description; tidier task view
+- New column `tasks.description` (migration `2026_12_10_000001`). Add Task and Edit Task have an optional Description (max 2000); the task view shows it under the status chips ("No description added." when empty). Editing it is logged as "description updated".
+- Task view: smaller gaps (grid → Progress), and Progress updates / History rows use a narrow 78px time column, bold name, and the staff's note in a small shaded box.
+- Work table dates: the note under the end date is a small badge (grey; amber within 7 days; red when ended). A late date is weight 600.
+- Projects & Campaigns filter tabs: plain text with a blue underline on the active one; the count is a quiet number, not a pill.
