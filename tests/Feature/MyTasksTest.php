@@ -236,4 +236,19 @@ class MyTasksTest extends TestCase
         $this->assertSame(TaskStatus::InProgress, $this->task('Search API', 'gary')->status);
         $c->assertSet('sel', []);
     }
+
+    public function test_feature_tasks_assigned_to_me_show_in_my_tasks_and_can_be_ticked(): void
+    {
+        $c = \App\Models\Campaign::firstOrFail();
+        $fe = $c->features()->firstOrFail();
+        $me = $this->user('gary');
+        $mine = $fe->tasks()->create(['name' => 'Design the wheel artwork', 'assignee_id' => $me->id, 'due_date' => '2027-01-05']);
+        $other = $fe->tasks()->create(['name' => 'Someone elses job', 'assignee_id' => $this->user('tang')->id]);
+
+        $this->actingAs($me);
+        Livewire::test(\App\Livewire\MyTasks::class)->assertSee('Campaign feature tasks')->assertSee('Design the wheel artwork')->assertDontSee('Someone elses job')
+            ->call('doneFeatureTask', $other->id)->call('doneFeatureTask', $mine->id)->assertDontSee('Design the wheel artwork');
+        $this->assertNotNull($mine->fresh()->done_at);
+        $this->assertNull($other->fresh()->done_at);   // only the assignee can tick it here
+    }
 }

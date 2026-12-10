@@ -417,3 +417,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks pop-up: spacing tallied
 - "No tasks yet" now has the same inner padding as a task row; the New task / Assign to / date boxes and the Add button are one height and aligned; Close sits right under with the same gap as other pop-ups. CSS and one view line, no migration.
+
+### 2026-12-10 — My Tasks: campaign feature tasks assigned to you
+- My Tasks has a second card, "Campaign feature tasks", listing the open feature tasks (the small to-do lists inside a campaign feature) assigned to you in active campaigns: name, campaign (link to its Brand tasks), feature, due date (red when late), and a tick box to mark one done (written to the campaign History). The card is hidden when you have none. Only the assignee can tick from here. No migration. Test added to MyTasksTest.
