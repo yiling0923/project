@@ -86,7 +86,7 @@
                 if ($x->status === 'active') $more[] = ['pause', 'Put on hold', 'Pause it for a while', "openStatus('hold', '{$key}')", false];
                 if ($x->status === 'paused') $more[] = ['play', "Restart {$w}", 'Back to active', "openStatus('restart', '{$key}')", false];
                 if (! $x->isClosed()) $more[] = $x->features_done_on ? ['flag-off', 'Undo features finished', 'Back to building features', "openStatus('undo', '{$key}')", false]
-                    : ['flag', 'Finish features', 'Record that the features are done', "openStatus('feat', '{$key}')", false];
+                    : ['flag', 'Finish features', 'Mark that building is done. The stage stays', "openStatus('feat', '{$key}')", false];
                 $more[] = ['archive', 'Archive', 'Stop it and move it to the Archive', "openStatus('archive', '{$key}')", true];
             }
         }

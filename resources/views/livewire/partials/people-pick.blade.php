@@ -7,7 +7,7 @@
     $chosen = collect($value)->map(fn ($id) => $options->firstWhere('id', (int) $id) ?? ['id' => (int) $id, 'label' => \App\Models\User::find($id)?->name ?? '—'])->all();
     $left = $options->reject(fn ($o) => in_array((string) $o['id'], $value, true));
 @endphp
-<div class="full"><label for="pk-{{ $field }}">{{ $label }}@if ($req ?? false) <b class="req">*</b>@endif</label>
+<div class="full"><label for="pk-{{ $field }}">{{ $label }}@if ($req ?? false) <b class="req">*</b>@elseif ($optional ?? false) <span class="muted xs">(Optional)</span>@endif</label>
     <div class="msel" id="pk-{{ $field }}-box">
         <div class="mchips">
             @forelse ($chosen as $o)

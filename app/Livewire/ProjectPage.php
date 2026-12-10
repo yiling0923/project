@@ -481,7 +481,7 @@ class ProjectPage extends Component
                 $more[] = ['reopen', 'rotate-ccw', 'Reopen project', 'Open it again for more work'];
             }
             if (! $p->isClosed()) {
-                $more[] = $p->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Record that the features are done'];
+                $more[] = $p->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays'];
             }
         }
         if ($this->me->actionLevel('tpl') === 1 && $p->milestones->isNotEmpty()) {

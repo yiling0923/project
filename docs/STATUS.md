@@ -341,3 +341,4 @@ DB_PASSWORD=
 - Task view: smaller gaps (grid → Progress), and Progress updates / History rows use a narrow 78px time column, bold name, and the staff's note in a small shaded box.
 - Work table dates: the note under the end date is a small badge (grey; amber within 7 days; red when ended). A late date is weight 600.
 - Projects & Campaigns filter tabs: plain text with a blue underline on the active one; the count is a quiet number, not a pill.
+- Edit Project/Campaign form: Designers no longer shows a red * (it leaked from the parent form) and says "(Optional)"; all text areas lose the resize handle; people boxes and fields share border/radius; hint text one size. "Finish features" sub-text now reads "Mark that building is done. The stage stays" (it only records a date; it does not change the stage).

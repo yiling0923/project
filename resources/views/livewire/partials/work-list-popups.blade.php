@@ -53,12 +53,12 @@
             <div class="fgrid">
                 @include('livewire.partials.people-pick', ['field' => 'pms', 'label' => 'Project Managers', 'req' => true, 'options' => $this->pickerOptions('pms'), 'value' => $f['pms'] ?? [], 'add' => 'Add a Project Manager…', 'empty' => 'No Project Manager chosen yet', 'help' => 'Product Team members. Pick one or more.'])
                 @include('livewire.partials.people-pick', ['field' => 'pics', 'label' => 'PIC (person in charge)', 'req' => true, 'options' => $this->pickerOptions('pics'), 'value' => $f['pics'] ?? [], 'add' => 'Add a PIC…', 'empty' => 'No PIC chosen yet', 'help' => 'A Head of Department, a Senior, a Product Team member, the GM or the CEO.'])
-                @include('livewire.partials.people-pick', ['field' => 'designers', 'label' => 'Designers', 'options' => $this->pickerOptions('designers'), 'value' => $f['designers'] ?? [], 'add' => 'Add a designer…', 'empty' => 'No designer yet', 'help' => 'Optional. Partners are usually the designers.'])
-                <div class="full"><label for="f-desc">Description <span class="muted xs">(optional)</span></label><textarea class="input" id="f-desc" rows="2" maxlength="1000" wire:model="f.desc"></textarea></div>
+                @include('livewire.partials.people-pick', ['field' => 'designers', 'label' => 'Designers', 'req' => false, 'optional' => true, 'options' => $this->pickerOptions('designers'), 'value' => $f['designers'] ?? [], 'add' => 'Add a designer…', 'empty' => 'No designer yet', 'help' => 'Partners are usually the designers.'])
+                <div class="full"><label for="f-desc">Description <span class="muted xs">(Optional)</span></label><textarea class="input" id="f-desc" rows="2" maxlength="1000" wire:model="f.desc"></textarea></div>
                 <div><label for="f-start">Start {!! $req !!}</label><input class="input" id="f-start" type="date" wire:model="f.start"></div>
                 <div><label for="f-end">End {!! $req !!}</label><input class="input" id="f-end" type="date" wire:model="f.end"></div>
                 <div class="full"><label for="f-pri">Priority {!! $req !!}</label><select class="input" id="f-pri" wire:model="f.pri">@foreach (WorkList::PRIORITIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
-                <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(optional)</span></label><textarea class="input" id="f-reason" rows="2" maxlength="1000" wire:model="f.reason"></textarea></div>
+                <div class="full"><label for="f-reason">Reason for the change <span class="muted xs">(Optional)</span></label><textarea class="input" id="f-reason" rows="2" maxlength="1000" wire:model="f.reason"></textarea></div>
             </div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save changes</button></div>
