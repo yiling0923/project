@@ -26,6 +26,7 @@
         <span class="cg-sp"></span>
         <div class="kseg" role="group" aria-label="View">@foreach ([['grid', 'layout-grid', 'Grid'], ['list', 'list', 'List']] as [$k, $i, $l])<button type="button" class="{{ $mode === $k ? 'on' : '' }}" aria-pressed="{{ $mode === $k ? 'true' : 'false' }}" wire:click="$set('mode', '{{ $k }}')"><x-ic :name="$i" />{{ $l }}</button>@endforeach</div>
         @if ($canSelect)<button type="button" class="btn sec {{ $selecting ? 'on' : '' }}" wire:click="toggleSelecting"><x-ic :name="$selecting ? 'x' : 'square-check'" />{{ $selecting ? 'Done selecting' : 'Select' }}</button>@endif
+        @if ($mg)<button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Feature</button><button type="button" class="btn" wire:click="openAddBrands"><x-ic name="plus" />Brand</button>@endif
     </div>
     @if ($showF)
         <div class="cg-filters">@foreach ($FILTERS as [$k, $label, $opts])<label class="flt"><span>{{ $label }}</span><select class="input" wire:change="setFilter('{{ $k }}', $event.target.value)"><option value="">Any</option>@foreach ($opts as [$v, $l])<option value="{{ $v }}" @selected(($flt[$k] ?? '') === $v)>{{ $l }}</option>@endforeach</select></label>@endforeach</div>
@@ -35,9 +36,6 @@
             <span class="small muted">{{ $this->matches()->count() }} of {{ $all->count() }} brand tasks match</span><button type="button" class="link small" wire:click="clearFilters">Clear all</button></div>
     @endif
 </section>
-
-{{-- Add feature / Add brand: right side, between the toolbar and the grid (user 2026-11-25) --}}
-@if ($mg)<div class="cg-add"><button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Add feature</button><button type="button" class="btn sec" wire:click="openAddBrands"><x-ic name="store" />Add brand</button></div>@endif
 
 @if ($selecting && $sel)
     <div class="bulk"><b>{{ count($sel) }} selected</b>

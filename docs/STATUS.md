@@ -381,3 +381,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign grid: flat, wider feature column
 - The feature column was a floating white card (the generic `.feat` card style leaked into the grid, plus a shadow and a white gap). It is now a flat cell with a thin right edge, a quiet edit pencil, and 250px wide so the full title fits on one line (CSS only, no migration).
+
+### 2026-12-10 — Campaign Brand tasks toolbar: one row (option A)
+- "+ Feature" and "+ Brand" moved into the toolbar row (right side, after Select); the separate button row above the grid is gone. View only, no migration.
