@@ -392,3 +392,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaigns: "Finish features" replaced by an automatic "All features live"
 - The Finish features / Undo button is gone from the campaign Change Status menu, the list row menu and the bulk bar (it only recorded a date and changed nothing). A campaign now shows a green "All features live" chip by itself (header and Projects & Campaigns list) when it has brand tasks and every one is Live. Projects keep Finish features. No migration; old campaign `features_done_*` values are simply no longer shown.
+
+### 2026-12-10 — Campaign stages card: click a stage to filter
+- On the campaign Overview, each stage that has brand tasks is clickable (To do … Live): it opens Brand tasks filtered to that stage, with the "Status: …" chip so one click clears it. Not for client accounts (overview only). View + one method (`showStage`), no migration. Test added to CampaignTest.

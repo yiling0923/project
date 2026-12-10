@@ -2445,3 +2445,8 @@ td.idcol .idtag{font-weight:500}
 .ftk-ck svg.lucide{width:14px;height:14px}
 .ftk-add{display:grid;grid-template-columns:1fr 170px 140px auto;gap:8px}
 @media(max-width:760px){.ftk-add{grid-template-columns:1fr}}
+
+/* Campaign stages: a step with brand tasks opens Brand tasks filtered to it (owner 2026-12-10) */
+.st.clk{cursor:pointer;border-radius:10px}
+.st.clk:hover .stt b{color:var(--blue-t);text-decoration:underline}
+.st.clk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}

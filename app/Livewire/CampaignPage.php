@@ -262,6 +262,15 @@ class CampaignPage extends Component
         $this->flt = [];
     }
 
+    /** A step on the Campaign stages card: open Brand tasks filtered to that stage (owner 2026-12-10). */
+    public function showStage(string $stage): void
+    {
+        if (! $this->overviewOnly && in_array($stage, Rollout::STAGES, true)) {
+            $this->tab = 'grid';
+            $this->flt = ['stage' => $stage];
+        }
+    }
+
     public function showLate(): void
     {
         $this->tab = 'grid';

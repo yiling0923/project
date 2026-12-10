@@ -163,6 +163,9 @@ class CampaignTest extends TestCase
         $p->call('openRenameFeature', $spin->id)->set('f.name', 'Lucky Spin Wheel')->call('saveRenameFeature');
         $this->assertSame('Lucky Spin Wheel', $spin->fresh()->name);
 
+        // a stage on the Campaign stages card opens Brand tasks filtered to it
+        $p->call('setTab', 'overview')->call('showStage', 'To do')->assertSet('tab', 'grid')->assertSet('flt', ['stage' => 'To do'])->call('showStage', 'Nope')->assertSet('flt', ['stage' => 'To do']);
+
         // tasks inside a feature (owner 2026-12-10): add, tick, remove; the name is required
         $p->call('openFeatureTasks', $spin->id)->assertSet('modal', 'ftasks')->assertSee('No tasks yet for this feature.')
             ->call('addFeatureTask')->assertSet('err', 'Write the task name (up to 200 characters).')
