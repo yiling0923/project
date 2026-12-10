@@ -29,7 +29,7 @@
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                 </div>
-            @empty<p class="small muted" style="padding:6px 0">No tasks yet for this feature.</p>@endforelse</div>
+            @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
             @if ($mgT)
                 <form class="ftk-add" wire:submit="addFeatureTask" novalidate>
                     <input class="input" maxlength="200" placeholder="New task…" wire:model="f.name" aria-label="Task name">

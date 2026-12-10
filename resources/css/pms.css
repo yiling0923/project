@@ -2466,3 +2466,14 @@ td.idcol .idtag{font-weight:500}
 .cgrid .ftl:hover{background:var(--blue-xl);text-decoration:none}
 .cgrid .ftl svg.lucide{width:13px;height:13px}
 .cgrid .ftl.has{background:var(--blue-xl)}
+
+/* Feature tasks pop-up: even spacing, same height controls (owner 2026-12-10) */
+.ftk-list{margin:6px 0 12px}
+.ftk-list>p{margin:0;padding:12px}
+.ftk-r{padding:10px 12px}
+.ftk-add{align-items:center;gap:8px;margin-top:4px}
+.ftk-add .input,.ftk-add .btn{height:38px;box-sizing:border-box;margin:0}
+.ftk-add .btn{padding:0 16px;white-space:nowrap}
+.ftk .modal-f{margin-top:14px;padding-top:0;border-top:0}
+.ftk .err{margin-top:10px}
+.ftk .modal-f{margin-top:8px}

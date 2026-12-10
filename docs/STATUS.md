@@ -414,3 +414,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: a visible "Add Task" button
 - The small "+ Tasks" text link under each feature name is now a pill button on its own line: "+ Add Task" when empty, "Tasks 1/3" (blue) once it has tasks. View and CSS only, no migration.
+
+### 2026-12-10 — Feature tasks pop-up: spacing tallied
+- "No tasks yet" now has the same inner padding as a task row; the New task / Assign to / date boxes and the Add button are one height and aligned; Close sits right under with the same gap as other pop-ups. CSS and one view line, no migration.
