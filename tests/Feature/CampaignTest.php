@@ -172,6 +172,12 @@ class CampaignTest extends TestCase
             ->call('addFeatureTask')->assertSet('err', 'Write the task name (up to 200 characters).')
             ->set('f.name', 'Design the wheel artwork')->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)->assertSee('Design the wheel artwork')->assertSet('modal', 'ftasks');
         $ft = \App\Models\FeatureTask::where('campaign_feature_id', $spin->id)->firstOrFail();
+        // a task given to someone else tells them (the bell); one given to yourself does not
+        $mate = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
+        $p->set('f.name', 'Get legal approval')->set('f.who', (string) $mate)->call('addFeatureTask')->set('f.name', 'My own reminder')->set('f.who', (string) $this->user('leon.ong')->id)->call('addFeatureTask');
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'campaign', 'link_id' => $c->id]);
+        $this->assertDatabaseMissing('user_notifications', ['user_id' => $this->user('leon.ong')->id, 'title' => 'Leon Ong gave you a task: My own reminder']);
+        \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();
         $p->call('toggleFeatureTask', $ft->id);
         $this->assertNotNull($ft->fresh()->done_at);
         $p->call('toggleFeatureTask', $ft->id);

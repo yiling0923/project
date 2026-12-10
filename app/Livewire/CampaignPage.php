@@ -981,6 +981,9 @@ class CampaignPage extends Component
         }
         $fe->tasks()->create(['name' => $name, 'assignee_id' => $who ?: null, 'due_date' => $d !== '' ? $d : null, 'created_by' => $this->me->id]);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name} · {$name}");
+        if ($who) {
+            Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
+        }
         $this->f['name'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
         $this->afterChange();

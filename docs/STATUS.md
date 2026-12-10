@@ -420,3 +420,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — My Tasks: campaign feature tasks assigned to you
 - My Tasks has a second card, "Campaign feature tasks", listing the open feature tasks (the small to-do lists inside a campaign feature) assigned to you in active campaigns: name, campaign (link to its Brand tasks), feature, due date (red when late), and a tick box to mark one done (written to the campaign History). The card is hidden when you have none. Only the assignee can tick from here. No migration. Test added to MyTasksTest.
+
+### 2026-12-10 — Feature tasks: the assignee gets a bell notification
+- When a feature task is added with someone else as "Assign to", that person gets a bell message ("<name> gave you a task: …", campaign · feature, opens the campaign). Giving it to yourself sends nothing. The task also appears in My Tasks › Campaign feature tasks. No migration. Test extended.
