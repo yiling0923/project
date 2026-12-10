@@ -423,3 +423,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: the assignee gets a bell notification
 - When a feature task is added with someone else as "Assign to", that person gets a bell message ("<name> gave you a task: …", campaign · feature, opens the campaign). Giving it to yourself sends nothing. The task also appears in My Tasks › Campaign feature tasks. No migration. Test extended.
+
+### 2026-12-10 — Feature tasks: a notification when one is ticked done
+- Ticking a feature task done (in the campaign pop-up or from My Tasks) sends an info bell message "<name> finished a task: …" to the person who gave the task and to its assignee (never to the person who ticked it). Reopening or removing sends nothing. No migration. Tests extended.

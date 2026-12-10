@@ -242,13 +242,15 @@ class MyTasksTest extends TestCase
         $c = \App\Models\Campaign::firstOrFail();
         $fe = $c->features()->firstOrFail();
         $me = $this->user('gary');
-        $mine = $fe->tasks()->create(['name' => 'Design the wheel artwork', 'assignee_id' => $me->id, 'due_date' => '2027-01-05']);
+        $giver = $this->user('tang');
+        $mine = $fe->tasks()->create(['name' => 'Design the wheel artwork', 'assignee_id' => $me->id, 'due_date' => '2027-01-05', 'created_by' => $giver->id]);
         $other = $fe->tasks()->create(['name' => 'Someone elses job', 'assignee_id' => $this->user('tang')->id]);
 
         $this->actingAs($me);
         Livewire::test(\App\Livewire\MyTasks::class)->assertSee('Campaign feature tasks')->assertSee('Design the wheel artwork')->assertDontSee('Someone elses job')
             ->call('doneFeatureTask', $other->id)->call('doneFeatureTask', $mine->id)->assertDontSee('Design the wheel artwork');
         $this->assertNotNull($mine->fresh()->done_at);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the giver is told
         $this->assertNull($other->fresh()->done_at);   // only the assignee can tick it here
     }
 }

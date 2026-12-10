@@ -998,6 +998,9 @@ class CampaignPage extends Component
         }
         $t->update($t->isDone() ? ['done_at' => null, 'done_by' => null] : ['done_at' => now(), 'done_by' => $this->me->id]);
         WorkLog::record($this->campaign, $this->me, $t->isDone() ? 'Feature task done' : 'Feature task reopened', "{$fe->name} · {$t->name}");
+        if ($t->isDone()) {   // whoever gave the task and whoever has it hear that it is done (the actor is skipped)
+            Notify::send([$t->created_by, $t->assignee_id], 'info', "{$this->me->name} finished a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
+        }
         $this->afterChange();
     }
 

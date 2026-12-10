@@ -178,7 +178,10 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'campaign', 'link_id' => $c->id]);
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $this->user('leon.ong')->id, 'title' => 'Leon Ong gave you a task: My own reminder']);
         \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();
+        // ticking a task done tells whoever gave it (here: the same person, so nobody) and the assignee
+        $ft->update(['created_by' => $mate]);
         $p->call('toggleFeatureTask', $ft->id);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'info', 'title' => 'Leon Ong finished a task: Design the wheel artwork']);
         $this->assertNotNull($ft->fresh()->done_at);
         $p->call('toggleFeatureTask', $ft->id);
         $this->assertNull($ft->fresh()->done_at);

@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Enums\TaskStatus;
 use App\Models\FeatureTask;
 use App\Models\Task;
+use App\Support\Notify;
 use App\Support\WorkLog;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\On;
@@ -30,6 +31,7 @@ class MyTasks extends Component
         }
         $t->update(['done_at' => now(), 'done_by' => Auth::id()]);
         WorkLog::record($c, Auth::user(), 'Feature task done', "{$t->feature->name} · {$t->name}");
+        Notify::send($t->created_by, 'info', Auth::user()->name.' finished a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, Auth::user());
         $this->dispatch('toast', message: 'Task done', icon: 'check');
     }
 
