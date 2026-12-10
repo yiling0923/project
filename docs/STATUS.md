@@ -398,3 +398,6 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Campaign stages: count beside each stage name
 - The compact stage strip hid the "N brand tasks" line, so you could not see which stage had any. Each stage with brand tasks now shows a small count badge next to its name (CSS + one view line, no migration).
+
+### 2026-12-10 — Campaign stages: every stage with brand tasks is lit
+- The strip only lit the earliest stage, so "To do" looked current even when some brand tasks were already Live. Now: a stage is ✓ when every brand task is past it, highlighted when it holds brand tasks (count badge beside the name), grey when empty and ahead. All Live = all ✓. View only, no migration.
