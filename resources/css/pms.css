@@ -2409,3 +2409,9 @@ td.idcol .idtag{font-weight:500}
 /* feature column on the grid: Title Case, not all capitals */
 .cgrid th.feat,.cgrid th.feat *,.cg-mh.fn,.cg-mh.fn *{text-transform:none;letter-spacing:normal}
 .cgrid th.feat .xs{font-size:11.5px;font-weight:500}
+
+/* Owner 2026-12-10: feature column narrower, the edit pencil in one line at the right edge */
+.cg-desk .cgrid th.feat{width:190px;min-width:190px;max-width:190px;padding-left:10px;padding-right:8px}
+.cgrid th.feat .fn{width:100%}
+.cgrid th.feat .fn-t{flex:1 1 auto;min-width:0}
+.cgrid th.feat .fn .icon-btn{margin-left:auto;flex:none}

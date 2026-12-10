@@ -372,3 +372,4 @@ DB_PASSWORD=
 ## 2026-12-10 – Brand task pop-up, Title Case features
 - The brand task (formerly a right-hand drawer) now opens as a centred pop-up box: stage track and next-step buttons on top, **Details** and **Requirements** as two cards side by side, Activity below. One column on phones.
 - Feature names and "N live" under them on the campaign grid are Title Case (no all-capitals).
+- Campaign grid: the feature column is a fixed 190px and the rename pencil sits at its right edge on every row.
