@@ -303,3 +303,6 @@ DB_PASSWORD=
 ## Company column, smaller hover text and filters（2026-12-09）✅
 - Projects & Campaigns table: a "Company" column after Name (the client moved out from under the name; "+N more" for campaigns with several).
 - Hover tips are smaller (11px, normal weight). The list toolbar (search, filters, Export) is 32px high with 12.5px text; other search boxes 36px.
+
+## Smaller people box, roomier drop-down rows（2026-12-10）✅
+- The "Add a person…" box (Assign To, PM, PIC, Designers) is smaller: 32px button, tighter padding. The opened list has a little more space between rows (6px padding).
