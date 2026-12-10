@@ -363,7 +363,7 @@ DB_PASSWORD=
 
 ## 2026-12-10 – Campaign flow rearranged
 - **Change Status** button in the campaign header (Active / On Hold / Archive, current status ticked; Finish features is in the same menu). Replaces the Actions menu on campaigns.
-- **Add task** (was "Add feature"): same popup, plus optional **Details**. A feature picked from Templates brings its details in; a new name can be saved to Templates ("Save it to Templates for the next campaigns", on by default). The details show when you hover the feature name on the grid.
+- **Add feature** (popup kept; first renamed "Add task" by mistake, reverted the same day): optional **Details** added. A feature picked from Templates brings its details in; a new name can be saved to Templates ("Save it to Templates for the next campaigns", on by default). The details show when you hover the feature name on the grid.
 - Templates › Campaign features: each feature has optional Details (new column `feature_library.description`, `campaign_features.description`, migration `2026_12_10_000002`; also in the data export/import).
 - Go-live per **brand** removed (New campaign step 2 and the brand popup): only the brand deadline stays. Each feature / brand task keeps its own go-live date.
 - History tab (project and campaign): search + Filters (Person, Action) with removable chips.

@@ -37,7 +37,7 @@
 </section>
 
 {{-- Add feature / Add brand: right side, between the toolbar and the grid (user 2026-11-25) --}}
-@if ($mg)<div class="cg-add"><button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Add task</button><button type="button" class="btn sec" wire:click="openAddBrands"><x-ic name="store" />Add brand</button></div>@endif
+@if ($mg)<div class="cg-add"><button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Add feature</button><button type="button" class="btn sec" wire:click="openAddBrands"><x-ic name="store" />Add brand</button></div>@endif
 
 @if ($selecting && $sel)
     <div class="bulk"><b>{{ count($sel) }} selected</b>
