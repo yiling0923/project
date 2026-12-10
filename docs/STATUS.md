@@ -312,3 +312,6 @@ DB_PASSWORD=
 
 ## Milestones: same Due column on every row（2026-12-10）✅
 - The date is the same size and weight on every task row (13px, semibold; red or amber only for the colour), and the chip under it has one size and width, also on flagged rows.
+
+## Notifications panel shorter（2026-12-10）✅
+- The panel is at most 420px high and scrolls inside; each message is a title line plus one detail line (the time stamp line is hidden).
