@@ -168,19 +168,23 @@ class CampaignTest extends TestCase
         $p->call('setTab', 'overview')->call('showStage', 'To do')->assertSet('tab', 'grid')->assertSet('flt', ['stage' => 'To do'])->call('showStage', 'Nope')->assertSet('flt', ['stage' => 'To do']);
 
         // tasks inside a feature (owner 2026-12-10): add, tick, remove; the name is required
+        $mateFirst = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
         $p->call('openFeatureTasks', $spin->id)->assertSet('modal', 'ftasks')->assertSee('No tasks yet for this feature.')
-            ->call('addFeatureTask')->assertSet('err', 'Write the task name (up to 200 characters).')
-            ->set('f.name', 'Design the wheel artwork')->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)->assertSee('Design the wheel artwork')->assertSet('modal', 'ftasks');
+            ->call('addFeatureTask')->assertSet('err', 'Fill in "Task name".')
+            ->set('f.name', 'Design the wheel artwork')->call('addFeatureTask')->assertSet('err', 'Fill in "Description".')
+            ->set('f.desc', 'Banner and the wheel in 3 sizes')->call('addFeatureTask')->assertSet('err', 'Choose who it is for in "Assign to".')
+            ->set('f.who', (string) $mateFirst)->call('addFeatureTask')->assertSet('err', 'Fill in "Due date".')
+            ->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)->assertSee('Design the wheel artwork')->assertSee('Banner and the wheel in 3 sizes')->assertSet('modal', 'ftasks');
         $ft = \App\Models\FeatureTask::where('campaign_feature_id', $spin->id)->firstOrFail();
         // a task given to someone else tells them (the bell); one given to yourself does not
         $mate = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
-        $p->set('f.name', 'Get legal approval')->set('f.who', (string) $mate)->call('addFeatureTask')->set('f.name', 'My own reminder')->set('f.who', (string) $this->user('leon.ong')->id)->call('addFeatureTask');
+        $p->set('f.name', 'Get legal approval')->set('f.desc', 'Prize wording')->set('f.who', (string) $mate)->set('f.d', '2027-01-06')->call('addFeatureTask')->set('f.name', 'My own reminder')->set('f.desc', 'Self')->set('f.who', (string) $this->user('leon.ong')->id)->set('f.d', '2027-01-07')->call('addFeatureTask');
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'campaign', 'link_id' => $c->id]);
         // the list is the whole team: also people who are only assigned to a brand task, not PM / PIC / Designer
         $workerOnly = $c->rollouts()->with('people')->get()->flatMap(fn ($r) => $r->people->pluck('id'))->unique()->first(fn ($id) => ! $c->members->contains('user_id', $id));
         if ($workerOnly) {
             $this->assertTrue($p->instance()->featureTaskPeople()->contains('id', $workerOnly));
-            $p->set('f.name', 'Check the build')->set('f.who', (string) $workerOnly)->call('addFeatureTask')->assertSet('err', null);
+            $p->set('f.name', 'Check the build')->set('f.desc', 'Smoke test')->set('f.who', (string) $workerOnly)->set('f.d', '2027-01-08')->call('addFeatureTask')->assertSet('err', null);
         }
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $this->user('leon.ong')->id, 'title' => 'Leon Ong gave you a task: My own reminder']);
         // reassign: the new person is asked, the old person and the giver hear it moved

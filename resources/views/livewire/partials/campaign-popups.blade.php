@@ -19,28 +19,28 @@
         </div>
     @elseif ($modal === 'ftasks' && ($fe = $c->features->firstWhere('id', (int) ($f['fid'] ?? 0))))
         @php $ts = $fe->tasks; $mgT = $this->canManage() && $c->isLive(); @endphp
-        <div class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+        <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Tasks · {{ $fe->name }}</h3><div class="small muted">{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="ftk-list">@forelse ($ts as $t)
                 @php $can = $mgT || $t->assignee_id === $me->id; $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday(); @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
                     <button type="button" class="ftk-ck" @if ($can) wire:click="toggleFeatureTask({{ $t->id }})" @else disabled @endif aria-label="{{ $t->isDone() ? 'Mark as not done' : 'Mark as done' }}">@if ($t->isDone())<x-ic name="check" />@endif</button>
-                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($mgT && ! $t->isDone())<select class="input ftk-who" wire:change="reassignFeatureTask({{ $t->id }}, $event.target.value)" aria-label="Assigned to"><option value="">Not assigned</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}" @selected($u->id === $t->assignee_id)>{{ $u->name }}</option>@endforeach</select>@else<span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif</div>
+                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($mgT && ! $t->isDone())<select class="input ftk-who" wire:change="reassignFeatureTask({{ $t->id }}, $event.target.value)" aria-label="Assigned to"><option value="">Not assigned</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}" @selected($u->id === $t->assignee_id)>{{ $u->name }}</option>@endforeach</select>@else<span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif</div>
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                 </div>
             @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
             @if ($mgT)
-                <form class="ftk-add" wire:submit="addFeatureTask" novalidate>
-                    <input class="input" maxlength="200" placeholder="New task…" wire:model="f.name" aria-label="Task name">
-                    <select class="input" wire:model="f.who" aria-label="Assign to"><option value="">Assign to…</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select>
-                    <input class="input" type="date" wire:model="f.d" aria-label="Due date">
-                    <button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="plus" />Add</button>
-                </form>
+                <div class="fgrid ftk-add">
+                    <div class="full"><label for="ft-n">Task name {!! $req !!}</label><input class="input" id="ft-n" maxlength="200" placeholder="e.g. Design the wheel artwork" wire:model="f.name"></div>
+                    <div class="full"><label for="ft-d">Description {!! $req !!}</label><textarea class="input" id="ft-d" rows="2" maxlength="1000" placeholder="What has to be done" wire:model="f.desc"></textarea></div>
+                    <div><label for="ft-w">Assign to {!! $req !!}</label><select class="input" id="ft-w" wire:model="f.who"><option value="">Choose a person</option>@foreach ($this->featureTaskPeople() as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach</select></div>
+                    <div><label for="ft-due">Due date {!! $req !!}</label><input class="input" id="ft-due" type="date" wire:model="f.d"></div>
+                </div>
             @endif
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
-            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button></div>
-        </div>
+            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button>@if ($mgT)<button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="plus" />Add</button>@endif</div>
+        </{{ $mgT ? 'form' : 'div' }}>
     @elseif ($modal === 'history' && $r)
         @php $V = $r->requirements->values(); @endphp
         <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cp-title">

@@ -438,3 +438,7 @@ DB_PASSWORD=
 
 ### 2026-12-10 — Feature tasks: reassign, with notifications
 - In the Tasks pop-up, people who manage the campaign can change who an open task is assigned to (a small drop-down under the task name; "Not assigned" is allowed). The change is written to the campaign History ("Feature task reassigned · A → B"); the new person gets "<name> gave you a task: …" (bell), and the old person and the giver get an info "Task moved: …" ("Now with B"). Done tasks cannot be reassigned. No migration. Test extended.
+
+### 2026-12-10 — Feature tasks: proper add form (name, description, assign, due date — all required)
+- The Tasks pop-up add form is now the standard field layout: **Task name** (full width), **Description** (new, full width), **Assign to** and **Due date** side by side; all four are required (red star; errors say which one). **Add** sits beside **Close** in the footer (Enter also adds). The description is shown under the task name in the list (2 lines).
+- **Migration:** `2026_12_10_000005_add_description_to_feature_tasks` (`feature_tasks.description`) — run `php artisan migrate`. Tasks made before this simply have no description. Test updated.

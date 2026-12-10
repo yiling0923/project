@@ -946,7 +946,7 @@ class CampaignPage extends Component
     public function openFeatureTasks(int $fid): void
     {
         if ($this->campaign->features->firstWhere('id', $fid) && ! $this->me->isClient()) {
-            $this->openPopup('ftasks', [], ['fid' => $fid, 'name' => '', 'who' => '', 'd' => '']);
+            $this->openPopup('ftasks', [], ['fid' => $fid, 'name' => '', 'desc' => '', 'who' => '', 'd' => '']);
         }
     }
 
@@ -971,29 +971,27 @@ class CampaignPage extends Component
             return;
         }
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
+        $desc = trim((string) ($this->f['desc'] ?? ''));
         $who = (int) ($this->f['who'] ?? 0);
         $d = (string) ($this->f['d'] ?? '');
-        if ($name === '' || mb_strlen($name) > 200) {
-            $this->err = 'Write the task name (up to 200 characters).';
-
+        $this->err = match (true) {
+            $name === '' => 'Fill in "Task name".',
+            mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
+            $desc === '' => 'Fill in "Description".',
+            mb_strlen($desc) > 1000 => 'Use at most 1000 characters for the description.',
+            ! $who => 'Choose who it is for in "Assign to".',
+            ! $this->featureTaskPeople()->contains('id', $who) => 'Pick someone from the campaign team.',
+            $d === '' => 'Fill in "Due date".',
+            ! $this->isDate($d) => 'Check the due date.',
+            default => null,
+        };
+        if ($this->err) {
             return;
         }
-        if ($d !== '' && ! $this->isDate($d)) {
-            $this->err = 'Check the due date.';
-
-            return;
-        }
-        if ($who && ! $this->featureTaskPeople()->contains('id', $who)) {
-            $this->err = 'Pick someone from the campaign team.';
-
-            return;
-        }
-        $fe->tasks()->create(['name' => $name, 'assignee_id' => $who ?: null, 'due_date' => $d !== '' ? $d : null, 'created_by' => $this->me->id]);
+        $fe->tasks()->create(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name} · {$name}");
-        if ($who) {
-            Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
-        }
-        $this->f['name'] = $this->f['who'] = $this->f['d'] = '';
+        Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
+        $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
         $this->afterChange();
     }
