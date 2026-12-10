@@ -2392,3 +2392,20 @@ td.idcol .idtag{font-weight:500}
 
 /* Owner 2026-12-10: current status row in the Change Status menu */
 .mmenu button.cur{background:#f2f7ff;cursor:default;opacity:1}.mmenu button.cur .mi{color:var(--blue)}
+
+/* Owner 2026-12-10: the brand task opens as a centred pop-up box (not a side drawer), details and requirements side by side */
+.overlay.dr{justify-content:center;align-items:center;padding:20px}
+.drawer.dr-pop{width:min(820px,100%);height:auto;max-height:min(88vh,860px);border-radius:16px;box-shadow:0 30px 80px -20px rgba(20,35,63,.45);animation:pop .16s ease-out}
+@keyframes pop{from{transform:translateY(8px) scale(.985);opacity:0}to{transform:none;opacity:1}}
+.dr-pop .dr-body{padding:14px 20px 18px;gap:12px}
+.dr-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.dr-card{border:1px solid var(--line2);border-radius:12px;padding:11px 14px;display:flex;flex-direction:column;gap:9px;background:#fbfdff;min-width:0}
+.dr-card .sec-h{margin:0;font-size:13px;border-top:0;padding-top:0}
+.dr-card .dl{grid-template-columns:96px 1fr;gap:5px 10px;font-size:13px}
+.dr-card .dl dt{font-size:12px}
+.dr-card .btn.sm{align-self:flex-start}
+.dr-pop .track{gap:5px}
+@media(max-width:760px){.dr-grid{grid-template-columns:1fr}}
+/* feature column on the grid: Title Case, not all capitals */
+.cgrid th.feat,.cgrid th.feat *,.cg-mh.fn,.cg-mh.fn *{text-transform:none;letter-spacing:normal}
+.cgrid th.feat .xs{font-size:11.5px;font-weight:500}

@@ -368,3 +368,7 @@ DB_PASSWORD=
 - Go-live per **brand** removed (New campaign step 2 and the brand popup): only the brand deadline stays. Each feature / brand task keeps its own go-live date.
 - History tab (project and campaign): search + Filters (Person, Action) with removable chips.
 - Not done (owner said skip / not first): brand limit, top-of-page wording.
+
+## 2026-12-10 – Brand task pop-up, Title Case features
+- The brand task (formerly a right-hand drawer) now opens as a centred pop-up box: stage track and next-step buttons on top, **Details** and **Requirements** as two cards side by side, Activity below. One column on phones.
+- Feature names and "N live" under them on the campaign grid are Title Case (no all-capitals).
