@@ -2429,3 +2429,19 @@ td.idcol .idtag{font-weight:500}
 /* Owner 2026-12-10: feature column wide enough for the whole title on one line */
 .cg-desk .cgrid th.feat,.cg-desk .cgrid th.corner{width:250px;min-width:250px;max-width:250px}
 .cgrid th.feat .fn-t b{white-space:normal}
+
+/* Feature tasks: a small to-do list inside each feature (owner 2026-12-10) */
+.cgrid .ftl{background:none;border:0;padding:0;font:inherit;color:var(--blue-t);cursor:pointer;font-weight:500}
+.cgrid .ftl:hover{text-decoration:underline}
+.ftk-list{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:10px;margin:4px 0 10px;overflow:hidden}
+.ftk-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line2)}
+.ftk-r:last-child{border-bottom:0}
+.ftk-n{flex:1;min-width:0;display:flex;flex-direction:column}
+.ftk-n b{font-weight:600;font-size:13px}
+.ftk-r.done .ftk-n b{text-decoration:line-through;color:var(--muted);font-weight:500}
+.ftk-ck{width:20px;height:20px;border-radius:6px;border:1.5px solid #b9c4d9;background:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#fff;flex:none}
+.ftk-ck:disabled{cursor:default;opacity:.7}
+.ftk-r.done .ftk-ck{background:#128a79;border-color:#128a79}
+.ftk-ck svg.lucide{width:14px;height:14px}
+.ftk-add{display:grid;grid-template-columns:1fr 170px 140px auto;gap:8px}
+@media(max-width:760px){.ftk-add{grid-template-columns:1fr}}

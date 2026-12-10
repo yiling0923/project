@@ -163,6 +163,18 @@ class CampaignTest extends TestCase
         $p->call('openRenameFeature', $spin->id)->set('f.name', 'Lucky Spin Wheel')->call('saveRenameFeature');
         $this->assertSame('Lucky Spin Wheel', $spin->fresh()->name);
 
+        // tasks inside a feature (owner 2026-12-10): add, tick, remove; the name is required
+        $p->call('openFeatureTasks', $spin->id)->assertSet('modal', 'ftasks')->assertSee('No tasks yet for this feature.')
+            ->call('addFeatureTask')->assertSet('err', 'Write the task name (up to 200 characters).')
+            ->set('f.name', 'Design the wheel artwork')->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)->assertSee('Design the wheel artwork')->assertSet('modal', 'ftasks');
+        $ft = \App\Models\FeatureTask::where('campaign_feature_id', $spin->id)->firstOrFail();
+        $p->call('toggleFeatureTask', $ft->id);
+        $this->assertNotNull($ft->fresh()->done_at);
+        $p->call('toggleFeatureTask', $ft->id);
+        $this->assertNull($ft->fresh()->done_at);
+        $p->call('deleteFeatureTask', $ft->id)->call('closeModal');
+        $this->assertSame(0, \App\Models\FeatureTask::count());
+
         // requirements: filled in from a pop-up on the same page (owner 2026-12-10), each save is a new version
         $r0 = $c->rollouts()->where('stage', '!=', 'Live')->orderBy('id')->first();
         $p->call('viewRoll', $r0->id)->call('openReq')->assertSet('modal', 'req')->set('f.objective', 'Bring players back every day')->call('saveReq')->assertSet('modal', null);

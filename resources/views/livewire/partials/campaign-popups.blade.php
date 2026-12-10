@@ -6,7 +6,7 @@
     use App\Support\WorkPeople;
     $req = '<b class="req">*</b>';
     $r = $this->roll;
-    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
+    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'ftasks', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
 @endphp
 @if (in_array($modal, $kinds, true))
     <div class="overlay" id="overlay" wire:key="ov-cp-{{ $modal }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()" style="z-index:90">
@@ -16,6 +16,30 @@
             <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles])</div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="button" class="btn" wire:click="saveRoles" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
+        </div>
+    @elseif ($modal === 'ftasks' && ($fe = $c->features->firstWhere('id', (int) ($f['fid'] ?? 0))))
+        @php $ts = $fe->tasks; $mgT = $this->canManage() && $c->isLive(); @endphp
+        <div class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Tasks · {{ $fe->name }}</h3><div class="small muted">{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            <div class="ftk-list">@forelse ($ts as $t)
+                @php $can = $mgT || $t->assignee_id === $me->id; $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday(); @endphp
+                <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
+                    <button type="button" class="ftk-ck" @if ($can) wire:click="toggleFeatureTask({{ $t->id }})" @else disabled @endif aria-label="{{ $t->isDone() ? 'Mark as not done' : 'Mark as done' }}">@if ($t->isDone())<x-ic name="check" />@endif</button>
+                    <div class="ftk-n"><b>{{ $t->name }}</b><span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span></div>
+                    <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
+                    @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
+                </div>
+            @empty<p class="small muted" style="padding:6px 0">No tasks yet for this feature.</p>@endforelse</div>
+            @if ($mgT)
+                <form class="ftk-add" wire:submit="addFeatureTask" novalidate>
+                    <input class="input" maxlength="200" placeholder="New task…" wire:model="f.name" aria-label="Task name">
+                    <select class="input" wire:model="f.who" aria-label="Assign to"><option value="">Assign to…</option>@foreach ($c->members->sortBy(fn ($m) => $m->user?->name) as $m)@if ($m->user)<option value="{{ $m->user_id }}">{{ $m->user->name }}</option>@endif @endforeach</select>
+                    <input class="input" type="date" wire:model="f.d" aria-label="Due date">
+                    <button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="plus" />Add</button>
+                </form>
+            @endif
+            @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button></div>
         </div>
     @elseif ($modal === 'history' && $r)
         @php $V = $r->requirements->values(); @endphp

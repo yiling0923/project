@@ -16,6 +16,11 @@ class CampaignFeature extends Model
         return $this->belongsTo(Campaign::class);
     }
 
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(FeatureTask::class)->orderByRaw('done_at is not null')->orderBy('id');
+    }
+
     public function rollouts(): HasMany
     {
         return $this->hasMany(Rollout::class);

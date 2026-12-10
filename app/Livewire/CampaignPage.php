@@ -105,7 +105,7 @@ class CampaignPage extends Component
     #[Computed]
     public function campaign(): Campaign
     {
-        return Campaign::with(['members.user.employee.department', 'campaignBrands.brand.client', 'features', 'links.adder', 'opener', 'featuresDoneBy',
+        return Campaign::with(['members.user.employee.department', 'campaignBrands.brand.client', 'features.tasks.assignee', 'links.adder', 'opener', 'featuresDoneBy',
             'rollouts.people.employee.department', 'rollouts.brand.client', 'rollouts.feature', 'rollouts.requirements.user', 'rollouts.logs.user', 'rollouts.clientOkBy'])
             ->findOrFail($this->cid);
     }
@@ -926,6 +926,75 @@ class CampaignPage extends Component
         CampaignBrand::updateOrCreate(['campaign_id' => $c->id, 'brand_id' => $bid], ['deadline_at' => $due]);
         WorkLog::record($c, $this->me, 'Brand deadline changed', $brand->label().' · deadline '.($due ? date('d/m/y H:i', strtotime($due)) : '—'));
         $this->popupDone('Deadline saved');
+    }
+
+    /* ===================== Feature tasks: a small to-do list inside each feature (owner 2026-12-10) ===================== */
+
+    public function openFeatureTasks(int $fid): void
+    {
+        if ($this->campaign->features->firstWhere('id', $fid) && ! $this->me->isClient()) {
+            $this->openPopup('ftasks', [], ['fid' => $fid, 'name' => '', 'who' => '', 'd' => '']);
+        }
+    }
+
+    private function featureOf(): ?\App\Models\CampaignFeature
+    {
+        return $this->me->isClient() ? null : $this->campaign->features->firstWhere('id', (int) ($this->f['fid'] ?? 0));
+    }
+
+    public function addFeatureTask(): void
+    {
+        $fe = $this->featureOf();
+        if (! $fe || ! $this->canManage() || ! $this->campaign->isLive()) {
+            return;
+        }
+        $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
+        $who = (int) ($this->f['who'] ?? 0);
+        $d = (string) ($this->f['d'] ?? '');
+        if ($name === '' || mb_strlen($name) > 200) {
+            $this->err = 'Write the task name (up to 200 characters).';
+
+            return;
+        }
+        if ($d !== '' && ! $this->isDate($d)) {
+            $this->err = 'Check the due date.';
+
+            return;
+        }
+        if ($who && ! $this->campaign->members->contains('user_id', $who)) {
+            $this->err = 'Pick someone from the campaign team.';
+
+            return;
+        }
+        $fe->tasks()->create(['name' => $name, 'assignee_id' => $who ?: null, 'due_date' => $d !== '' ? $d : null, 'created_by' => $this->me->id]);
+        WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name} · {$name}");
+        $this->f['name'] = $this->f['who'] = $this->f['d'] = '';
+        $this->err = null;
+        $this->afterChange();
+    }
+
+    public function toggleFeatureTask(int $id): void
+    {
+        $fe = $this->featureOf();
+        $t = $fe?->tasks->firstWhere('id', $id);
+        if (! $t || ! ($this->canManage() || $t->assignee_id === $this->me->id) || ! $this->campaign->isLive()) {
+            return;
+        }
+        $t->update($t->isDone() ? ['done_at' => null, 'done_by' => null] : ['done_at' => now(), 'done_by' => $this->me->id]);
+        WorkLog::record($this->campaign, $this->me, $t->isDone() ? 'Feature task done' : 'Feature task reopened', "{$fe->name} · {$t->name}");
+        $this->afterChange();
+    }
+
+    public function deleteFeatureTask(int $id): void
+    {
+        $fe = $this->featureOf();
+        $t = $fe?->tasks->firstWhere('id', $id);
+        if (! $t || ! $this->canManage() || ! $this->campaign->isLive()) {
+            return;
+        }
+        $t->delete();
+        WorkLog::record($this->campaign, $this->me, 'Feature task removed', "{$fe->name} · {$t->name}");
+        $this->afterChange();
     }
 
     public function openRenameFeature(int $fid): void
