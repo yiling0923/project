@@ -28,7 +28,7 @@
     <livewire:work-requirements type="campaign" :wid="$c->id" :key="'cr-'.$c->id" />
 </div>
 
-{{-- 3. Team and links side by side (same as a project) --}}
+{{-- 3. Team (campaigns have no links card: each brand task keeps its own test and live links) --}}
 @php
     $roleIds = $c->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id');
     $workerIds = $c->members->pluck('user_id')->merge($c->rollouts->flatMap(fn ($r) => $r->people->pluck('id')))->unique()->values();
@@ -36,7 +36,7 @@
     $groups = [['Project Managers', $c->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $c->members->where('role', 'pic')->pluck('user')->filter()],
         ['Designers', $c->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
 @endphp
-<div class="pv-two">
+<div>
     <section class="card pad">
         <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs and works on this campaign.</div></div>
             <div class="sh-r">@if ($canEdit)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
@@ -48,5 +48,4 @@
             @endif
         @endforeach
     </section>
-    <livewire:work-links type="campaign" :wid="$c->id" :key="'cl-'.$c->id" />
 </div>

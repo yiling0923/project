@@ -405,3 +405,6 @@ DB_PASSWORD=
 ### 2026-12-10 — Brand task: "Note" becomes a required "Description"
 - Edit brand task (and "Add member / assign to start") now has a **Description** box instead of Note, and it must be filled in (error: Fill in "Description".). It is shown in the brand task pop-up (always, "—" when empty). New brand tasks start with the feature's Details (or the copied task's description) so they usually need no extra typing. The on-hold reason keeps its own field (`note`), so editing a description can no longer overwrite it. The "Who works on it" error now says "Assign to".
 - **Migration:** `2026_12_10_000004_add_description_to_rollouts` (`campaign_rollouts.description`) — run `php artisan migrate`. Existing brand tasks have an empty description and will ask for one the next time they are edited.
+
+### 2026-12-10 — Campaign Overview: no "Staging and live links" card
+- Removed from campaigns (each brand task keeps its own Test and Live site link; a campaign has no single site). The Team card now uses the full width. Projects keep the card. View only, no migration.
