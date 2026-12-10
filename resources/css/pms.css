@@ -2282,3 +2282,22 @@ html[data-sb="rail"] .np{left:auto;width:min(390px,calc(100vw - 24px))}
 .tpl-chip{height:26px;padding:0 10px;font-size:12px;font-weight:600;line-height:1}
 .tpl-chip.custom{border:1px dashed #8fb4ee;background:var(--blue-xl);color:var(--blue-t)}
 .tpl-chip.custom:hover{background:var(--blue-l)}
+
+/* People & Roles, option A (user 2026-12-10): departments in a left column, search + people on the right */
+.rp-pane{display:grid;grid-template-columns:190px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+.rp-tabs{flex-direction:column;flex-wrap:nowrap;gap:0;background:#f7faff;border-right:1px solid var(--line2);max-height:340px;overflow-y:auto}
+.rp-tab{height:auto;border:0;border-radius:0;background:transparent;justify-content:space-between;padding:8px 12px;border-bottom:1px solid #eef3fb;font-size:12.5px;color:#5b6b86}
+.rp-tab:hover{background:#eef5ff;color:var(--blue-t);border-color:#eef3fb}
+.rp-tab[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:inset 3px 0 0 var(--blue)}
+.rp-tab[aria-pressed=true] span{background:#e1ecff;color:var(--blue-t)}
+.rp-dot{top:50%;right:44px;transform:translateY(-50%)}
+.rp-tab[aria-pressed=true] .rp-dot{background:var(--blue)}
+.rp-main{display:flex;flex-direction:column;gap:6px;padding:8px 10px;min-width:0}
+.rp-main .rp-bar .search{max-width:none}
+.rp-main .rp-list{max-height:300px;gap:0}
+.rp-main .rp-row{border:0;border-bottom:1px solid #eef3fb;border-radius:0;padding:6px 4px;background:transparent}
+.rp-main .rp-row:last-child{border-bottom:0}
+.rp-main .rp-row:hover{background:#f9fbff}
+.rp-main .rp-row.on{background:#f3f8ff}
+.rp-t{margin:0}
+@media(max-width:640px){.rp-pane{grid-template-columns:1fr}.rp-tabs{flex-direction:row;flex-wrap:wrap;gap:6px;max-height:none;border-right:0;border-bottom:1px solid var(--line2);padding:8px}.rp-tab{border:1px solid #d3e0f3;border-radius:999px;height:28px;padding:0 11px}.rp-tab[aria-pressed=true]{box-shadow:none;background:var(--blue);color:#fff}}

@@ -322,3 +322,6 @@ DB_PASSWORD=
 ## Quick add chips match; People & Roles hint（2026-12-10）✅
 - New Project / New Campaign prerequisites: "Custom Item" is a chip of the same size and shape as the other Quick add chips (dashed blue outline), and both pages use the same "Quick add" label.
 - People & Roles hint no longer says the PIC's team is ticked for you.
+
+## People & Roles: two panes（2026-12-10）✅
+- The picker (New Project step 2, project People & Roles, New Campaign) has departments in a left column (All, Picked, each department, Partners) and the search plus the people on the right, with PM / PIC / Design toggles. On phones the departments become pills above the list.

@@ -21,10 +21,8 @@
             </div></div>
         @endforeach
     </div>
-    <div class="rp-bar">
-        <div class="search sm"><x-ic name="search" /><input placeholder="Search people, position or partner company" aria-label="Search people" x-model="q" autocomplete="off"></div>
-    </div>
-    {{-- departments as chips, one at a time (no drop-downs) --}}
+    {{-- two panes (user 2026-12-10, option A): departments on the left, people on the right --}}
+    <div class="rp-pane">
     <div class="rp-tabs" role="group" aria-label="Show">
         <button type="button" class="rp-tab" x-bind:aria-pressed="d === 'all'" x-on:click="d = 'all'">All<span>{{ $people->count() }}</span></button>
         <button type="button" class="rp-tab" x-bind:aria-pressed="d === 'on'" x-on:click="d = 'on'">Picked<span>{{ $chosen->count() }}</span></button>
@@ -32,6 +30,10 @@
             @php $gk = \Illuminate\Support\Str::slug($name); $nOn = $list->filter(fn ($u) => $chosen->contains((string) $u->id))->count(); @endphp
             <button type="button" class="rp-tab" x-bind:aria-pressed="d === '{{ $gk }}'" x-on:click="d = '{{ $gk }}'" wire:key="rpt-{{ $gk }}">{{ $name }}<span>{{ $list->count() }}</span>@if ($nOn)<i class="rp-dot" title="{{ $nOn }} picked"></i>@endif</button>
         @endforeach
+    </div>
+    <div class="rp-main">
+        <div class="rp-bar">
+        <div class="search sm"><x-ic name="search" /><input placeholder="Search people, position or partner company" aria-label="Search people" x-model="q" autocomplete="off"></div>
     </div>
     <div class="rp-list">
         @foreach ($groups as $name => $list)
@@ -47,5 +49,7 @@
         @endforeach
     </div>
     <div class="rp-none" x-cloak x-show="! [...$root.querySelectorAll('.rp-row')].some(r => show(r))">Nobody found.</div>
+    </div>
+    </div>
     <p class="xs muted">Tick <b>PM</b>, <b>PIC</b> or <b>Design</b> next to each person. At least one Project Manager and one PIC are needed.</p>
 </div>
