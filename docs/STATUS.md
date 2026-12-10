@@ -309,3 +309,6 @@ DB_PASSWORD=
 
 ## Notifications panel under the bell, shorter messages（2026-12-10）✅
 - The bell is in the top bar, so the panel now opens under it at the top right (it used to open beside the sidebar). Messages are smaller: 12.5px title on one line, detail clipped to two lines, 28px icon, tighter rows.
+
+## Milestones: same Due column on every row（2026-12-10）✅
+- The date is the same size and weight on every task row (13px, semibold; red or amber only for the colour), and the chip under it has one size and width, also on flagged rows.

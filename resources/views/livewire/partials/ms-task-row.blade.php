@@ -19,7 +19,7 @@
 <tr class="{{ $sub ? 'gsub' : '' }} {{ $t->isFlagged() ? 'flagged' : '' }}" wire:key="mt-{{ $t->id }}"><td class="tn"><span class="idtag">{{ $t->code() }}</span> <b>{{ $t->name }}</b> {!! $prChip($t->priority->value ?? $t->priority) !!}@if ($flags)<div class="wc">{!! $flags !!}</div>@endif</td>
     <td><span class="who-c"><span class="av sm0" style="{{ $t->assignee?->avatarStyle() }}">{{ $t->assignee?->initials() }}</span><span><b>{{ $t->assignee?->name }}</b><small>{{ $t->assignee ? WorkPeople::line($t->assignee) : '' }}</small></span></span></td>
     <td class="nowrap">{{ $fmt($t->created_on) }}</td>
-    <td class="nowrap"><b class="{{ $lv ? 'due-'.$lv : '' }}">{{ $fmt($t->due_date) }}</b>@if ($note)<div style="margin-top:5px">{!! $note !!}</div>@endif</td>
+    <td class="nowrap duec"><b class="{{ $lv ? 'due-'.$lv : '' }}">{{ $fmt($t->due_date) }}</b>@if ($note)<div style="margin-top:5px">{!! $note !!}</div>@endif</td>
     <td class="nowrap"><span @if ($tt = $t->timeTip()) data-tip="{{ $tt }}" @endif>{{ $t->timeUsed() }}</span></td>
     <td class="pcol"><b class="{{ $pl ? 'pct-'.$pl : '' }}">{{ $t->prog() }}%</b>{!! $bar($t->prog(), $pl) !!}</td>
     <td><span class="chip {{ \App\Livewire\ProjectMilestones::TC[$t->status->value] ?? 'c-gray' }}">{{ $t->status->value }}</span></td>
