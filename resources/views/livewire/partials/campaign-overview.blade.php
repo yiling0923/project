@@ -18,8 +18,6 @@
                 <div class="stt"><small>{{ ['done' => 'Done', 'now' => 'In progress', 'next' => 'Next'][$st] }}</small><b>{{ $s }}</b><span>{{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }}</span></div></div>
         @endforeach
     </div>
-    <div class="segbar">@foreach (Rollout::STAGES as $s)@php $n = $all->where('stage', $s)->count(); @endphp @if ($n)<i style="flex:{{ $n }};background:{{ RR::COLOR[$s] }}" data-tip="{{ $s }}: {{ $n }}"></i>@endif @endforeach</div>
-    <div class="xs muted st-how"><x-ic name="info" />The campaign is complete when every brand task is Live.@if ($hold) {{ $hold }} on hold.@endif</div>
     @php $preLeft = \App\Support\RolloutRules::prerequisitesLeft($c ?? $this->campaign); @endphp
     @if ($preLeft)<div class="xs muted st-how"><x-ic name="list-checks" />The campaign can start (and go <b>Live</b>) once every Prerequisite is Done ({{ $preLeft }} left). Each owner is reminded.</div>@endif
 </section>
@@ -51,28 +49,4 @@
         @endforeach
     </section>
     <livewire:work-links type="campaign" :wid="$c->id" :key="'cl-'.$c->id" />
-</div>
-
-<div>
-    @php
-        $total = max(1, $c->start_date->diffInDays($c->end_date));
-        $pct = (int) min(100, max(0, round($c->start_date->diffInDays(today(), false) / $total * 100)));
-        $liveN = $all->where('stage', 'Live')->count();
-        $left = (int) today()->diffInDays($c->end_date, false);
-        $next = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->sortBy('publish_at')->first();
-        $campLate = $c->isLive() && ($all->contains(fn ($r) => $r->isLate()) || ($left < 0 && ! $all->every(fn ($r) => $r->stage === 'Live')));
-    @endphp
-    {{-- same size and layout as the project's card (user 2026-11-25) --}}
-    @php $start = (int) today()->diffInDays($c->start_date, false); @endphp
-    <section class="card pad">
-        <div class="sh"><div><h3>Schedule and progress</h3><div class="small muted">Planned dates and how far the brand tasks are</div></div><div class="sh-r"><span class="chip {{ $campLate ? 'c-red' : 'c-sky' }}">{{ $c->isClosed() ? 'Closed' : ($start > 0 ? 'starts in '.$days($start) : ($left < 0 ? 'ended '.-$left.' days ago' : $days($left).' left')) }}</span></div></div>
-        <div class="tile"><div class="sch-h"><div><span class="k">Start</span><b>{{ $c->start_date->format('d/m/y') }}</b></div><div style="text-align:right"><span class="k">End</span><b>{{ $c->end_date->format('d/m/y') }}</b></div></div>
-            <div class="sch-b"><i class="sch-f" style="width:{{ $pct }}%;{{ $campLate ? 'background:#d94a4a' : '' }}"></i><span class="sch-t" style="left:{{ $pct }}%"><em>Today</em></span></div>
-            <div class="xs muted" style="margin-top:12px">{{ $pct }}% of the planned time has passed</div></div>
-        <div class="kpis">
-            <div class="tile kpi"><span class="ki"><x-ic name="rocket" /></span><div><span class="k">Live</span><b>{{ $liveN }} of {{ $all->count() }}</b></div></div>
-            <div class="tile kpi"><span class="ki"><x-ic name="play" /></span><div><span class="k">In progress</span><b>{{ $all->whereIn('stage', ['In progress', 'Client testing', 'Scheduled'])->count() }}</b></div></div>
-            <div class="tile kpi"><span class="ki"><x-ic name="calendar-clock" /></span><div><span class="k">Next go-live</span><b @if ($next) data-tip="{{ $next->brand?->label() }} · {{ $next->feature?->name }}" @endif>{{ $next ? $fmtDT($next->publish_at) : '—' }}</b>@if ($next)<small class="muted">{{ $next->brand?->label() }}</small>@endif</div></div>
-        </div>
-    </section>
 </div>

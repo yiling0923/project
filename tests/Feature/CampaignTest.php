@@ -52,7 +52,7 @@ class CampaignTest extends TestCase
         foreach (['overview', 'grid', 'activity'] as $tab) {
             $this->get(route('campaign', [$c, $tab]))->assertOk()->assertSee('Christmas Event')->assertSee('CMP-');
         }
-        $this->get(route('campaign', $c))->assertSee('Campaign stages')->assertSee('Schedule and progress');
+        $this->get(route('campaign', $c))->assertSee('Campaign stages')->assertSee('Next go-live');
         $this->get(route('campaign', [$c, 'grid']))->assertSee('Lucky Spin')->assertSee('Neko89 (VN)');
         $this->get('/work')->assertSee('Christmas Event')->assertSee('Campaign');
         // Gary is not on it

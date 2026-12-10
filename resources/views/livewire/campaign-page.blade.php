@@ -45,6 +45,8 @@
             <div><small>Brand tasks live</small><b>{{ $liveN }} of {{ $all->count() }}</b></div>
             <div><small>Overdue</small><b class="{{ $late->count() ? 'red' : '' }}">@if ($late->count())<button type="button" class="od-btn" wire:click="showLate" data-tip="Show the late brand tasks">{{ $late->count() }} · View<x-ic name="chevron-right" /></button>@else{{ $late->count() }}@endif</b></div>
             <div><small>Company</small><b>{{ $clNames->first() ?? 'No client yet' }}@if ($clNames->count() > 1) <span class="muted">+{{ $clNames->count() - 1 }} more</span>@endif</b></div>
+            @php $nextGo = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->sortBy('publish_at')->first(); @endphp
+            <div><small>Next go-live</small><b @if ($nextGo) data-tip="{{ $nextGo->brand?->label() }} · {{ $nextGo->feature?->name }}" @endif>{{ $nextGo ? $nextGo->publish_at->format('d M, H:i') : '—' }}</b></div>
             <div><small>Opened by</small><b>{{ $c->opener?->name ?? '—' }} · {{ $c->opened_on?->format('d/m/y') }}</b></div>
         </div>
         @if ($all->isNotEmpty() && $all->every(fn ($r) => $r->stage === 'Live'))<div class="alert ok" style="margin-top:10px"><x-ic name="party-popper" /><div><b>Campaign complete.</b> Every brand task is live.</div></div>@endif

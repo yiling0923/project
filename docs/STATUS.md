@@ -358,3 +358,4 @@ DB_PASSWORD=
 - Due column (Milestones and Tasks tables): the date is "29 Nov 2026" (normal weight, red and a little bolder when late) with one small badge under it (grey / amber within 7 days / red when late); same look as Projects & Campaigns.
 - Milestone task rows now show 🚩 "Problem solved" (for whoever raised the flag, or the PM / PIC) or "Flag a problem", as My Tasks already did — before, a flagged task there had no way to continue.
 - Project and campaign tabs: the count numbers on Milestones, Tasks and Brand tasks are gone; only the red "N overdue" stays.
+- Campaign Overview: the colour bar and its "complete when every brand task is Live" note are removed. The Schedule And Progress card is removed too: Schedule, Time left and Live count were already in the header, so only "Next go-live" moved there (new stat in the header row).
