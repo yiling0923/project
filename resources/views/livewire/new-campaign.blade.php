@@ -19,6 +19,20 @@
                 </div>
                 <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>
                 @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
+                @if ($this->picTeams->isNotEmpty())
+                    <div class="sec-h"><x-ic name="users-round" />Team Members</div>
+                    <p class="xs muted" style="margin-top:-6px">Tick the people from each PIC's team who work on this campaign. Optional.</p>
+                    <div class="pt-grid">
+                        @foreach ($this->picTeams as $g)
+                            <div class="pt-card" wire:key="pt-{{ $g['pic']->id }}">
+                                <div class="pt-h"><b>{{ $g['pic']->name }}</b><span class="xs muted">{{ $g['team'] ?? 'Team' }} · {{ $g['people']->count() }}</span></div>
+                                @forelse ($g['people'] as $u)
+                                    <label class="pt-p"><input type="checkbox" class="cb" value="{{ $u->id }}" wire:model.live="roles.members"><span>{{ $u->name }}</span><span class="xs muted">{{ \App\Support\WorkPeople::line($u) }}</span></label>
+                                @empty<span class="xs muted">No other team members.</span>@endforelse
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
                 <div class="sec-h"><x-ic name="file-text" />Requirements</div>
                 <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
                 @if ($reqs)
@@ -81,7 +95,7 @@
                 <div class="review">
                     <div><span class="k">Campaign</span><b>{{ $f['name'] }}</b></div>
                     <div><span class="k">Dates</span><b>{{ $f['start'] ? date('d/m/y', strtotime($f['start'])) : '—' }} → {{ $f['end'] ? date('d/m/y', strtotime($f['end'])) : '—' }}</b></div>
-                    @foreach ([['pms', 'Project managers'], ['pics', 'PICs'], ['designers', 'Designers']] as [$k, $l])@if ($roles[$k])<div><span class="k">{{ $l }}</span><b>{{ $this->people->whereIn('id', array_map('intval', $roles[$k]))->pluck('name')->implode(', ') }}</b></div>@endif @endforeach
+                    @foreach ([['pms', 'Project managers'], ['pics', 'PICs'], ['designers', 'Designers'], ['members', 'Members']] as [$k, $l])@if ($roles[$k])<div><span class="k">{{ $l }}</span><b>{{ $this->people->whereIn('id', array_map('intval', $roles[$k]))->pluck('name')->implode(', ') }}</b></div>@endif @endforeach
                     <div><span class="k">Clients</span><b>{{ $cls }}</b></div>
                     @if ($md->isNotEmpty())<div class="full"><span class="k">Brand dates</span>@foreach ($md as $b)<div class="small">{{ $bl($b)?->label() }} · go-live <b>{{ ($mdates[$b]['ld'] ?? '') !== '' ? $fmtDT($mdates[$b]['ld'].' '.$mdates[$b]['lt']) : '—' }}</b> · deadline <b>{{ ($mdates[$b]['dd'] ?? '') !== '' ? $fmtDT($mdates[$b]['dd'].' '.$mdates[$b]['dt']) : '—' }}</b></div>@endforeach</div>@endif
                 </div>

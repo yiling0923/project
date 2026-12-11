@@ -2557,3 +2557,32 @@ tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-we
 /* Every pop-up form: the scrolling area gets the same room on all four sides for the focus ring (it was 2px left / 4px right, so the left edge was cut), cancelled by a margin so fields do not move (owner 2026-12-11) */
 form.modal>.fgrid{padding:4px;margin:-4px}
 form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
+
+/* New campaign wizard: smaller and tallying with the project pop-ups; time fields wide enough for "06:00 PM"; lighter Review; PIC team members (owner 2026-12-11) */
+.dt .input{height:32px;padding:0 8px;font-size:12.5px}
+.dt .input[type=date]{width:138px}.dt .input[type=time]{width:112px}
+.wz-steps{gap:5px}
+.wz-steps li{font-size:12px;padding:4px 10px 4px 4px;gap:6px}
+.wz-steps li span{width:20px;height:20px;font-size:11px}
+.wz-steps li.now{font-weight:500}
+.wz-ch{font-size:10.5px;font-weight:600;letter-spacing:.06em}
+.wz-chips{gap:6px}
+.check-row{padding:5px 10px;font-size:12.5px;border-radius:9px;gap:7px}
+.check-row input{width:14px;height:14px}
+.wz-bd{padding:10px 12px;gap:8px;border-radius:10px}
+.tbl.mini{font-size:12.5px}
+.tbl.mini td{padding:6px 10px}
+.modal.xl .np-body>.xs,.modal.xl .np-body>p.small{font-size:12px}
+.review{gap:8px}
+.review>div{padding:8px 10px;border-radius:9px}
+.review .k{font-size:10.5px;font-weight:500}
+.review b{font-size:13px;font-weight:500}
+.review .small{font-size:12.5px}
+.wz-list{font-size:13px}
+.pt-grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.pt-card{border:1px solid var(--line2);border-radius:10px;background:#f8fbff;padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.pt-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+.pt-h b{font-size:13px;font-weight:600}
+.pt-p{display:flex;align-items:center;gap:8px;margin:0;padding:3px 0;font-size:12.5px;font-weight:400;cursor:pointer;color:var(--text)}
+.pt-p .cb{flex:none}
+.pt-p .xs{margin-left:auto;text-align:right}

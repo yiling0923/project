@@ -551,3 +551,7 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: finished campaign tasks go to the bottom
 - Project tasks already put Done last. Campaign feature tasks that are done now also sit at the very end of the list (and across pages): open campaign tasks first, then project tasks, then finished campaign tasks. The feature row markup moved into `partials/feature-task-row.blade.php` (no visual change). No migration. Not run here (no PHP dependencies in this container): please run `php artisan test` after pulling.
+
+## 2026-12-11 — New campaign wizard: smaller, team members per PIC, lighter Review
+- Time fields in "Deadline for each brand" are wide enough for "06:00 PM" (no more cut-off); step bar, brand tick boxes, deadline table and Review cards are smaller and lighter (Review values are normal weight, not bold), to tally with the project pop-ups.
+- Step 1: after PICs are chosen, a "Team Members" section lists each PIC's team (same group on People › Teams, or people reporting to them); tick who works on the campaign. They are saved as campaign `member`s (same role as on the campaign page) and shown on Review. A member whose PIC is later removed is dropped. No migration. New test in `CampaignTest`.

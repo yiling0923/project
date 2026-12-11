@@ -94,6 +94,28 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
     }
 
+    public function test_wizard_offers_each_pics_team_as_members(): void
+    {
+        $joe = $this->user('joe.ho');
+        $this->actingAs($joe);
+        $tm = \App\Models\TeamMember::all()->first(fn ($m) => \App\Models\TeamMember::where('team_id', $m->team_id)->where('user_id', '!=', $m->user_id)->exists());
+        $pic = $tm->user_id;
+        $mate = \App\Models\TeamMember::where('team_id', $tm->team_id)->where('user_id', '!=', $pic)->value('user_id');
+        $neko = Brand::where('name', 'Neko89')->first();
+        $c = Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Team Picks')
+            ->set('roles.pms', [(string) $joe->id])->set('roles.pics', [(string) $pic]);
+        $team = $c->instance()->picTeams->first();
+        $this->assertSame($pic, $team['pic']->id);
+        $this->assertTrue($team['people']->contains('id', $mate));
+        $c->set('roles.members', [(string) $mate, '999999'])->call('go', 1)
+            ->call('toggleBrand', (string) $neko->id, true)->call('go', 1)
+            ->call('toggleFeat', 'Lucky Spin', true)->call('go', 1)
+            ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->call('go', 1)->call('create');
+        $camp = Campaign::where('name', 'Team Picks')->firstOrFail();
+        $this->assertTrue($camp->members()->where('user_id', $mate)->where('role', 'member')->exists());
+        $this->assertSame(1, $camp->members()->where('role', 'member')->count());   // an id that is not in any chosen PIC's team is dropped
+    }
+
     public function test_brand_task_steps_need_people_a_test_link_and_a_go_live(): void
     {
         $this->actingAs($this->user('leon.ong'));   // the GM: System Admin does no project work (2026-11-24)

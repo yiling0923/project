@@ -40,7 +40,7 @@ class NewCampaign extends Component
 
     public array $f = [];
 
-    public array $roles = ['pms' => [], 'pics' => [], 'designers' => []];
+    public array $roles = ['pms' => [], 'pics' => [], 'designers' => [], 'members' => []];
 
     /** The people ticked by default when the form opened (the opener + System Admin): they stay at the top of the list. */
     #[\Livewire\Attributes\Locked]
@@ -94,6 +94,25 @@ class NewCampaign extends Component
         return WorkPeople::everyone();
     }
 
+    /**
+     * Each chosen PIC with the people of their team (same group on People › Teams, or reporting to them), minus anyone already
+     * given a role. The owner picks Members from these (owner 2026-12-11).
+     */
+    #[Computed]
+    public function picTeams(): Collection
+    {
+        $taken = collect(array_merge($this->roles['pms'], $this->roles['pics'], $this->roles['designers']))->map(fn ($i) => (string) $i);
+
+        return $this->people->whereIn('id', array_map('intval', $this->roles['pics']))->map(function ($pic) use ($taken) {
+            $teamId = \App\Models\TeamMember::where('user_id', $pic->id)->value('team_id');
+            $ids = ($teamId ? \App\Models\TeamMember::where('team_id', $teamId)->pluck('user_id') : collect())
+                ->merge(\App\Models\Employee::where('reports_to_id', $pic->id)->pluck('user_id'))->unique()->reject(fn ($i) => $i === $pic->id);
+
+            return ['pic' => $pic, 'team' => $teamId ? \App\Models\Team::find($teamId)?->name : null,
+                'people' => $this->people->whereIn('id', $ids->all())->reject(fn ($u) => $taken->contains((string) $u->id))->values()];
+        })->values();
+    }
+
     #[Computed]
     public function brands(): Collection
     {
@@ -115,7 +134,7 @@ class NewCampaign extends Component
         }
         $this->resetExcept();
         $e = $this->me->employee;
-        $this->roles = ['pms' => $e?->department?->name === 'Product Team' ? [(string) $this->me->id] : [], 'pics' => \App\Support\WorkPeople::defaultPics($this->me->id), 'designers' => $e?->is_partner ? [(string) $this->me->id] : []];
+        $this->roles = ['pms' => $e?->department?->name === 'Product Team' ? [(string) $this->me->id] : [], 'pics' => \App\Support\WorkPeople::defaultPics($this->me->id), 'designers' => $e?->is_partner ? [(string) $this->me->id] : [], 'members' => []];
         $this->pin = array_values(array_unique(array_merge(...array_values($this->roles))));
         $this->f = ['name' => '', 'desc' => '', 'start' => today()->toDateString(), 'end' => '', 'note' => '', 'url' => ''];
         $this->pre = array_map(fn ($i) => ['item' => $i, 'owner' => 'pm', 'due' => ''], self::PRE_DEFAULT);
@@ -369,7 +388,12 @@ class NewCampaign extends Component
     {
         $valid = $this->people->pluck('id')->map(fn ($i) => (string) $i)->all();
 
-        return array_map(fn ($ids) => array_values(array_intersect(array_unique($ids), $valid)), $this->roles);
+        $R = array_map(fn ($ids) => array_values(array_intersect(array_unique($ids), $valid)), $this->roles);
+        // a Member only counts while one of the chosen PICs still has them in their team
+        $inTeams = $this->picTeams->flatMap(fn ($g) => $g['people']->pluck('id'))->map(fn ($i) => (string) $i)->all();
+        $R['members'] = array_values(array_intersect($R['members'] ?? [], $inTeams));
+
+        return $R;
     }
 
     public function create()
@@ -405,8 +429,8 @@ class NewCampaign extends Component
         $c = DB::transaction(function () use ($me, $R, $T, $markets, $start, $end, $pre, &$stored) {
             $c = Campaign::create(['name' => preg_replace('/\s+/', ' ', trim((string) $this->f['name'])), 'description' => trim((string) $this->f['desc']) ?: null,
                 'start_date' => $start, 'end_date' => max($end, $start), 'status' => 'active', 'priority' => 'normal', 'opened_by' => $me->id, 'opened_on' => today()]);
-            foreach (['pms' => 'pm', 'pics' => 'pic', 'designers' => 'designer'] as $k => $role) {
-                foreach ($R[$k] as $id) {
+            foreach (['pms' => 'pm', 'pics' => 'pic', 'designers' => 'designer', 'members' => 'member'] as $k => $role) {
+                foreach ($k === 'members' ? array_diff($R[$k] ?? [], $R['pms'], $R['pics'], $R['designers']) : $R[$k] as $id) {
                     $c->members()->create(['user_id' => (int) $id, 'role' => $role]);
                 }
             }
