@@ -122,7 +122,8 @@
     <div class="grid6">
         @foreach (WorkList::CARDS as [$k, $label, $color])
             @php $n = $all->filter(fn ($r) => $this->inCard($r, $k))->count(); @endphp
-            <button type="button" class="card stat {{ $card === $k ? 'on' : '' }}" aria-pressed="{{ $card === $k ? 'true' : 'false' }}" wire:click="setCard('{{ $k }}')"><b style="color:{{ $n || $k === 'open' ? ($color ?: 'inherit') : 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $label }}</span></button>
+            @php [$ico, $tn] = ['open' => ['layers', 'blue'], 'confirm' => ['hourglass', 'amber'], 'plan' => ['clipboard-list', 'vio'], 'dev' => ['code-xml', 'blue'], 'hold' => ['pause', 'amber'], 'over' => ['triangle-alert', 'red']][$k] ?? ['layers', 'blue']; @endphp
+            <button type="button" class="card stat ov-tile {{ $card === $k ? 'on' : '' }}" aria-pressed="{{ $card === $k ? 'true' : 'false' }}" wire:click="setCard('{{ $k }}')"><span class="ov-ic t-{{ $tn }}"><x-ic :name="$ico" /></span><div><b style="color:{{ $n || $k === 'open' ? ($color ?: 'inherit') : 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $label }}</span></div></button>
         @endforeach
     </div>
 

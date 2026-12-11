@@ -2716,3 +2716,10 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ar-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 16px;border-top:1px solid var(--line2);color:var(--muted);font-size:11.5px;align-items:center}
 .ar-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:4px}
 @media(min-width:761px){.tbl.ar td:first-child,.tbl.ar th:first-child{position:sticky;left:0;z-index:1;background:#fff}.tbl.ar th:first-child{background:#f7faff}.tbl.ar tr.ar-g td{background:#f7faff}}
+/* Count cards on Projects & Campaigns and Time Report carry the small icon like Overview (owner 2026-12-11) */
+.grid6 .stat.ov-tile{text-align:left;font:inherit;width:100%;padding:12px 14px}
+.grid6 .stat.ov-tile b{font-size:22px}
+.grid6 .stat.ov-tile .ov-ic{width:30px;height:30px;border-radius:9px}
+.grid6 .stat.ov-tile .ov-ic svg{width:15px;height:15px}
+#tr-sum .stat.ov-tile{cursor:default}
+.ov-ic.t-sky{background:#e3f4fb;color:#0f7fa6}

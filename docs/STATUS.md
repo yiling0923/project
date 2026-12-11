@@ -658,3 +658,9 @@ DB_PASSWORD=
 
 ## 2026-12-11 — One type scale across the system
 - Measured the main pages in the browser (page title, card title, table cells, table headers, buttons) and fixed the ones that differed: all page titles 20px; card titles 14px / 600; table cells 12.5px and headers 10.5px (My Tasks, Project Tasks, Campaign list and the campaign grid were 13–13.5px / 12px); buttons 13px, 32px high, weight 500 (Overview and Global Settings were 36px / 600). Card padding still varies by 1–3px between pages (9–16px) and the Access Roles matrix keeps its 11px cells on purpose. CSS only, no migration.
+
+## 2026-12-11 — Access Roles: better matrix (option B)
+- One table at a time with tabs (Pages / Actions, kept in the URL as ?tab=), a search box, "Show only changes" and Reset to default for the open tab. Cells that differ from the built-in default have a blue frame (`AccessRoles::pageChanged` / `actionChanged`, new `Access::defaultLevel`). Each role header shows how many pages / actions it has (n/total); click it to highlight that column; the first column stays put when scrolling sideways. The role cards on top are gone (account counts and the description are in the header tooltip). No migration; tests updated, 1 new.
+
+## 2026-12-11 — Count cards with the small icon (Projects & Campaigns, Time Report)
+- The count cards now look like the Overview ones: label above the number, a small coloured icon on the right. They are still clickable filters on Projects & Campaigns. No migration.
