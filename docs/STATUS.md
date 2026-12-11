@@ -521,3 +521,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: the box on a campaign task is no longer pre-ticked
 - The box in front of a campaign task showed a grey, ticked, locked tick when the task was In Review or Done, which looked stuck. It is now an empty box that only appears when you can submit the task (click = the Submit for review pop-up); it is never ticked, and not shown when there is nothing to submit. No migration.
+
+## 2026-12-11 — My Tasks: the box on a campaign task is always there, same look as a project task
+- The box is back on every campaign task row, the same square as a project row, never ticked. Click it = the Submit for review pop-up (greyed out when there is nothing to submit: In review / Done). No migration.
