@@ -601,6 +601,3 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Campaign brand tasks can start any time (prerequisites no longer hold them back)
 - Moving a brand task out of "To do" no longer waits for the Prerequisites. Only going **Live** still needs every Prerequisite Done. Message and Overview hint reworded. `RolloutRules::prerequisiteBlock`. No migration. Lifecycle test updated.
-
-## 2026-12-11 — Campaign brand tasks go Live without waiting for the prerequisites
-- Prerequisites no longer stop a campaign brand task at all (start or Live). The Prerequisites list and reminders stay as a to-do for the owners. `RolloutRules::prerequisiteBlock` always returns 0. No migration. Test updated.

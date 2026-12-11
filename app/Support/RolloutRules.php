@@ -72,12 +72,12 @@ class RolloutRules
     }
 
     /**
-     * Prerequisites never stop a campaign brand task any more: it can start and go Live at any time (owner 2026-12-11).
-     * Kept as a function so the callers and the reminder stay in place. 0 = nothing stops it.
+     * Prerequisites left that stop this move: only going Live waits for them. A brand task can start (leave "To do") at any
+     * time (owner 2026-12-11). 0 = nothing stops it.
      */
     public static function prerequisiteBlock(Campaign $c, Rollout $r, string $to): int
     {
-        return 0;
+        return $to === 'Live' ? self::prerequisitesLeft($c) : 0;
     }
 
     /**
