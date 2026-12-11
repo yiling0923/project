@@ -2782,3 +2782,4 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .modal .np-dur{font-weight:500;padding:0 10px;border-radius:9px}
 .modal .search,.drawer .search{height:32px;font-size:12.5px}
 .modal .search input,.drawer .search input{height:30px;font-size:12.5px}
+[x-cloak]{display:none!important}
