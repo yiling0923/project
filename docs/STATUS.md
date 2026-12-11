@@ -562,3 +562,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Tasks pop-up: name and brand tag on one line
 - The task name and its "All brands" / brand tag sit on the same line (the tag is a small pill), notes are one line, and the columns were re-sized so names and the assignee drop-down are not cut. CSS and markup only, no migration.
+
+## 2026-12-11 — Tasks pop-up: assignee drop-down lines up with its heading
+- The drop-down had 8px of padding on its wrapper, so it started to the right of the "Assigned to" heading. Removed; CSS only, no migration.
