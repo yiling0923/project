@@ -601,3 +601,7 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Campaign brand tasks can start any time (prerequisites no longer hold them back)
 - Moving a brand task out of "To do" no longer waits for the Prerequisites. Only going **Live** still needs every Prerequisite Done. Message and Overview hint reworded. `RolloutRules::prerequisiteBlock`. No migration. Lifecycle test updated.
+
+## 2026-12-11 — Brand task drawer: actions top right, Tasks under Requirements
+- The Start Work / Move Back buttons now sit at the top right, on the same line as the stage track (they wrap under it on a narrow screen).
+- The right column stacks Requirements and Tasks; the left column is the Details form. No migration.

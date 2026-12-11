@@ -17,18 +17,20 @@
     <aside class="drawer dr-pop" role="dialog" aria-modal="true" aria-labelledby="dr-title">
         <div class="modal-h">{!! $stageChip($r->stage) !!}<div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $r->title }}</h3><div class="xs muted"><span class="idtag">{{ $r->code() }}</span> {{ $r->brand?->label() }} · {{ $r->feature?->name }} · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeDrawer" /></div>
         <div class="dr-body">
+            <div class="dr-top">
             @if ($r->stage !== 'On hold')
                 <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
             @else
                 <div class="alert warn"><x-ic name="pause" /><div><b>On hold since {{ $r->hold_since?->format('d/m/y') }}.</b> {{ $r->note }}</div></div>
             @endif
             @if ($mv && ! $isLive)
-                <div class="wc">
+                <div class="wc dr-act-b">
                     @if ($to && ! ($inl && $noTeam))<button type="button" class="btn next" style="--c:{{ RR::COLOR[$to] }}" wire:click="goNext">@if ($noTeam)<x-ic name="user-plus" />Add member @else<x-ic :name="$icn" />{{ $label }}@endif</button>@endif
                     {{-- Put on hold only while it is In progress, in the same row (user 2026-11-25) --}}@if ($r->stage === 'In progress')<button type="button" class="btn sec" wire:click="openHold"><x-ic name="pause" />Put on hold</button>@endif
                     @if ($ix > 0 && $r->stage !== 'On hold')<button type="button" class="btn sec" wire:click="stepBack"><x-ic name="undo-2" />Move back</button>@endif
                 </div>
             @endif
+            </div>
             @if ($r->client_ok_at)<div class="small" style="color:#128a79"><x-ic name="badge-check" /> Approved by {{ $r->clientOkBy?->name }} on {{ $fmtDT($r->client_ok_at) }}</div>@endif
             <div class="dr-grid">
 <div class="dr-card">
@@ -60,6 +62,7 @@
             @if (($mgr || ($a->isDesigner($c) && $a->canAssign($c))) && $c->isLive())<button type="button" class="btn sm sec" wire:click="openEditRoll(false)"><x-ic name="square-pen" />Edit details</button>@endif
             @endif
 </div>
+<div class="dr-col">
 <div class="dr-card">
             <div class="sec-h"><x-ic name="file-pen-line" />Requirements @if ($r->needsRequirements())<span class="chip sm c-violet"><x-ic name="file-question" />Still needed</span>@endif</div>
             @if ($req)
@@ -77,6 +80,7 @@
             <div class="sec-h"><x-ic name="list-checks" />Tasks <span class="xs muted">{{ $rts->whereNotNull('done_at')->count() }}/{{ $rts->count() }} done</span></div>
             @forelse ($rts as $tk)<div class="dr-tk"><span class="ftk-st {{ $tk->isDone() ? 'on' : '' }}" aria-hidden="true">@if ($tk->isDone())<x-ic name="check" />@endif</span><span class="dr-tk-n">{{ $tk->name }}@unless ($tk->rollout_id)<span class="xs muted"> · all brands</span>@endunless</span><span class="xs muted">{{ $tk->assignee?->name ?? 'Not assigned' }}</span><span class="chip sm {{ $tk->st()->chip() }}">{{ $tk->st()->value }}</span></div>@empty<p class="small muted">No tasks yet. Add the small jobs for this brand here: who does what, by when.</p>@endforelse
             @unless ($me->isClient())<div class="wc"><button type="button" class="btn sm sec" wire:click="openFeatureTasks({{ $r->campaign_feature_id }}, {{ $r->id }})"><x-ic name="{{ $mgr && $c->isLive() ? 'plus' : 'list-checks' }}" />{{ $mgr && $c->isLive() ? 'Add or manage tasks' : 'Open tasks' }}</button></div>@endunless
+</div>
 </div>
             </div>
             <details class="dr-act"><summary><x-ic name="activity" /> Activity ({{ $r->logs->count() }})</summary>
