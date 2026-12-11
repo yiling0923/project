@@ -100,7 +100,10 @@
                 @php $last = $t->updates->first(); @endphp
                 <div class="fgrid">
                     <div class="note full"><x-ic name="info" /><span>Last update: {{ $last ? $last->created_at->format('d/m/y H:i').' · '.$last->progress.'% · '.$last->note : 'none yet' }}. Write one update each working day.{{ $t->status === TaskStatus::NotStarted ? ' Your first update starts the task.' : '' }}</span></div>
-                    <div class="full"><label for="f-pct">Progress now: drag the line left or right</label><div class="range"><input type="range" id="f-pct" min="0" max="100" step="5" wire:model="f.pct" oninput="this.nextElementSibling.textContent=this.value+'%'"><b>{{ $f['pct'] ?? 0 }}%</b></div></div>
+                    <div class="full" x-data="{ p: {{ (int) ($f['pct'] ?? 0) }} }" x-on:input="if ($event.target.id === 'f-pct') p = +$event.target.value">
+                        <div class="full"><label for="f-pct">Progress now: drag the line left or right</label><div class="range"><input type="range" id="f-pct" min="0" max="100" step="5" wire:model="f.pct" oninput="this.nextElementSibling.textContent=this.value+'%'"><b>{{ $f['pct'] ?? 0 }}%</b></div></div>
+                        @if ($this->canSendOnUpdate($t))<label class="chk" x-show="p >= 100" x-cloak style="display:flex;gap:8px;align-items:center;font-weight:500;margin-top:8px"><input type="checkbox" wire:model="f.send"> It is finished: send it for review{{ $t->reviewer ? ' to '.$t->reviewer->name : '' }}</label>@endif
+                    </div>
                     <div class="full"><label for="f-note">What was done today? <b class="req">*</b></label><textarea class="input" id="f-note" rows="3" wire:model="f.note" placeholder="e.g. Finished the booking endpoints, tests are next" autofocus></textarea></div>
                 </div>
                 @break

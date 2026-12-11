@@ -70,6 +70,31 @@ class MyTasksTest extends TestCase
         $c->call('sortPick', 'password:1')->assertSet('sort', 'due');   // unknown keys are ignored
     }
 
+    public function test_an_update_at_100_percent_can_send_the_task_for_review(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $t = $this->task('Search API', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'start', $t->id);
+        // ticked (the default): goes to review
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'update', $t->id)->assertSet('f.send', true)
+            ->set('f.pct', 100)->set('f.note', 'Everything is finished and tested')->call('save')->assertSet('modal', null);
+        $t->refresh();
+        $this->assertSame(TaskStatus::InReview, $t->status);
+        $this->assertSame(100, $t->progress);
+        $this->assertSame(1, $t->submissions()->count());
+    }
+
+    public function test_an_update_at_100_percent_stays_in_progress_when_not_ticked(): void
+    {
+        $this->actingAs($this->user('gary'));
+        $t = $this->task('Search API', 'gary');
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'start', $t->id);
+        Livewire::test(TaskList::class, ['scope' => 'mine'])->call('open', 'update', $t->id)
+            ->set('f.pct', 100)->set('f.send', false)->set('f.note', 'Almost there, checking one thing')->call('save');
+        $this->assertSame(TaskStatus::InProgress, $t->refresh()->status);
+        $this->assertSame(0, $t->submissions()->count());
+    }
+
     public function test_write_update_and_submit(): void
     {
         $this->actingAs($this->user('gary'));

@@ -685,3 +685,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Pop-up and drawer fields are 32px
 - Text fields, drop-downs, the Duration box and search boxes inside pop-ups and drawers are 32px high with 12.5px text (they were 36–44px / 13–14px). Text areas keep their height. Full test suite: 311 tests, the same 4 known date-related failures (3 ClientWorkTest, 1 DataTransferTest). CSS only, no migration.
+
+## 2026-12-11 — Progress update at 100% can send the task for review
+- In "Today's update", dragging the progress to 100% shows a tick "It is finished: send it for review to <reviewer>" (ticked by default, only for the assignee of a running task that has a reviewer). Saving then writes the update and submits the task in one step: status In Review, clock stopped, reviewer told, same as the Submit button (the note is used as the delivery note, no links). Un-tick it to keep the task In Progress. No migration. Two new tests in MyTasksTest.

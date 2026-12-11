@@ -520,7 +520,7 @@ class TaskList extends Component
         $this->f = match ($modal) {
             'edit' => ['name' => $t->name, 'desc' => (string) $t->description, 'mid' => (string) $t->milestone_id, 'who' => (string) $t->assignee_id, 'due' => $t->due_date->toDateString(),
                 'pri' => $t->priority->value, 'reason' => ''],
-            'update' => ['pct' => $t->prog(), 'note' => ''],
+            'update' => ['pct' => $t->prog(), 'note' => '', 'send' => true],
             'submit' => ['note' => '', 'links' => ''],
             'return' => ['cat' => '', 'reason' => ''],
             'reopen' => ['reason' => ''],
@@ -729,6 +729,17 @@ class TaskList extends Component
         return ['toast' => 'Task reopened'];
     }
 
+    /** Set by doUpdate: the update also sent the task for review. */
+    protected bool $sent = false;
+
+    /** Can this update also submit the task? (own task, clock running, has a reviewer) */
+    public function canSendOnUpdate(Task $t): bool
+    {
+        $r = new TaskRules($this->me);
+
+        return $t->reviewer_id !== null && $r->isMine($t) && $r->canSubmit($t);
+    }
+
     protected function doUpdate(Task $t): array|string
     {
         $n = (int) round((float) ($this->f['pct'] ?? -1));
@@ -750,9 +761,14 @@ class TaskList extends Component
             $t->update($data);
             $t->updates()->create(['user_id' => $this->me->id, 'progress' => $n, 'note' => trim($this->f['note']), 'kind' => 'update']);
             $this->log($t, 'Progress update', "{$was}% → {$n}%", trim($this->f['note']));
+            // 100% and "send it for review" ticked: the task goes to review in the same step (owner 2026-12-11)
+            if ($send = $n === 100 && ! empty($this->f['send']) && $this->canSendOnUpdate($t->refresh())) {
+                $this->submitOne($t, trim($this->f['note']), []);
+            }
+            $this->sent = $send;
         });
 
-        return ['toast' => 'Update saved'];
+        return ['toast' => $this->sent ? 'Update saved · sent for review' : 'Update saved'];
     }
 
     /** Check the note and links (mock readSubmit). @return array<string>|string */
