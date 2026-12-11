@@ -95,22 +95,40 @@ class NewCampaign extends Component
     }
 
     /**
-     * Each chosen PIC with the people of their team (same group on People › Teams, or reporting to them), minus anyone already
-     * given a role. The owner picks Members from these (owner 2026-12-11).
+     * The people PICs can bring, grouped by team so two PICs of the same team show it once (owner 2026-12-11).
+     * A PIC's team = the same group on People › Teams, or the people reporting to them; anyone already holding a role is left out.
+     * Each group: key, label (team name), pics (users), people (users, each person once across all groups).
      */
     #[Computed]
     public function picTeams(): Collection
     {
         $taken = collect(array_merge($this->roles['pms'], $this->roles['pics'], $this->roles['designers']))->map(fn ($i) => (string) $i);
-
-        return $this->people->whereIn('id', array_map('intval', $this->roles['pics']))->map(function ($pic) use ($taken) {
+        $seen = collect();
+        $groups = [];
+        foreach ($this->people->whereIn('id', array_map('intval', $this->roles['pics'])) as $pic) {
             $teamId = \App\Models\TeamMember::where('user_id', $pic->id)->value('team_id');
+            $key = $teamId ? 't'.$teamId : 'p'.$pic->id;
             $ids = ($teamId ? \App\Models\TeamMember::where('team_id', $teamId)->pluck('user_id') : collect())
-                ->merge(\App\Models\Employee::where('reports_to_id', $pic->id)->pluck('user_id'))->unique()->reject(fn ($i) => $i === $pic->id);
+                ->merge(\App\Models\Employee::where('reports_to_id', $pic->id)->pluck('user_id'))->unique();
+            $groups[$key] ??= ['key' => $key, 'label' => $teamId ? (\App\Models\Team::find($teamId)?->name ?? 'Team') : 'Reports to '.$pic->name, 'pics' => collect(), 'ids' => collect()];
+            $groups[$key]['pics']->push($pic);
+            $groups[$key]['ids'] = $groups[$key]['ids']->merge($ids)->unique();
+        }
 
-            return ['pic' => $pic, 'team' => $teamId ? \App\Models\Team::find($teamId)?->name : null,
-                'people' => $this->people->whereIn('id', $ids->all())->reject(fn ($u) => $taken->contains((string) $u->id))->values()];
-        })->values();
+        return collect($groups)->map(function ($g) use ($taken, &$seen) {
+            $people = $this->people->whereIn('id', $g['ids']->all())->reject(fn ($u) => $taken->contains((string) $u->id) || $seen->contains($u->id))->values();
+            $seen = $seen->merge($people->pluck('id'));
+
+            return ['key' => $g['key'], 'label' => $g['label'], 'pics' => $g['pics'], 'people' => $people];
+        })->filter(fn ($g) => $g['people']->isNotEmpty())->values();
+    }
+
+    /** "Tick all" / "Untick all" for one team. */
+    public function toggleTeamAll(array $ids): void
+    {
+        $ids = array_map('strval', $ids);
+        $now = array_map('strval', $this->roles['members'] ?? []);
+        $this->roles['members'] = array_values(count(array_diff($ids, $now)) ? array_unique(array_merge($now, $ids)) : array_diff($now, $ids));
     }
 
     #[Computed]

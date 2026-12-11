@@ -2602,3 +2602,11 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ftk .ftk-tag{flex:none;font-size:10.5px;font-weight:500;color:#4a5d86;background:#eef3fb;border-radius:999px;padding:1px 7px;white-space:nowrap}
 .ftk .ftk-r .ftk-n .ftk-d{-webkit-line-clamp:1}
 .ftk .ftk-r .ftk-who{padding:0}
+
+/* Team Members in the new campaign wizard: one card per team, people in columns (owner 2026-12-11) */
+.pt-card{display:block;padding:8px 12px}
+.pt-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px;font-size:13px}
+.pt-h .link{font-size:12px;margin-left:6px}
+.pt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:2px 14px}
+.pt-p{padding:3px 0;white-space:nowrap}
+.pt-p span{overflow:hidden;text-overflow:ellipsis}

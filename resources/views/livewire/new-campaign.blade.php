@@ -21,17 +21,15 @@
                 @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
                 @if ($this->picTeams->isNotEmpty())
                     <div class="sec-h"><x-ic name="users-round" />Team Members</div>
-                    <p class="xs muted" style="margin-top:-6px">Tick the people from each PIC's team who work on this campaign. Optional.</p>
-                    <div class="pt-grid">
-                        @foreach ($this->picTeams as $g)
-                            <div class="pt-card" wire:key="pt-{{ $g['pic']->id }}">
-                                <div class="pt-h"><b>{{ $g['pic']->name }}</b><span class="xs muted">{{ $g['team'] ?? 'Team' }} · {{ $g['people']->count() }}</span></div>
-                                @forelse ($g['people'] as $u)
-                                    <label class="pt-p"><input type="checkbox" class="cb" value="{{ $u->id }}" wire:model.live="roles.members"><span>{{ $u->name }}</span><span class="xs muted">{{ \App\Support\WorkPeople::line($u) }}</span></label>
-                                @empty<span class="xs muted">No other team members.</span>@endforelse
-                            </div>
-                        @endforeach
-                    </div>
+                    <p class="xs muted" style="margin-top:-6px">Optional. Tick the people from your PICs' teams who work on this campaign.</p>
+                    @foreach ($this->picTeams as $g)
+                        @php $gids = $g['people']->pluck('id')->map(fn ($i) => (string) $i)->all(); $gon = count(array_intersect($gids, array_map('strval', $roles['members'] ?? []))); @endphp
+                        <div class="pt-card" wire:key="pt-{{ $g['key'] }}">
+                            <div class="pt-h"><span><b>{{ $g['label'] }}</b><span class="xs muted"> · {{ $g['pics']->pluck('name')->implode(', ') }}</span></span>
+                                <span class="xs muted">{{ $gon }}/{{ count($gids) }} <button type="button" class="link" wire:click="toggleTeamAll(@js($gids))">{{ $gon === count($gids) ? 'Untick all' : 'Tick all' }}</button></span></div>
+                            <div class="pt-list">@foreach ($g['people'] as $u)<label class="pt-p"><input type="checkbox" class="cb" value="{{ $u->id }}" wire:model.live="roles.members"><span>{{ $u->name }}</span></label>@endforeach</div>
+                        </div>
+                    @endforeach
                 @endif
                 <div class="sec-h"><x-ic name="file-text" />Requirements</div>
                 <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>

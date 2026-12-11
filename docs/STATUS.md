@@ -571,3 +571,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — A shared (all-brands) task also puts its doer on every brand box
 - A task for all brands now adds the assignee to the team of every box of that feature, so the box no longer asks for "Add Member". New migration `2026_12_11_000006_put_task_assignees_on_their_brand_teams` does the same for tasks that already exist (data only, no schema change). Test extended.
+
+## 2026-12-11 — New campaign wizard: Team Members grouped by team
+- Two PICs from the same team now show that team once (card title = team, PIC names beside it), each person appears once across all teams, people sit in columns, and every team has "Tick all / Untick all". PHP + CSS, no migration. Test updated.

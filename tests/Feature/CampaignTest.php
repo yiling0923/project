@@ -105,7 +105,7 @@ class CampaignTest extends TestCase
         $c = Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Team Picks')
             ->set('roles.pms', [(string) $joe->id])->set('roles.pics', [(string) $pic]);
         $team = $c->instance()->picTeams->first();
-        $this->assertSame($pic, $team['pic']->id);
+        $this->assertTrue($team['pics']->contains('id', $pic));
         $this->assertTrue($team['people']->contains('id', $mate));
         $c->set('roles.members', [(string) $mate, '999999'])->call('go', 1)
             ->call('toggleBrand', (string) $neko->id, true)->call('go', 1)
