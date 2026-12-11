@@ -611,6 +611,15 @@ class CampaignPage extends Component
         }
     }
 
+    /** Who can be put on a brand task from the drawer: the people already on this campaign (PM / PIC / Designer / Member), plus whoever is on it now. */
+    public function rollTeamOptions(): \Illuminate\Support\Collection
+    {
+        $keep = $this->roll?->people->pluck('id')->all() ?? [];
+        $ids = $this->campaign->members->pluck('user_id')->merge($keep)->unique()->values();
+
+        return WorkPeople::workers()->filter(fn ($u) => $ids->contains($u->id))->map(fn ($u) => WorkPeople::option($u))->values();
+    }
+
     /** A new PIC in the drawer form → their department: drop anyone who is not in it. */
     public function updatedRf($value, ?string $key = null): void
     {
@@ -688,8 +697,7 @@ class CampaignPage extends Component
 
             return;
         }
-        $pics = $this->rollPicOptions();
-        $this->rf = ['pic' => (string) ($r->pic_id ?? ($pics->count() === 1 ? $pics[0]['id'] : '')), 'title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
+        $this->rf = ['title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
             'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()];
         $this->rferr = null;
     }
@@ -705,13 +713,14 @@ class CampaignPage extends Component
         $t = (string) ($in['t'] ?? '10:00');
         $staging = trim((string) ($in['staging'] ?? ''));
         $prod = trim((string) ($in['prod'] ?? ''));
+        $hasPic = array_key_exists('pic', $in);   // the drawer form has no PIC field: the box keeps its PIC
         $pic = (int) ($in['pic'] ?? 0);
         $desc = trim((string) ($in['desc'] ?? ''));
-        $valid = $this->rollWhoOptions((int) ($in['pic'] ?? 0))->pluck('id')->all();   // the PIC's department only (user 2026-11-25)
+        $valid = ($hasPic ? $this->rollWhoOptions($pic) : $this->rollTeamOptions())->pluck('id')->all();   // pop-up: the PIC's department (user 2026-11-25); drawer: the campaign's own team (owner 2026-12-11)
         $who = $canAssign ? array_values(array_intersect(array_map('intval', $in['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
         $bad = collect([$staging, $prod])->first(fn ($u) => $u !== '' && (! preg_match('#^https?://\S+$#', $u) || mb_strlen($u) > 500));
         $err = match (true) {
-            $canAssign && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
+            $canAssign && $hasPic && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
             $title === '' => 'Fill in "Name the brand uses".',
             mb_strlen($title) > 150 => 'Use at most 150 characters for the name.',
             $desc === '' => 'Fill in "Description".',
@@ -741,11 +750,11 @@ class CampaignPage extends Component
             $ch[] = $txt;
             RolloutRules::log($r, $this->me, "Team: {$txt}");
         }
-        if ($canAssign && $pic !== (int) $r->pic_id) {
+        if ($canAssign && $hasPic && $pic !== (int) $r->pic_id) {
             $ch[] = 'PIC → '.User::find($pic)?->name;
         }
-        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic, $desc) {
-            $r->update([...($canAssign && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'description' => $desc]);
+        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic, $desc, $hasPic) {
+            $r->update([...($canAssign && $hasPic && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'description' => $desc]);
             $r->people()->sync($who);
         });
         WorkLog::record($c, $this->me, 'Brand task edited', "{$title} · {$r->brand->label()}".($ch ? ' · '.implode(' · ', $ch) : ''));

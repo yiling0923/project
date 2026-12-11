@@ -149,7 +149,7 @@ class CampaignTest extends TestCase
         $r->people()->detach();
         $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $r->id);
         $p->assertSee('rf-desc', false)->assertSee('Save And Start Work');
-        $who = (string) $p->instance()->rollWhoOptions((int) $p->get('rf.pic'))->first()['id'];
+        $who = (string) $p->instance()->rollTeamOptions()->first()['id'];
         $p->set('rf.desc', '')->call('saveRollInline', false)->assertSet('rferr', 'Fill in "Description".')
             ->set('rf.desc', 'Build it and test it')->set('rf.who', [])->call('saveRollInline', true)->assertSet('rferr', 'Fill in "Assign to".')
             ->call('pickAdd', 'rf.who', $who)->call('saveRollInline', true)->assertSet('rferr', null);

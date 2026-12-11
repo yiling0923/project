@@ -34,22 +34,15 @@
 <div class="dr-card">
             <div class="sec-h"><x-ic name="info" />Details</div>
             @if ($inl)
-                @php $canA = $a->canAssign($c); $rfPic = (int) ($rf['pic'] ?? 0); @endphp
+                @php $canA = $a->canAssign($c); @endphp
                 <form class="fgrid rf" wire:submit="saveRollInline(false)" novalidate>
                     <div class="full xs muted">Client: {{ $r->brand?->client?->name ?? '—' }}@if ($r->copiedFrom) · copied from {{ $r->copiedFrom->brand?->label() }}@endif</div>
-                    @if ($canA)<div class="full"><label for="rf-pic">PIC <b class="req">*</b></label><x-pick id="rf-pic" :options="$this->rollPicOptions()" model="rf.pic" :live="true" /></div>@endif
                     <div class="full"><label for="rf-title">Name the brand uses <b class="req">*</b></label><input class="input" id="rf-title" maxlength="150" wire:model="rf.title"></div>
                     <div><label for="rf-d">Go-live date</label><input class="input" id="rf-d" type="date" wire:model="rf.d"></div>
                     <div><label for="rf-t">Go-live time</label><input class="input" id="rf-t" type="time" wire:model="rf.t"></div>
                     <div><label for="rf-stg">Test site link</label><input class="input" id="rf-stg" maxlength="500" placeholder="https://staging…" wire:model="rf.staging"></div>
                     <div><label for="rf-prod">Live site link</label><input class="input" id="rf-prod" maxlength="500" placeholder="https://…" wire:model="rf.prod"></div>
-                    @if ($canA)
-                        @if ($rfPic === 0)
-                            <div class="full"><label>Assign to</label><div class="note"><x-ic name="info" /><span>Pick the PIC first. This lists the people of the PIC's department.</span></div></div>
-                        @else
-                            <div class="full" wire:key="rf-who-{{ $rfPic }}">@include('livewire.partials.people-pick', ['field' => 'rf.who', 'label' => 'Assign to', 'req' => false, 'options' => $this->rollWhoOptions($rfPic), 'value' => $rf['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'Not assigned yet', 'help' => "People of the PIC's department."])</div>
-                        @endif
-                    @endif
+                    @if ($canA)<div class="full" wire:key="rf-who">@include('livewire.partials.people-pick', ['field' => 'rf.who', 'label' => 'Team', 'req' => false, 'options' => $this->rollTeamOptions(), 'value' => $rf['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'Not assigned yet', 'help' => "People on this campaign. Add more in People & Roles."])</div>@endif
                     <div class="full"><label for="rf-desc">Description <b class="req">*</b></label><textarea class="input" id="rf-desc" rows="2" maxlength="2000" placeholder="What this brand task is and what the team must do" wire:model="rf.desc"></textarea></div>
                     @if ($rferr)<div class="err full" role="alert">{{ $rferr }}</div>@endif
                     <div class="full wc"><button type="submit" class="btn sm" wire:loading.attr="disabled" wire:target="saveRollInline"><x-ic name="check" />Save</button>

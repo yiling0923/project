@@ -592,3 +592,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Brand task drawer form: smaller scale
 - Fields 32px high, 12.5px text, smaller labels, gaps and buttons, same scale as the Tasks pop-up. CSS only, no migration.
+
+## 2026-12-11 — Brand task drawer: no PIC field, "Team" lists only the campaign's own people
+- The drawer form no longer asks for a PIC (the box keeps the one it has) and the field is now called **Team**; it lists only people already on the campaign (PM / PIC / Designer / Member) instead of the PIC's whole department. The old Edit pop-up keeps its PIC + department list. No migration. Test updated.
