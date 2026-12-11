@@ -646,3 +646,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Templates: shorter notes, space between sections
 - The notes under the Project / Prerequisite / Campaign Feature / Archived headings are one short line each. Each section has 18px of space above it. No migration.
+
+## 2026-12-11 — Projects & Campaigns: less space under the count cards
+- The gap between the count cards and the list below went from about 24px to about 10px, and the gap between cards from 14 to 10px (also on Time Report, which uses the same row). CSS only, no migration.
