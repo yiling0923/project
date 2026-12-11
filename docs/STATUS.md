@@ -652,3 +652,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Templates: one tab per section
 - The Templates page has tabs: Project Templates, Prerequisite Templates, Campaign Features and (when there are some) Archived. Only the chosen section shows; the tab is kept in the URL (?tab=pre). The big section titles are gone since the tab says it. The old "Archived templates" expander is now the Archived tab. No migration. Tests updated.
+
+## 2026-12-11 — Templates: Campaign Features rows match the rest
+- The feature rows still used the old, larger type (name 15px bold, 32px icon, 10px padding). They now use the same scale as the template cards: name 12.5px, note 11.5px, 26px icon, 7px padding, 28px action buttons. CSS only, no migration.

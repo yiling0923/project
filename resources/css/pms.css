@@ -2681,3 +2681,10 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .grid6{gap:10px;margin:0 0 2px}
 .tpl-sec,.tpl-sec:first-of-type{margin-top:10px}
 .tpl-sec .sec-title h2{display:none}.tpl-sec .sec-title p{margin:0}
+/* Campaign Features rows: same type scale as the template cards (owner 2026-12-11) */
+.fl-row{gap:10px;padding:7px 12px}
+.fl-ic{width:26px;height:26px;border-radius:8px}.fl-ic svg.lucide{width:13px;height:13px}
+.fl-t b{font-size:12.5px;font-weight:500}
+.fl-t .xs{font-size:11.5px}
+.fl-row .tact .icon-btn{width:28px;height:28px}
+.fl-arch{font-size:10.5px;padding:8px 12px 4px}
