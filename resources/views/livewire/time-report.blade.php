@@ -18,11 +18,11 @@
     $depts = $this->depts;
     $all = $this->totals;
     $tiles = [
-        [$all['n'], 'Tasks finished', ''],
-        [$all['n'] ? round($all['ont'] * 100).'%' : '–', 'On time', ''],
-        [$all['n'] ? $fmt($all['avg']) : '–', 'Avg time per task', ''],
-        [$fmt($all['usedFin']), 'Total time used', ''],
-        [$all['rew'], 'Sent back (rework)', $all['rew'] ? 'var(--red)' : ''],
+        [$all['n'], 'Tasks finished', '', 'list-checks', 'green'],
+        [$all['n'] ? round($all['ont'] * 100).'%' : '–', 'On time', '', 'clock', 'blue'],
+        [$all['n'] ? $fmt($all['avg']) : '–', 'Avg time per task', '', 'timer', 'amber'],
+        [$fmt($all['usedFin']), 'Total time used', '', 'hourglass', 'vio'],
+        [$all['rew'], 'Sent back (rework)', $all['rew'] ? 'var(--red)' : '', 'undo-2', 'red'],
     ];
     $total = $this->people->count();
     $page = min($this->page, $this->pages);
@@ -36,8 +36,8 @@
 <div>
 
     <div class="ov-tiles" id="tr-sum">
-        @foreach ($tiles as [$n, $k, $c])
-            <div class="card ov-tile"><b style="color:{{ $c ?: 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $k }}</span></div>
+        @foreach ($tiles as [$n, $k, $c, $ico, $tone])
+            <div class="card ov-tile"><span class="ov-ic t-{{ $tone }}"><x-ic :name="$ico" /></span><div><b style="color:{{ $c ?: 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $k }}</span></div></div>
         @endforeach
     </div>
 

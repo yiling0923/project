@@ -634,3 +634,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Clients: search bar row on one line
 - Search box, "n of n clients" and Select All now share one height and baseline; the PIC count badge on Select All is removed. No migration.
+
+## 2026-12-11 — Time Report: summary cards match the other pages
+- The five summary cards (Tasks Finished, On Time, Avg Time Per Task, Total Time Used, Sent Back) were missing the icon and inner wrapper that the Overview / Campaign / Project cards have, so the label and the number sat on one line and looked small. They now use the same card markup (icon on the right, label above the number). Blade only; no migration, no build.
