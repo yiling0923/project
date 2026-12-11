@@ -214,7 +214,7 @@ class TaskList extends Component
         };
     }
 
-    /** The feature tasks of the chosen tab, soonest due first. They fill the top of the first page. */
+    /** The feature tasks of the chosen tab, soonest due first. Open ones fill the top of the list, finished ones go to the very end (user 2026-12-11). */
     #[Computed]
     public function featureList(): Collection
     {
@@ -223,11 +223,35 @@ class TaskList extends Component
     }
 
     #[Computed]
+    public function featureOpen(): Collection
+    {
+        return $this->featureList->reject->isDone()->values();
+    }
+
+    #[Computed]
+    public function featureDone(): Collection
+    {
+        return $this->featureList->filter->isDone()->values();
+    }
+
+    /** Open feature tasks on this page (they come first). */
+    #[Computed]
     public function featureRows(): Collection
     {
         $page = min($this->page, $this->pages);
 
-        return $this->featureList->slice(($page - 1) * $this->size, $this->size)->values();
+        return $this->featureOpen->slice(($page - 1) * $this->size, $this->size)->values();
+    }
+
+    /** Finished feature tasks on this page (they come after every project task). */
+    #[Computed]
+    public function featureDoneRows(): Collection
+    {
+        $page = min($this->page, $this->pages);
+        $start = ($page - 1) * $this->size;
+        $before = $this->featureOpen->count() + $this->list->count();
+
+        return $this->featureDone->slice(max(0, $start - $before), max(0, $start + $this->size - max($start, $before)))->values();
     }
 
     /** My feature tasks: start it, or submit it for review (the reviewer accepts or returns it in the campaign). */
@@ -372,7 +396,7 @@ class TaskList extends Component
     {
         $page = min($this->page, $this->pages);
         $start = ($page - 1) * $this->size;
-        $f = $this->featureList->count();   // the feature tasks come first, the project tasks fill the rest of the page
+        $f = $this->featureOpen->count();   // open feature tasks come first, the project tasks fill the rest of the page
         $fHere = max(0, min($this->size, $f - $start));
 
         return $this->list->slice(max(0, $start - $f), $this->size - $fHere)->values();
@@ -396,7 +420,7 @@ class TaskList extends Component
     #[On('tasks-changed')]
     public function refreshFromOther(): void
     {
-        unset($this->allTasks, $this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->selected, $this->bulkCounts, $this->featureTasks, $this->featureList, $this->featureRows);
+        unset($this->allTasks, $this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->selected, $this->bulkCounts, $this->featureTasks, $this->featureList, $this->featureOpen, $this->featureDone, $this->featureRows, $this->featureDoneRows);
     }
 
     public function updated(string $prop): void
@@ -463,7 +487,7 @@ class TaskList extends Component
     /** Drop selections that are filtered out (mock drawTasks). */
     protected function dropHiddenSelection(): void
     {
-        unset($this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->featureTasks, $this->featureList, $this->featureRows);
+        unset($this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->featureTasks, $this->featureList, $this->featureOpen, $this->featureDone, $this->featureRows, $this->featureDoneRows);
         $ids = $this->list->pluck('id')->map(fn ($i) => (string) $i)->all();
         $this->sel = array_values(array_intersect($this->sel, $ids));
     }

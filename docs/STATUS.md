@@ -548,3 +548,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Projects list: finished work is no longer red and goes to the bottom
 - A project whose tasks are all done (but is not closed yet) no longer shows "Past end date" or a red due date; it shows a grey "All tasks done" and sorts below the open projects, next to the closed ones. It stays open until someone uses Close project. CSS-free, no migration. (Project page keeps its own rule: it never flags a project at the Live stage.)
+
+## 2026-12-11 — My Tasks: finished campaign tasks go to the bottom
+- Project tasks already put Done last. Campaign feature tasks that are done now also sit at the very end of the list (and across pages): open campaign tasks first, then project tasks, then finished campaign tasks. The feature row markup moved into `partials/feature-task-row.blade.php` (no visual change). No migration. Not run here (no PHP dependencies in this container): please run `php artisan test` after pulling.
