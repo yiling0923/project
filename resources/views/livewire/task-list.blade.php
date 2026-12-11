@@ -16,7 +16,7 @@
         $icon = $on ? ($d === -1 ? 'arrow-up' : 'arrow-down') : 'arrow-up-down';
         return '<th aria-sort="'.($on ? ($d === -1 ? 'descending' : 'ascending') : 'none').'"><button type="button" class="th-sort '.($on ? 'on' : '').'" wire:click="sortBy(\''.$k.'\')">'.e($label).\App\Support\Icon::svg($icon).'</button></th>';
     };
-    $total = $this->list->count();
+    $total = $this->list->count() + $this->featureList->count();
     $page = min($this->page, $this->pages);
     $a = $total ? ($page - 1) * $size + 1 : 0;
     $b = min($total, $page * $size);
@@ -91,6 +91,37 @@
             {!! $th('id', 'ID') !!}{!! $th('name', 'Task') !!}@unless ($hideWho){!! $th('who', 'Employee') !!}@endunless{!! $th('created', 'Created') !!}{!! $th('due', 'Due') !!}<th>Time used</th>{!! $th('prog', 'Progress') !!}{!! $th('status', 'Status') !!}<th>Actions</th>
         </tr></thead>
         <tbody>
+        @foreach ($this->featureRows as $ft)
+            @php
+                $fc = $ft->feature->campaign; $fdone = $ft->isDone();
+                $fd = $ft->due_date ? (int) today()->diffInDays($ft->due_date, false) : null;
+                $flate = ! $fdone && $fd !== null && $fd < 0;
+                $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
+            @endphp
+            <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }}">
+                <td class="cbcol"></td>
+                <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
+                <td class="tn">
+                    <div class="tn-l"><b>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
+                    <div class="xs muted"><a class="link" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate>{{ $fc->name }}</a> · {{ $ft->feature->name }}</div>
+                    @if ($ft->description)<div class="xs muted ftk-d">{{ $ft->description }}</div>@endif
+                </td>
+                <td class="nowrap">{{ $ft->created_at?->format('d/m/y') }}</td>
+                <td class="nowrap datec">@if ($ft->due_date)<div class="due {{ $flate ? 'late' : '' }}">{{ $ft->due_date->format('d M Y') }}</div>@if ($fnote)<span class="when {{ $flate ? 'late' : ($fd <= 1 ? 'soon' : '') }}">{{ $fnote }}</span>@endif @else<div class="due">No due date</div>@endif</td>
+                <td class="nowrap">–</td>
+                <td class="pcol">–</td>
+                <td><span class="chip {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span></td>
+                <td><div class="tact">@unless ($fdone)<x-ib icon="check" tip="Mark as done" wire:click="doneFeatureTask({{ $ft->id }})" />@endunless</div></td>
+                <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
+                    <div class="mc-top">
+                        <span class="mc-t"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></span>
+                        <span class="chip sm {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span>
+                    </div>
+                    <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
+                    @unless ($fdone)<div class="mc-act"><span class="mc-grow"></span><x-ib icon="check" tip="Mark as done" wire:click="doneFeatureTask({{ $ft->id }})" /></div>@endunless
+                </td>
+            </tr>
+        @endforeach
         @forelse ($this->rows as $t)
             @php
                 $ext = $t->pendingExtension; $last = $t->latestUpdate;
@@ -101,7 +132,7 @@
                 <td class="cbcol"><input type="checkbox" class="cb" value="{{ $t->id }}" wire:model.live="sel" aria-label="Select {{ $t->name }}"></td>
                 <td class="idcol"><span class="idtag">{{ $t->code() }}</span></td>
                 <td class="tn">
-                    <div class="tn-l"><b>{{ $t->name }}</b>
+                    <div class="tn-l"><b>{{ $t->name }}</b>@if ($hideWho)<span class="chip sm c-sky">Project</span>@endif
                         @if ($t->priority->value === 'urgent')<span class="chip c-red sm">Urgent</span>@elseif ($t->priority->value === 'low')<span class="chip c-gray sm">Low</span>@endif
                         @if ($t->status === TaskStatus::Rework)<span class="chip sm c-red rw" data-tip="Returned to you for rework{{ $t->rework_count > 1 ? ' ('.$t->rework_count.' times)' : '' }}"><x-ic name="rotate-ccw" />Rework{{ $t->rework_count > 1 ? ' ×'.$t->rework_count : '' }}</span>@endif
                     </div>
@@ -131,7 +162,7 @@
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
                         <input type="checkbox" class="cb" value="{{ $t->id }}" wire:model.live="sel" aria-label="Select {{ $t->name }}">
-                        <button type="button" class="mc-t" wire:click="open('view', {{ $t->id }})" aria-label="View {{ $t->name }}"><b>{{ $t->name }}</b><small>{{ $t->code() }} · {{ $t->project->name }}</small></button>
+                        <button type="button" class="mc-t" wire:click="open('view', {{ $t->id }})" aria-label="View {{ $t->name }}"><b>{{ $t->name }}</b><small>{{ $hideWho ? 'Project · ' : '' }}{{ $t->code() }} · {{ $t->project->name }}</small></button>
                         <span class="chip sm {{ $t->status->chip() }}">{{ $t->status->value }}</span>
                     </div>
                     <div class="mc-mid">
@@ -155,11 +186,11 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="{{ $hideWho ? 9 : 10 }}">
+            @if ($this->featureRows->isEmpty())<tr><td colspan="{{ $hideWho ? 9 : 10 }}">
                 <div class="empty"><span class="big"><x-ic name="list-checks" /></span>
-                    <h3>{{ $this->allTasks->count() ? 'No tasks match' : 'No tasks yet' }}</h3>
-                    <p class="muted small">{{ $this->allTasks->count() ? 'Try clearing the search or a filter.' : ($scope === 'project' ? ($this->projectId && \App\Models\Milestone::where('project_id', $this->projectId)->exists() ? 'Add tasks from the Milestones tab, inside a milestone.' : 'Add a milestone first (Milestones tab). Tasks are added inside a milestone.') : ($hideWho ? 'No tasks are assigned to you.' : 'Nothing to review yet.')) }}</p></div>
-            </td></tr>
+                    <h3>{{ ($this->allTasks->count() + $this->featureTasks->count()) ? 'No tasks match' : 'No tasks yet' }}</h3>
+                    <p class="muted small">{{ ($this->allTasks->count() + $this->featureTasks->count()) ? 'Try clearing the search or a filter.' : ($scope === 'project' ? ($this->projectId && \App\Models\Milestone::where('project_id', $this->projectId)->exists() ? 'Add tasks from the Milestones tab, inside a milestone.' : 'Add a milestone first (Milestones tab). Tasks are added inside a milestone.') : ($hideWho ? 'No tasks are assigned to you.' : 'Nothing to review yet.')) }}</p></div>
+            </td></tr>@endif
         @endforelse
         </tbody>
     </table></div>

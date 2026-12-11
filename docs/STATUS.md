@@ -474,3 +474,8 @@ DB_PASSWORD=
 
 ## 2026-12-11 — List footer (pager): slimmer on every list
 - The footer under each list ("1–2 of 2", Rows per page, page buttons) had too much space. Padding 12px → 6px, page buttons 34 → 28px, rows-per-page box 30 → 28px. Applies to every list that uses the pager. CSS only, no migration.
+
+## 2026-12-11 — My Tasks: campaign feature tasks are now rows in the one table
+- The separate "Campaign feature tasks" card is gone. Feature tasks given to me are rows in the My Tasks table, first on page 1 (soonest due first), with a violet **Campaign** label (and the campaign · feature under the name); project tasks get a blue **Project** label. ID is `FTK-nnn`; Time used / Progress show "–"; Status is To do / Done; the action is a tick (mark as done, notifies the giver as before). No select box (bulk actions are for project tasks).
+- Tabs and counts include them: All (open), Overdue, Due soon, Completed (done ones). Not Started / Urgent / Flagged / In review have none. Search covers name, description, feature and campaign. A Status filter hides them (they have no task status). The "N open tasks" line counts both.
+- `doneFeatureTask` moved from `MyTasks` to `TaskList`; `MyTasksTest` updated. No migration. Tests: 299 of 303 pass; the 4 failures are date-related and fail without this change (3 `ClientWorkTest`, `DataTransferTest::test_christmas_sample_imports_with_full_data`).

@@ -5,11 +5,13 @@ namespace App\Livewire;
 use App\Enums\Priority;
 use App\Enums\TaskStatus;
 use App\Models\ActivityLog;
+use App\Models\FeatureTask;
 use App\Models\Task;
 use App\Models\TaskDelay;
 use App\Models\TaskTimeLog;
 use App\Models\User;
 use App\Support\Notify;
+use App\Support\WorkLog;
 use App\Support\TaskRules;
 use App\Support\WorkPeople;
 use App\Support\WorkTime;
@@ -171,7 +173,73 @@ class TaskList extends Component
     #[Computed]
     public function counts(): array
     {
-        return collect(self::TABS)->map(fn ($l, $k) => $this->base->filter($this->tabTest($k))->count())->all();
+        return collect(self::TABS)->map(fn ($l, $k) => $this->base->filter($this->tabTest($k))->count() + $this->featureTasks->filter($this->featureTest($k))->count())->all();
+    }
+
+    /**
+     * My tasks also lists the to-dos campaign teams gave me inside a campaign feature (owner 2026-12-11).
+     * Same search as the project tasks; a Status filter hides them (they have no task status).
+     */
+    #[Computed]
+    public function featureTasks(): Collection
+    {
+        if ($this->scope !== 'mine' || $this->fStatus !== '') {
+            return collect();
+        }
+        $q = trim($this->q);
+        $query = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)
+            ->whereHas('feature.campaign', fn ($c) => $c->where('status', 'active'));
+        if ($q !== '') {
+            $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
+            $query->where(fn ($w) => $w->where('name', 'like', $like)->orWhere('description', 'like', $like)
+                ->orWhereHas('feature', fn ($f) => $f->where('name', 'like', $like)->orWhereHas('campaign', fn ($c) => $c->where('name', 'like', $like))));
+        }
+
+        return $query->get();
+    }
+
+    protected function featureTest(string $tab): \Closure
+    {
+        $late = fn (FeatureTask $t) => ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
+
+        return match ($tab) {
+            'overdue' => $late,
+            'soon' => fn (FeatureTask $t) => ! $t->isDone() && ! $late($t) && $t->due_date && (int) today()->diffInDays($t->due_date, false) <= 1,
+            'done' => fn (FeatureTask $t) => $t->isDone(),
+            'all' => fn (FeatureTask $t) => ! $t->isDone(),
+            default => fn () => false,
+        };
+    }
+
+    /** The feature tasks of the chosen tab, soonest due first. They fill the top of the first page. */
+    #[Computed]
+    public function featureList(): Collection
+    {
+        return $this->featureTasks->filter($this->featureTest($this->tab))
+            ->sortBy(fn ($t) => [$t->due_date ? 0 : 1, $t->due_date?->timestamp ?? 0, $t->id])->values();
+    }
+
+    #[Computed]
+    public function featureRows(): Collection
+    {
+        $page = min($this->page, $this->pages);
+
+        return $this->featureList->slice(($page - 1) * $this->size, $this->size)->values();
+    }
+
+    /** Tick off a feature task that was given to me. */
+    public function doneFeatureTask(int $id): void
+    {
+        $t = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)->whereNull('done_at')->find($id);
+        $c = $t?->feature?->campaign;
+        if (! $t || ! $c || ! $c->isLive()) {
+            return;
+        }
+        $t->update(['done_at' => now(), 'done_by' => $this->me->id]);
+        WorkLog::record($c, $this->me, 'Feature task done', "{$t->feature->name} · {$t->name}");
+        Notify::send($t->created_by, 'info', $this->me->name.' finished a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
+        $this->refreshFromOther();
+        $this->dispatch('toast', message: 'Task done', icon: 'check');
     }
 
     #[Computed]
@@ -199,15 +267,18 @@ class TaskList extends Component
     #[Computed]
     public function pages(): int
     {
-        return max(1, (int) ceil($this->list->count() / $this->size));
+        return max(1, (int) ceil(($this->list->count() + $this->featureList->count()) / $this->size));
     }
 
     #[Computed]
     public function rows(): Collection
     {
         $page = min($this->page, $this->pages);
+        $start = ($page - 1) * $this->size;
+        $f = $this->featureList->count();   // the feature tasks come first, the project tasks fill the rest of the page
+        $fHere = max(0, min($this->size, $f - $start));
 
-        return $this->list->slice(($page - 1) * $this->size, $this->size)->values();
+        return $this->list->slice(max(0, $start - $f), $this->size - $fHere)->values();
     }
 
     /* ===================== list controls ===================== */
@@ -228,7 +299,7 @@ class TaskList extends Component
     #[On('tasks-changed')]
     public function refreshFromOther(): void
     {
-        unset($this->allTasks, $this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->selected, $this->bulkCounts);
+        unset($this->allTasks, $this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->selected, $this->bulkCounts, $this->featureTasks, $this->featureList, $this->featureRows);
     }
 
     public function updated(string $prop): void
@@ -295,7 +366,7 @@ class TaskList extends Component
     /** Drop selections that are filtered out (mock drawTasks). */
     protected function dropHiddenSelection(): void
     {
-        unset($this->base, $this->list, $this->rows, $this->pages, $this->counts);
+        unset($this->base, $this->list, $this->rows, $this->pages, $this->counts, $this->featureTasks, $this->featureList, $this->featureRows);
         $ids = $this->list->pluck('id')->map(fn ($i) => (string) $i)->all();
         $this->sel = array_values(array_intersect($this->sel, $ids));
     }
