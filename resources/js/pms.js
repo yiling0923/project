@@ -116,7 +116,7 @@ document.addEventListener('alpine:init', () => {
         close() { if (!this.open) return; this.open = false; this._l?.(); this._l = null; },
         destroy() { this._l?.(); },
         place() {   // below the button, or above it when there is no room (mock csPlace)
-            const r = this.$refs.btn.getBoundingClientRect(), w = Math.max(r.width, 260), h = this.panelEl.offsetHeight, below = innerHeight - r.bottom;
+            const r = this.$refs.btn.getBoundingClientRect(), w = Math.max(r.width, 320), h = this.panelEl.offsetHeight, below = innerHeight - r.bottom;
             const up = below < Math.min(h, 300) + 16 && r.top > below;
             this.pos = `width:${w}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;` + (up ? `bottom:${innerHeight - r.top + 6}px` : `top:${r.bottom + 6}px`);
         },

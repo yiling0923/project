@@ -583,3 +583,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — People & roles pop-up (campaign and project): Members come from the PICs' teams
 - The "Member" button next to all 55 people is gone. Below the list there is now the same Team Members picker as in New project / New campaign: the people of the chosen PICs' teams (same group on People › Teams, or reporting to them), plus anyone already a member, with Select All / Clear. It follows the PIC ticks live. Shared partial `partials/team-picker.blade.php`; helper `WorkPeople::teamIdsOf`. No migration.
+
+## 2026-12-11 — People drop-down: one neat line per person
+- The name no longer wraps ("Leon / Ong"); the position takes the rest of the line and is cut with …; the list is at least 320px wide. CSS + one number in `pms.js`; run `npm run build`. No migration.
