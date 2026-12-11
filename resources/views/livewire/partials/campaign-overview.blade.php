@@ -36,7 +36,7 @@
     $groups = [['Project Managers', $c->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $c->members->where('role', 'pic')->pluck('user')->filter()],
         ['Designers', $c->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
 @endphp
-<div>
+<div class="pv-two">
     <section class="card pad">
         <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs and works on this campaign.</div></div>
             <div class="sh-r">@if ($canEdit)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
@@ -47,5 +47,22 @@
                 </div></div>
             @endif
         @endforeach
+    </section>
+
+    @php
+        $soon = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->sortBy('publish_at')->take(5);
+        $soonMore = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->count() - $soon->count();
+    @endphp
+    <section class="card pad">
+        <div class="sh"><div><h3>Going live soon</h3><div class="small muted">The next brand tasks to publish.</div></div></div>
+        @forelse ($soon as $r)
+            @php $d = (int) today()->diffInDays($r->publish_at->copy()->startOfDay(), false); @endphp
+            <div class="gl-r"><span class="gl-d"><b>{{ $r->publish_at->format('d M') }}</b><small>{{ $r->publish_at->format('H:i') }}</small></span>
+                <span class="gl-t"><b>{{ $r->brand?->label() }}</b><small>{{ $r->feature?->name }} · {{ $r->stage }}</small></span>
+                <span class="chip sm {{ $d < 0 ? 'c-red' : ($d <= 2 ? 'c-amber' : 'c-gray') }}">{{ $d < 0 ? abs($d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'Today' : ($d === 1 ? 'Tomorrow' : "In {$d} days")) }}</span></div>
+        @empty
+            <div class="pv-empty">Nothing waiting to go live.</div>
+        @endforelse
+        @if ($soonMore > 0)<div class="xs muted gl-more">+ {{ $soonMore }} more in Brand tasks</div>@endif
     </section>
 </div>

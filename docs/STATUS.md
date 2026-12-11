@@ -462,3 +462,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Milestone card header: tighter spacing
 - The milestone header (number, name, due / owner / stage) had too much space above and below. Padding 14px 18px → 8px 16px, row gap 12 → 8, tighter line heights. CSS only, no migration.
+
+## 2026-12-11 — Campaign Overview: Project Team half width, new "Going Live Soon" card
+- Project Team is now half width (same two-column row as Prerequisites / Requirements). Beside it, a new **Going Live Soon** card lists the next 5 brand tasks to publish (not Live, not On hold, with a publish date): date and time, brand, feature · stage, and a chip (red = late, amber = within 2 days, grey otherwise). "+ N more in Brand tasks" when there are more. No migration, no new data.
