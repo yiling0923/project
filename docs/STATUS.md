@@ -524,3 +524,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: the box on a campaign task is always there, same look as a project task
 - The box is back on every campaign task row, the same square as a project row, never ticked. Click it = the Submit for review pop-up (greyed out when there is nothing to submit: In review / Done). No migration.
+
+## 2026-12-11 — My Tasks: every box looks the same
+- The box on a campaign task that cannot be submitted (In review / Done) was greyed out by the browser. It is no longer `disabled`: it looks exactly like the others, never ticks when clicked, and the pointer stays plain. No migration.
