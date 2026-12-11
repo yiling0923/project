@@ -679,3 +679,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Global Settings › Deployment: smaller boxes
 - The four boxes (Version, Branch, Last check, Deploys) are shorter (30px icon, 15px value, 10.5px label), the info bar is 12px, the empty state is smaller. CSS only, no migration.
+
+## 2026-12-11 — New Project: Duration box matches the fields
+- The Duration box was 44px high with 14px bold text; it is now 38px (same as the Start / Deadline fields) with 12.5px medium text. CSS only, no migration.

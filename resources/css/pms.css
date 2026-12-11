@@ -2771,3 +2771,5 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .howto{font-size:12px;padding:8px 12px;gap:8px}
 .howto svg.lucide{width:14px;height:14px}
 .gs-card .empty{padding:18px 12px}.gs-card .empty .big{width:38px;height:38px}.gs-card .empty h3{font-size:13px}
+.np-dur{height:var(--ctl);padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:500}
+.np-dur{height:38px}
