@@ -80,7 +80,7 @@ class WorkAccess
             return true;
         }
         $mine = $p->tasks->contains(fn ($t) => $t->assignee_id === $this->me->id || $t->reviewer_id === $this->me->id);
-        $onIt = $this->isPM($p) || $this->isPIC($p) || $this->isDesigner($p) || $this->isOpener($p) || $mine;   // a Designer assigned to the project sees it (user 2026-11-25)
+        $onIt = $this->isPM($p) || $this->isPIC($p) || $this->isDesigner($p) || $p->hasRole($this->me, 'member') || $this->isOpener($p) || $mine;   // a Member sees it too (user 2026-12-11)   // a Designer assigned to the project sees it (user 2026-11-25)
 
         return $see === 'dept' ? $onIt || in_array($this->myDept(), $p->departments ?? [], true) : $onIt;
     }
@@ -88,7 +88,9 @@ class WorkAccess
     public function campaignVisible(Campaign $c): bool
     {
         $see = $this->lv('seeall');
-        if ($see === 1 || $this->isPM($c) || $this->isPIC($c) || $this->isDesigner($c)
+        // a Member, or anyone given a feature task, can open the campaign (a 404 from My Tasks, user 2026-12-11)
+        if ($see === 1 || $this->isPM($c) || $this->isPIC($c) || $this->isDesigner($c) || $c->hasRole($this->me, 'member')
+            || \App\Models\FeatureTask::where('assignee_id', $this->me->id)->whereHas('feature', fn ($f) => $f->where('campaign_id', $c->id))->exists()
             || $c->rollouts->contains(fn ($r) => $r->people->contains('id', $this->me->id))) {
             return true;
         }

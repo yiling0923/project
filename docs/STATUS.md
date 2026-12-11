@@ -485,3 +485,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: feature task rows match project rows, with a tick box
 - A campaign feature task row now has a **tick box** in the first column (tick = done, untick = open again; the giver, PM and PIC are told on both). The row looks like a project task row: same sub line (plain grey "Campaign · Feature"), no extra description line (shown on hover over the name), eye button opens the campaign. Done rows are struck through. `TaskList::reopenFeatureTask` added; no migration; `MyTasksTest` extended.
+
+## 2026-12-11 — Fix: the eye button in My Tasks gave 404 for a feature task
+- A person given a campaign feature task (or added as a **Member**) who was not the PM / PIC / Designer and not on a brand task could not open the campaign, so the link from My Tasks was a 404. `WorkAccess::campaignVisible` now lets in a campaign Member and anyone holding a feature task of it; `projectVisible` lets in a project Member (same gap after the Member tick). They see the page like any other non-lead (own brand tasks only). No migration. Test added to `CampaignTest`.

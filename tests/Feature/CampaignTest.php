@@ -268,4 +268,19 @@ class CampaignTest extends TestCase
         Livewire::test(Clients::class)->call('openDomains', $neko->id)->call('openRemoveBrand')->assertSet('modal', 'brand-used')->call('removeBrand');
         $this->assertNotNull(Brand::find($neko->id));
     }
+
+    public function test_a_member_or_someone_given_a_feature_task_can_open_the_campaign(): void
+    {
+        $c = $this->xmas();
+        $gary = $this->user('gary');
+        $this->actingAs($gary)->get(route('campaign', $c))->assertNotFound();   // not on it yet
+
+        $c->features()->firstOrFail()->tasks()->create(['name' => 'Check the wheel', 'assignee_id' => $gary->id, 'due_date' => '2027-01-05', 'created_by' => $this->user('tang')->id]);
+        $this->actingAs($gary)->get(route('campaign', [$c, 'grid']))->assertOk();   // the link in My Tasks works
+
+        $syndy = $this->user('syndy');
+        $this->actingAs($syndy)->get(route('campaign', $c))->assertNotFound();
+        $c->members()->create(['user_id' => $syndy->id, 'role' => 'member']);
+        $this->actingAs($syndy)->get(route('campaign', $c))->assertOk();   // a Member sees the campaign
+    }
 }
