@@ -682,3 +682,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — New Project: Duration box matches the fields
 - The Duration box was 44px high with 14px bold text; it is now 38px (same as the Start / Deadline fields) with 12.5px medium text. CSS only, no migration.
+
+## 2026-12-11 — Pop-up and drawer fields are 32px
+- Text fields, drop-downs, the Duration box and search boxes inside pop-ups and drawers are 32px high with 12.5px text (they were 36–44px / 13–14px). Text areas keep their height. Full test suite: 311 tests, the same 4 known date-related failures (3 ClientWorkTest, 1 DataTransferTest). CSS only, no migration.

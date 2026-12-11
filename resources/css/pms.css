@@ -2773,3 +2773,12 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .gs-card .empty{padding:18px 12px}.gs-card .empty .big{width:38px;height:38px}.gs-card .empty h3{font-size:13px}
 .np-dur{height:var(--ctl);padding:0 12px;border-radius:9px;font-size:12.5px;font-weight:500}
 .np-dur{height:38px}
+/* Pop-up and drawer fields: 32px high like the rest of the system (owner 2026-12-11) */
+.modal .input:not(textarea):not(.file),.drawer .input:not(textarea):not(.file),
+.modal .cs-b,.drawer .cs-b,.modal .msel select,.drawer .msel select,.modal .np-dur,.modal .input.ro{height:32px;min-height:0;font-size:12.5px;padding-top:0;padding-bottom:0}
+.modal .input:not(textarea):not(.file),.drawer .input:not(textarea):not(.file),.modal .cs-b,.drawer .cs-b{padding-left:10px;padding-right:10px;border-radius:9px}
+.modal .cs-q input,.drawer .cs-q input{height:30px;font-size:12.5px}
+.modal textarea.input,.drawer textarea.input{font-size:12.5px;padding:7px 10px;border-radius:9px}
+.modal .np-dur{font-weight:500;padding:0 10px;border-radius:9px}
+.modal .search,.drawer .search{height:32px;font-size:12.5px}
+.modal .search input,.drawer .search input{height:30px;font-size:12.5px}
