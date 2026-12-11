@@ -643,3 +643,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Time Report: same summary cards as Projects & Campaigns
 - The summary cards use the Projects page card (number on top, label below, same size and gap) instead of the Overview tile with an icon, so the two pages match. They are not clickable. CSS and Blade only, no migration.
+
+## 2026-12-11 — Templates: shorter notes, space between sections
+- The notes under the Project / Prerequisite / Campaign Feature / Archived headings are one short line each. Each section has 18px of space above it. No migration.
