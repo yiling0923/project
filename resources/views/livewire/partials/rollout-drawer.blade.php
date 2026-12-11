@@ -53,6 +53,12 @@
                 @if ($r->requirements->isNotEmpty())<button type="button" class="btn sm sec" wire:click="openHistory"><x-ic name="history" />Change history ({{ $r->requirements->count() }})</button>@endif
                 @if ($mgr)<button type="button" class="btn sm sec" wire:click="openShare"><x-ic name="link" />Share the requirements form</button>@endif</div>
 </div>
+<div class="dr-card">
+            @php $rts = $r->feature?->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $r->id)->values() ?? collect(); @endphp
+            <div class="sec-h"><x-ic name="list-checks" />Tasks <span class="xs muted">{{ $rts->whereNotNull('done_at')->count() }}/{{ $rts->count() }} done</span></div>
+            @forelse ($rts as $tk)<div class="dr-tk"><span class="ftk-st {{ $tk->isDone() ? 'on' : '' }}" aria-hidden="true">@if ($tk->isDone())<x-ic name="check" />@endif</span><span class="dr-tk-n">{{ $tk->name }}@unless ($tk->rollout_id)<span class="xs muted"> · all brands</span>@endunless</span><span class="xs muted">{{ $tk->assignee?->name ?? 'Not assigned' }}</span><span class="chip sm {{ $tk->st()->chip() }}">{{ $tk->st()->value }}</span></div>@empty<p class="small muted">No tasks yet. Add the small jobs for this brand here: who does what, by when.</p>@endforelse
+            @unless ($me->isClient())<div class="wc"><button type="button" class="btn sm sec" wire:click="openFeatureTasks({{ $r->campaign_feature_id }}, {{ $r->id }})"><x-ic name="{{ $mgr && $c->isLive() ? 'plus' : 'list-checks' }}" />{{ $mgr && $c->isLive() ? 'Add or manage tasks' : 'Open tasks' }}</button></div>@endunless
+</div>
             </div>
             <details class="dr-act"><summary><x-ic name="activity" /> Activity ({{ $r->logs->count() }})</summary>
                 @if ($r->logs->isNotEmpty())<div class="dr-log">@foreach ($r->logs as $lg)<div><span class="xs muted">{{ $fmtDT($lg->created_at) }}</span> · {{ $lg->text }}</div>@endforeach</div>@else<p class="xs muted">Nothing yet.</p>@endif</details>

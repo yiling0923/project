@@ -970,10 +970,13 @@ class CampaignPage extends Component
 
     /* ===================== Feature tasks: a small to-do list inside each feature (owner 2026-12-10) ===================== */
 
-    public function openFeatureTasks(int $fid): void
+    /** $rid = opened from one brand box: shows that brand's tasks and the shared ones, and new tasks default to that brand (owner 2026-12-11). */
+    public function openFeatureTasks(int $fid, ?int $rid = null): void
     {
-        if ($this->campaign->features->firstWhere('id', $fid) && ! $this->me->isClient()) {
-            $this->openPopup('ftasks', [], ['fid' => $fid, 'name' => '', 'desc' => '', 'who' => '', 'd' => '']);
+        $fe = $this->campaign->features->firstWhere('id', $fid);
+        if ($fe && ! $this->me->isClient()) {
+            $rid = $rid && $this->campaign->rollouts->where('campaign_feature_id', $fid)->contains('id', $rid) ? $rid : null;
+            $this->openPopup('ftasks', [], ['fid' => $fid, 'bid' => $rid ?? '', 'scope' => $rid ? 'brand' : 'all', 'name' => '', 'desc' => '', 'who' => '', 'd' => '']);
             $this->syncFtw();
         }
     }
@@ -1021,8 +1024,9 @@ class CampaignPage extends Component
 
             return;
         }
-        $fe->tasks()->create(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
-        WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name} · {$name}");
+        $rid = ($this->f['scope'] ?? 'all') === 'brand' && ! empty($this->f['bid']) && $this->campaign->rollouts->where('campaign_feature_id', $fe->id)->contains('id', (int) $this->f['bid']) ? (int) $this->f['bid'] : null;
+        $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
+        WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name}".($rid ? ' · '.$this->campaign->rollouts->firstWhere('id', $rid)?->brand?->label() : ' · all brands')." · {$name}");
         Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
         $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
@@ -1142,7 +1146,7 @@ class CampaignPage extends Component
             default => false,
         };
         if ($ok) {
-            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => '', 'days' => '', 'extreason' => config('pms.ext_reasons')[0], 'details' => ''];
+            $this->f = ['fid' => $t->campaign_feature_id, 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all', 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => '', 'days' => '', 'extreason' => config('pms.ext_reasons')[0], 'details' => ''];
             $this->err = null;
         }
     }

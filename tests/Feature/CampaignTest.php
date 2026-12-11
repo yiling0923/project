@@ -116,6 +116,28 @@ class CampaignTest extends TestCase
         $this->assertSame(1, $camp->members()->where('role', 'member')->count());   // an id that is not in any chosen PIC's team is dropped
     }
 
+    public function test_tasks_belong_to_a_brand_box_or_to_every_brand(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->with('brand')->get()->first();
+        $other = $c->rollouts()->where('campaign_feature_id', $r->campaign_feature_id)->where('id', '!=', $r->id)->first();
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $r->campaign_feature_id, $r->id);
+        $who = (string) $p->instance()->featureTaskPeople()->first()->id;
+        $p
+            ->assertSet('f.scope', 'brand')->assertSet('f.bid', $r->id)
+            ->set('f.name', 'Brand legal check')->set('f.desc', 'Check the terms')->set('f.who', $who)->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)
+            ->set('f.name', 'Shared artwork')->set('f.desc', 'One banner for all')->set('f.scope', 'all')->set('f.who', $who)->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null);
+        $mine = \App\Models\FeatureTask::where('name', 'Brand legal check')->firstOrFail();
+        $this->assertSame($r->id, $mine->rollout_id);
+        $this->assertNull(\App\Models\FeatureTask::where('name', 'Shared artwork')->value('rollout_id'));
+        // the drawer of the box lists its own and the shared task, the other brand's box lists only the shared one
+        $p->call('closeModal')->call('viewRoll', $r->id)->assertSee('Brand legal check')->assertSee('Shared artwork');
+        if ($other) {
+            Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $other->id)->assertDontSee('Brand legal check')->assertSee('Shared artwork');
+        }
+    }
+
     public function test_brand_task_steps_need_people_a_test_link_and_a_go_live(): void
     {
         $this->actingAs($this->user('leon.ong'));   // the GM: System Admin does no project work (2026-11-24)

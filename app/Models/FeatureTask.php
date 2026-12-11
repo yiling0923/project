@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 /** One to-do inside a campaign feature (e.g. "Design the wheel artwork" under Lucky Spin). */
 class FeatureTask extends Model
 {
-    protected $fillable = ['campaign_feature_id', 'name', 'description', 'assignee_id', 'due_date', 'status', 'submitted_at', 'rework_count', 'return_note', 'submit_note', 'submit_links', 'started_at', 'recorded_minutes', 'progress', 'blocked_category', 'blocked_note', 'blocked_since', 'blocked_by', 'ext_days', 'ext_due', 'ext_reason', 'ext_details', 'ext_by', 'done_at', 'done_by', 'created_by'];
+    protected $fillable = ['campaign_feature_id', 'rollout_id', 'name', 'description', 'assignee_id', 'due_date', 'status', 'submitted_at', 'rework_count', 'return_note', 'submit_note', 'submit_links', 'started_at', 'recorded_minutes', 'progress', 'blocked_category', 'blocked_note', 'blocked_since', 'blocked_by', 'ext_days', 'ext_due', 'ext_reason', 'ext_details', 'ext_by', 'done_at', 'done_by', 'created_by'];
 
     protected function casts(): array
     {
@@ -20,6 +20,11 @@ class FeatureTask extends Model
     public function feature(): BelongsTo
     {
         return $this->belongsTo(CampaignFeature::class, 'campaign_feature_id');
+    }
+
+    public function rollout(): BelongsTo
+    {
+        return $this->belongsTo(Rollout::class, 'rollout_id');
     }
 
     public function assignee(): BelongsTo

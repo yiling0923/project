@@ -555,3 +555,7 @@ DB_PASSWORD=
 ## 2026-12-11 — New campaign wizard: smaller, team members per PIC, lighter Review
 - Time fields in "Deadline for each brand" are wide enough for "06:00 PM" (no more cut-off); step bar, brand tick boxes, deadline table and Review cards are smaller and lighter (Review values are normal weight, not bold), to tally with the project pop-ups.
 - Step 1: after PICs are chosen, a "Team Members" section lists each PIC's team (same group on People › Teams, or people reporting to them); tick who works on the campaign. They are saved as campaign `member`s (same role as on the campaign page) and shown on Review. A member whose PIC is later removed is dropped. No migration. New test in `CampaignTest`.
+
+## 2026-12-11 — Campaign tasks live inside the brand box (option A)
+- New migration `2026_12_11_000005_add_rollout_to_feature_tasks`: `feature_tasks.rollout_id` (nullable → `campaign_rollouts`, cascade). A task now belongs to one brand box, or to every brand of the feature (empty).
+- The brand box drawer has a **Tasks** card (this brand's tasks + shared ones, who / status) and an "Add or manage tasks" button that opens the Tasks pop-up for that brand; the add form has "For: this brand only / all brands (one shared task)". Each box shows "n/m tasks". The feature column no longer has an "Add Task" button; once a feature has tasks it shows a "Tasks n/m" overview link (all brands). Review flow, My Tasks and notifications are unchanged. Not in DataPackage (feature tasks are not exported). Test added.
