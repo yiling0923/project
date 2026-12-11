@@ -85,8 +85,6 @@
             if ($a->canStatus($x)) {
                 if ($x->status === 'active') $more[] = ['pause', 'Put on hold', 'Pause it for a while', "openStatus('hold', '{$key}')", false];
                 if ($x->status === 'paused') $more[] = ['play', "Restart {$w}", 'Back to active', "openStatus('restart', '{$key}')", false];
-                if (! $x->isClosed() && ! $x instanceof \App\Models\Campaign) $more[] = $x->features_done_on ? ['flag-off', 'Undo features finished', 'Back to building features', "openStatus('undo', '{$key}')", false]
-                    : ['flag', 'Finish features', 'Mark that building is done. The stage stays', "openStatus('feat', '{$key}')", false];
                 $more[] = ['archive', 'Archive', 'Stop it and move it to the Archive', "openStatus('archive', '{$key}')", true];
             }
         }
@@ -171,7 +169,6 @@
                     <button type="button" class="btn sm danger-o" wire:click="openDelete"><x-ic name="trash-2" />Delete</button>
                 @else
                     <button type="button" class="btn sm sec" wire:click="openStatus('hold')"><x-ic name="pause" />Put on hold</button>
-                    <button type="button" class="btn sm sec" wire:click="openStatus('feat')"><x-ic name="flag" />Finish features</button>
                     <button type="button" class="btn sm danger-o" wire:click="openStatus('archive')"><x-ic name="archive" />Archive</button>
                 @endif
                 <button type="button" class="btn sm sec end" wire:click="clearSelection"><x-ic name="x" />Clear selection</button>
@@ -207,7 +204,7 @@
                         @if ($camp)<div style="margin-top:6px"><span class="chip sm c-gray">{{ $r['done'] }} of {{ $r['total'] }} live</span></div>
                         @elseif (($x->stage === 1 && $x->isLive()) || $x->anyDeclined())<div style="margin-top:6px">{!! $confirmChips($x) !!}</div>@endif
                         @if ($x->status === 'paused' && $x->hold_category)<div style="margin-top:6px"><span class="chip sm c-orange">{{ $x->hold_category }}</span></div>@endif
-                        @if ($x instanceof \App\Models\Campaign ? $x->allFeaturesLive() : $x->features_done_on)<div style="margin-top:6px"><span class="chip sm c-green" data-tip="{{ $x instanceof \App\Models\Campaign ? 'Every brand task is Live' : 'Recorded by '.$x->featuresDoneBy?->name.' on '.$x->features_done_on->format('d/m/y') }}"><x-ic name="{{ $x instanceof \App\Models\Campaign ? 'rocket' : 'flag' }}" />{{ $x instanceof \App\Models\Campaign ? 'All features live' : 'Features finished' }}</span></div>@endif</td>
+                        @if ($x instanceof \App\Models\Campaign && $x->allFeaturesLive())<div style="margin-top:6px"><span class="chip sm c-green" data-tip="Every brand task is Live"><x-ic name="rocket" />All features live</span></div>@endif</td>
                     <td onclick="event.stopPropagation()"><button type="button" class="mgd-btn" wire:click="openTeam('{{ $key }}')" aria-label="Managed by {{ collect($r['team'])->map(fn ($t) => $t[0]->name)->implode(', ') }} · show the list">{!! $avStack($r['team']) !!}</button></td>
                     <td class="nowrap datec" data-tip="{{ $x->start_date->format('d/m/y') }} → {{ $x->end_date->format('d/m/y') }}"><div class="due {{ ! $x->isClosed() && $left < 0 ? 'late' : '' }}">{{ $x->end_date->format('d M Y') }}</div>@if ($whenTxt)<div class="when {{ $whenCls === 'c-red' ? 'late' : ($whenCls === 'c-amber' ? 'soon' : '') }}">{{ ucfirst($whenTxt) }}</div>@endif</td>
                     <td class="taskcol"><span class="small">{{ $r['done'] }} of {{ $r['total'] }} {{ $camp ? 'live' : 'done' }}</span>{!! $bar($r['pct']) !!}<span class="xs muted">{{ $r['pct'] }}%</span></td>

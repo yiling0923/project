@@ -25,7 +25,7 @@ use Livewire\Component;
 
 /**
  * Work › one project (mock js/project.js), 2026-11-22.
- *  - Head buttons: Edit, Put on hold / Restart / Reopen, Finish features / Undo, Save as a template, Archive (Restore / Delete when archived)
+ *  - Head buttons: Edit, Put on hold / Restart / Reopen, Save as a template, Archive (Restore / Delete when archived)
  *  - Status banner (archived, on hold, completed), overdue bar, tabs: Overview · Milestones · Tasks · Activity
  *  - Overview: Project stages (move by themselves, close bar, carried-over bar), Project team (+ People & roles, members),
  *    Staging and live links, Schedule and progress, Requirements, Prerequisites
@@ -480,9 +480,6 @@ class ProjectPage extends Component
             }
             if ($p->status === 'completed') {
                 $more[] = ['reopen', 'rotate-ccw', 'Reopen project', 'Open it again for more work'];
-            }
-            if (! $p->isClosed()) {
-                $more[] = $p->features_done_on ? ['undo', 'flag-off', 'Undo features finished', 'Back to building features'] : ['feat', 'flag', 'Finish features', 'Mark that building is done. The stage stays'];
             }
         }
         if ($this->me->actionLevel('tpl') === 1 && $p->milestones->isNotEmpty()) {

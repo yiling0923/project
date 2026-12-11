@@ -99,10 +99,6 @@ class WorkListTest extends TestCase
 
         $c->call('openStatus', 'restart', $k)->call('restart');
         $this->assertSame('active', $p->fresh()->status);
-        $c->call('openStatus', 'feat', $k)->call('finishFeatures');
-        $this->assertNotNull($p->fresh()->features_done_on);
-        $c->call('openStatus', 'undo', $k)->call('undoFeatures');
-        $this->assertNull($p->fresh()->features_done_on);
 
         $c->call('openStatus', 'archive', $k)->set('f.cat', 'Client cancelled')->set('f.note', 'Budget cut')->call('archive');
         $this->assertTrue($p->fresh()->is_archived);

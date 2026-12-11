@@ -536,3 +536,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Campaign Tasks pop-up: aligned columns
 - Rows are now a fixed grid with a heading row (Task / Assigned to / Status / Due): state circle, name, assignee (avatar + name, or the picker for managers), status chip, due chip, action icons in one right-aligned column. Fixes the ragged "too ugly" layout. CSS and markup only. No migration.
+
+## 2026-12-11 — Removed "Finish features" / "Undo features finished" (owner request)
+- Taken out of the project page Actions menu, the Projects list row menu, the bulk bar, and the "Features finished" chip on the project page and list. A project is closed from the Live stage (Close project), so a separate mark is not needed. Campaigns keep the automatic "All features live" chip. Data columns are kept; no migration.
