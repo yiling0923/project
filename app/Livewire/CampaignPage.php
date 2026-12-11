@@ -1138,10 +1138,11 @@ class CampaignPage extends Component
             'reopen' => \App\Support\FeatureTaskFlow::canReopen($t, $this->me, $this->canManage()),
             'submit' => \App\Support\FeatureTaskFlow::canSubmit($t, $this->me),
             'flag' => \App\Support\FeatureTaskFlow::canFlag($t, $this->me, $this->canManage()),
+            'ext' => \App\Support\FeatureTaskFlow::canAskExtension($t, $this->me),
             default => false,
         };
         if ($ok) {
-            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => ''];
+            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => '', 'days' => '', 'extreason' => config('pms.ext_reasons')[0], 'details' => ''];
             $this->err = null;
         }
     }
@@ -1159,6 +1160,20 @@ class CampaignPage extends Component
             return;
         }
         $mode = $this->f['rmode'] ?? '';
+        if ($mode === 'ext') {   // asking for more time: days, a reason and details (the reviewer decides)
+            $r = \App\Support\FeatureTaskFlow::askExtension($t, $this->me, (int) round((float) ($this->f['days'] ?? 0)), (string) ($this->f['extreason'] ?? ''), (string) ($this->f['details'] ?? ''));
+            if (is_string($r)) {
+                $this->err = $r;
+
+                return;
+            }
+            $this->cancelFeatureTaskEdit();
+            if ($r) {
+                $this->afterChange();
+            }
+
+            return;
+        }
         if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
             $this->err = $mode === 'submit' ? 'Say what was delivered, in 5 to 1000 characters.' : ($mode === 'flag' ? 'Say what happened, in 5 to 1000 characters.' : 'Write the reason in 5 to 1000 characters.');
 

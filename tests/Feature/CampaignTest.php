@@ -293,6 +293,12 @@ class CampaignTest extends TestCase
         // the person holding the task submits it from the Tasks pop-up of the campaign: what was delivered + links
         $task = \App\Models\FeatureTask::where('assignee_id', $gary->id)->firstOrFail();
         $this->actingAs($gary);
+        // ... and asks for more time from the same pop-up (the reviewer decides)
+        Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $task->campaign_feature_id)
+            ->call('askFeatureReason', $task->id, 'ext')->assertSet('f.rmode', 'ext')->assertSee('Extra days')->call('confirmFeatureReason')->assertSet('err', 'Extra days must be between 1 and 30.')
+            ->set('f.days', 5)->set('f.details', 'The client is slow')->call('confirmFeatureReason')->assertSet('f.rid', null);
+        $this->assertSame(5, $task->fresh()->ext_days);
+        \App\Models\FeatureTask::whereKey($task->id)->update(['ext_days' => null, 'ext_due' => null, 'ext_reason' => null, 'ext_details' => null, 'ext_by' => null]);
         Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $task->campaign_feature_id)
             ->call('askFeatureReason', $task->id, 'submit')->assertSet('f.rmode', 'submit')->assertSee('What was delivered?')->assertSee('Links (optional)')
             ->call('confirmFeatureReason')->assertSet('err', 'Say what was delivered, in 5 to 1000 characters.')

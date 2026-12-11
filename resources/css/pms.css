@@ -2535,3 +2535,4 @@ tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-we
 .ftk .ftk-r .ftk-n{flex:1 1 180px;min-width:150px}
 .ftk .ftk-r .ftk-who,.ftk .ftk-r .ftk-wn{flex:0 0 170px;max-width:170px}
 .ftk .ftk-r .ftk-ck{flex:none}
+.ftk .ftk-x{display:grid;grid-template-columns:110px 1fr;gap:10px}

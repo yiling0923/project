@@ -515,3 +515,6 @@ DB_PASSWORD=
 ## 2026-12-11 — Feature tasks: "Time used" (the time clock)
 - The clock of a feature task runs from **Start** (or the first **update**) until **Submit for review**, in working hours only (same `WorkTime` rules as a project task). The My Tasks row shows it in **Time used** ("In progress", "< 0.1 day", "3 days") with the exact time on hover; the View pop-up has a Time used tile. Rework starts the clock again and the stretches add up.
 - **Migration** `2026_12_11_000004_add_time_clock_to_feature_tasks` (`started_at`, `recorded_minutes`). `MyTasksTest` checks the first update starts the clock and Submit stops it.
+
+## 2026-12-11 — Campaign Tasks pop-up: Request extension
+- The person holding a feature task now also sees 📅 **Request extension** on the task in the campaign's Tasks pop-up (it opens as the small box under the task: extra days 1–30, reason, details). Same rules and messages as from My Tasks; the reviewer approves or rejects it in the same pop-up. No migration; `CampaignTest` covers it.

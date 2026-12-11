@@ -25,7 +25,7 @@
                 @php
                     $st = $t->st(); $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
                     $go = \App\Support\FeatureTaskFlow::canStart($t, $me); $sub = \App\Support\FeatureTaskFlow::canSubmit($t, $me); $rev = \App\Support\FeatureTaskFlow::canReview($t, $me, $mgT); $reo = \App\Support\FeatureTaskFlow::canReopen($t, $me, $mgT);
-                    $dex = \App\Support\FeatureTaskFlow::canDecideExtension($t, $me, $mgT); $flg = \App\Support\FeatureTaskFlow::canFlag($t, $me, $mgT); $clr = \App\Support\FeatureTaskFlow::canClearFlag($t, $me, $mgT);
+                    $ask = \App\Support\FeatureTaskFlow::canAskExtension($t, $me); $dex = \App\Support\FeatureTaskFlow::canDecideExtension($t, $me, $mgT); $flg = \App\Support\FeatureTaskFlow::canFlag($t, $me, $mgT); $clr = \App\Support\FeatureTaskFlow::canClearFlag($t, $me, $mgT);
                 @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
                     <span class="ftk-ck" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
@@ -37,6 +37,7 @@
                     @if ($go)<x-ib icon="play" :tip="$st === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $t->id }})" />@endif
                     @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="askFeatureReason({{ $t->id }}, 'submit')" />@endif
                     @if ($rev)<x-ib icon="circle-check" tip="Accept the work" tone="ok" wire:click="acceptFeatureTask({{ $t->id }})" /><x-ib icon="undo-2" tip="Return the work" wire:click="askFeatureReason({{ $t->id }}, 'return')" />@endif
+                    @if ($ask)<x-ib icon="calendar-plus" tip="Request extension" wire:click="askFeatureReason({{ $t->id }}, 'ext')" />@endif
                     @if ($dex)<x-ib icon="calendar-check" tip="Approve the extra time" tone="ok" wire:click="decideFeatureExtension({{ $t->id }}, true)" /><x-ib icon="calendar-x" tip="Reject the extra time" wire:click="decideFeatureExtension({{ $t->id }}, false)" />@endif
                     @if ($flg)<x-ib icon="flag" tip="Flag" wire:click="askFeatureReason({{ $t->id }}, 'flag')" />@endif @if ($clr)<x-ib icon="flag-off" tip="Problem solved" tone="ok" wire:click="clearFeatureFlag({{ $t->id }})" />@endif
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
@@ -45,10 +46,17 @@
                 </div>
                 @if (($f['rid'] ?? 0) === $t->id)
                     @php $rm = $f['rmode'] ?? ''; @endphp
-                    <div class="ftk-rs" wire:key="ftr-{{ $t->id }}">@if ($rm === 'flag')<label for="ft-c">Cause {!! $req !!}</label><select class="input" id="ft-c" wire:model="f.cat" style="margin-bottom:8px"><option value="">Choose a cause</option>@foreach (config('pms.flag_causes') as $r)<option>{{ $r }}</option>@endforeach</select>@endif<label for="ft-r">{{ ['reopen' => 'Why reopen it?', 'submit' => 'What was delivered?', 'flag' => 'What happened?'][$rm] ?? 'What needs fixing?' }} {!! $req !!}</label>
+                    <div class="ftk-rs" wire:key="ftr-{{ $t->id }}">
+                        @if ($rm === 'ext')
+                            <div class="ftk-x"><div><label for="ft-xd">Extra days {!! $req !!}</label><input class="input" id="ft-xd" type="number" min="1" max="30" placeholder="1 to 30" wire:model="f.days"></div>
+                                <div><label for="ft-xr">Reason {!! $req !!}</label><select class="input" id="ft-xr" wire:model="f.extreason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div></div>
+                            <label for="ft-xt" style="margin-top:8px">Details {!! $req !!}</label><textarea class="input" id="ft-xt" rows="2" maxlength="1000" placeholder="Explain what happened and what you need." wire:model="f.details"></textarea>
+                        @else
+                        @if ($rm === 'flag')<label for="ft-c">Cause {!! $req !!}</label><select class="input" id="ft-c" wire:model="f.cat" style="margin-bottom:8px"><option value="">Choose a cause</option>@foreach (config('pms.flag_causes') as $r)<option>{{ $r }}</option>@endforeach</select>@endif<label for="ft-r">{{ ['reopen' => 'Why reopen it?', 'submit' => 'What was delivered?', 'flag' => 'What happened?'][$rm] ?? 'What needs fixing?' }} {!! $req !!}</label>
                         <textarea class="input" id="ft-r" rows="2" maxlength="1000" placeholder="{{ $rm === 'submit' ? 'e.g. Artwork finished, files in the shared folder' : 'Tell '.($t->assignee?->name ?? 'them').' why (5 to 1000 characters)' }}" wire:model="f.reason"></textarea>
                         @if ($rm === 'submit')<label for="ft-l" style="margin-top:8px">Links (optional)</label><textarea class="input" id="ft-l" rows="2" placeholder="One link per line, e.g. https://www.figma.com/file/..." wire:model="f.links"></textarea>@endif
-                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review', 'flag' => 'Flag it'][$rm] ?? 'Return' }}</button></div></div>
+                        @endif
+                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review', 'flag' => 'Flag it', 'ext' => 'Send request'][$rm] ?? 'Return' }}</button></div></div>
                 @endif
             @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
             @if ($mgT)
