@@ -670,3 +670,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Access Roles: tabs and tools on separate rows
 - The Pages / Actions tabs are bigger (15px) and sit on their own row; search, Show Only Changes and Reset To Default are on a second row below. No migration.
+
+## 2026-12-11 — Access Roles: no footer text
+- The legend line under the table is gone. "Blue frame = differs from the default" is a hover tip on Show Only Changes; "Dept / Own" is a hover tip on the Action column title (small info icon). No migration.

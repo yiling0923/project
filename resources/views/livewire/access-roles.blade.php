@@ -57,10 +57,10 @@
         </div>
         <div class="ar-tools">
             <div class="search"><x-ic name="search" /><input type="search" placeholder="Search page or action" wire:model.live.debounce.250ms="q" aria-label="Search page or action"></div>
-            <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
+            <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}" data-tip="A blue frame marks a cell that differs from the default"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
             @if ($edit)<button type="button" class="btn sm sec" wire:click="askReset('{{ $tab }}')"><x-ic name="rotate-ccw" />Reset to default</button>@endif
         </div>
-        <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>{{ $tab === 'pages' ? 'Page' : 'Action' }}</th>
+        <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>@if ($tab === 'pages'){{ 'Page' }}@else<span data-tip="Dept = their own department · Own = their own tasks only">Action <x-ic name="info" /></span>@endif</th>
             @foreach ($roles as $r)<th class="c{{ $hl($r->key) }}"><button type="button" class="ar-rh" wire:click="focusRole('{{ $r->key }}')" data-tip="{{ $r->users_count }} {{ $r->users_count === 1 ? 'account' : 'accounts' }}{{ ($info[$r->key] ?? '') ? ' · '.$info[$r->key] : '' }} · click to highlight"><b>{{ $r->name }}</b><small>{{ $r->key === 'sysadmin' ? 'fixed' : $count($r) }}</small></button></th>@endforeach
             @if ($tab === 'actions' && $client)<th class="c"><span class="ar-rh"><b>{{ $client->name }}</b><small>portal</small></span></th>@endif</tr></thead><tbody>
         @if ($tab === 'pages')
@@ -100,7 +100,6 @@
             @endif
         @endif
         </tbody></table></div>
-        <div class="ar-legend"><span><i class="dot"></i>Changed from default</span>@if ($tab === 'actions')<span><b>Dept</b> own department</span><span><b>Own</b> own tasks only</span>@endif</div>
     </section>
 
     @if ($modal)
