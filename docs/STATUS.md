@@ -664,3 +664,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Count cards with the small icon (Projects & Campaigns, Time Report)
 - The count cards now look like the Overview ones: label above the number, a small coloured icon on the right. They are still clickable filters on Projects & Campaigns. No migration.
+
+## 2026-12-11 — Access Roles: shorter footer note
+- The note under the table is now one short legend: "Changed from default" (plus "Dept / Own" on the Actions tab). The long sentences are gone. No migration.

@@ -99,9 +99,7 @@
             @endif
         @endif
         </tbody></table></div>
-        <div class="ar-legend"><span><i class="dot"></i> Blue frame = changed from the default</span>
-            @if ($tab === 'pages')<span>Clients do not use the staff menu: they only see the requirements forms shared with them.</span>
-            @else<span><b>Dept</b> = only their own department · <b>Own</b> = only their own tasks. A role without the page cannot use its actions. Also checked on the server.</span>@endif</div>
+        <div class="ar-legend"><span><i class="dot"></i>Changed from default</span>@if ($tab === 'actions')<span><b>Dept</b> own department</span><span><b>Own</b> own tasks only</span>@endif</div>
     </section>
 
     @if ($modal)
