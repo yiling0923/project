@@ -625,3 +625,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Clients: shorter select box and bulk bar
 - "Select All PICs" is now "Select All" with the count; once something is ticked it says "n Selected". The bulk bar's Reset Password / Unlock / Switch Off / Switch On / Clear Selection are icon buttons (name on hover), and the bar is thinner. No migration.
+
+## 2026-12-11 — Clients: PIC columns line up across cards
+- Each client card's PIC table sized its own columns, so Username / Sign-in / Last sign-in sat in different places on every card. All cards now use the same fixed column widths (phones keep the card layout). CSS only, no migration.

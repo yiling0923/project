@@ -2641,3 +2641,14 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .bulk .icon-btn{width:30px;height:30px;background:#fff;border:1px solid var(--line)}
 .bulk .icon-btn.end{margin-left:auto}
 .selall{font-size:12.5px;padding:5px 10px}.selall span{font-weight:500}
+/* Clients: every card's PIC table uses the same column widths so they line up (owner 2026-12-11) */
+@media(min-width:761px){
+.cl-card .tbl.pics{table-layout:fixed;width:100%}
+.cl-card .tbl.pics th.cbcol,.cl-card .tbl.pics td.cbcol{width:44px}
+.cl-card .tbl.pics th:nth-child(2),.cl-card .tbl.pics td:nth-child(2){width:26%}
+.cl-card .tbl.pics th:nth-child(3),.cl-card .tbl.pics td:nth-child(3){width:20%}
+.cl-card .tbl.pics th:nth-child(4),.cl-card .tbl.pics td:nth-child(4){width:24%}
+.cl-card .tbl.pics th:nth-child(5),.cl-card .tbl.pics td:nth-child(5){width:14%}
+.cl-card .tbl.pics th:nth-child(6),.cl-card .tbl.pics td:nth-child(6){width:16%}
+.cl-card .tbl.pics td{overflow:hidden;text-overflow:ellipsis}
+}
