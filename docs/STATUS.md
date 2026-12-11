@@ -559,3 +559,6 @@ DB_PASSWORD=
 ## 2026-12-11 — Campaign tasks live inside the brand box (option A)
 - New migration `2026_12_11_000005_add_rollout_to_feature_tasks`: `feature_tasks.rollout_id` (nullable → `campaign_rollouts`, cascade). A task now belongs to one brand box, or to every brand of the feature (empty).
 - The brand box drawer has a **Tasks** card (this brand's tasks + shared ones, who / status) and an "Add or manage tasks" button that opens the Tasks pop-up for that brand; the add form has "For: this brand only / all brands (one shared task)". Each box shows "n/m tasks". The feature column no longer has an "Add Task" button; once a feature has tasks it shows a "Tasks n/m" overview link (all brands). Review flow, My Tasks and notifications are unchanged. Not in DataPackage (feature tasks are not exported). Test added.
+
+## 2026-12-11 — Tasks pop-up: name and brand tag on one line
+- The task name and its "All brands" / brand tag sit on the same line (the tag is a small pill), notes are one line, and the columns were re-sized so names and the assignee drop-down are not cut. CSS and markup only, no migration.
