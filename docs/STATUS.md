@@ -459,3 +459,6 @@ DB_PASSWORD=
 
 ## 2026-12-10 — Feature tasks pop-up: equal focus ring left and right
 - The Description box now has the same room (8px) on the left and the right, so the blue focus ring shows fully on both sides. CSS only, no migration.
+
+## 2026-12-11 — Milestone card header: tighter spacing
+- The milestone header (number, name, due / owner / stage) had too much space above and below. Padding 14px 18px → 8px 16px, row gap 12 → 8, tighter line heights. CSS only, no migration.
