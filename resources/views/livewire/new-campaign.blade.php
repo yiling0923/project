@@ -7,7 +7,7 @@
 @if ($open)
     <div class="overlay" id="overlay" wire:key="ov-wz" x-data="{ dirty: false, ask: false, tryClose() { if (this.dirty) { this.ask = true } else { $wire.close() } } }" x-on:mousedown.self="tryClose()" x-on:keydown.escape.window="tryClose()">
         <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="wz-title" x-on:input="dirty = true" x-on:change="dirty = true">
-            <div class="modal-h"><span class="modal-ico"><x-ic name="sparkles" /></span><h3 id="wz-title">New campaign · step {{ $step + 1 }} of 5</h3><x-ib icon="x" tip="Close" x-on:click="tryClose()" /></div>
+            <div class="modal-h"><span class="modal-ico"><x-ic name="sparkles" /></span><h3 id="wz-title">New campaign · step {{ $step + 1 }} of {{ count(NC::STEPS) }}</h3><x-ib icon="x" tip="Close" x-on:click="tryClose()" /></div>
             <ol class="wz-steps">@foreach (NC::STEPS as $i => $s)<li class="{{ $i < $step ? 'done' : ($i === $step ? 'now' : '') }}"><span>@if ($i < $step)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
             <div class="np-body">
             @if ($step === 0)
@@ -19,15 +19,28 @@
                 </div>
                 <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>
                 @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
+                <div class="sec-h"><x-ic name="file-text" />Requirements</div>
+                <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
+                @if ($reqs)
+                    <div class="req-list">@foreach ($reqs as $i => $r)<div class="req-row" wire:key="wq-{{ $i }}-{{ count($reqs) }}"><span class="req-ic"><x-ic :name="$r['kind'] === 'link' ? 'link' : 'file'" /></span><div class="req-txt">@if ($r['note'])<b>{{ $r['note'] }}</b>@endif @if ($r['kind'] === 'link')<a class="link small" href="{{ $r['url'] }}" target="_blank" rel="noopener noreferrer">{{ $r['url'] }}</a>@else<span class="small muted">{{ $r['name'] }}</span>@endif</div><x-ib icon="x" tip="Remove" wire:click="removeReq({{ $i }})" /></div>@endforeach</div>
+                @endif
+                <div class="req-add">@include('livewire.partials.req-form')
+                    @if ($rqErr)<div class="err" role="alert">{{ $rqErr }}</div>@endif
+                    <button type="button" class="btn sm sec" wire:click="addReq" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button></div>
+
+            @elseif ($step === 1)
+                <div class="sec-h"><x-ic name="users-round" />Team Members</div>
+                <p class="xs muted" style="margin-top:-6px">Optional. Pick the people from your PICs' teams who work on this campaign.</p>
+                @if ($this->picTeams->isEmpty())
+                    <div class="ov-empty">The PICs you chose have no team members to add. Press Next to continue, or Back to choose other PICs.</div>
+                @endif
                 @if ($this->picTeams->isNotEmpty())
                     @php $team = $this->picTeams->flatMap(fn ($g) => $g['people'])->unique('id')->values(); $picNames = $this->picTeams->flatMap(fn ($g) => $g['pics'])->unique('id')->pluck('name')->implode(', '); @endphp
-                    {{-- same block as New project › Team Members --}}
-                    <div class="sec-h"><x-ic name="users-round" />Team Members</div>
                     <div class="tmg" x-data="{ sel: $wire.entangle('roles.members'), q: '', ids: @js($team->pluck('id')->map(fn ($i) => (string) $i)->all()),
                             has(id) { return this.sel.includes(id) }, toggle(id) { this.sel = this.has(id) ? this.sel.filter(x => x !== id) : [...this.sel, id] },
                             all() { this.sel = [...new Set([...this.sel, ...this.ids])] }, none() { this.sel = this.sel.filter(x => ! this.ids.includes(x)) }, n() { return this.ids.filter(i => this.sel.includes(i)).length } }">
                         <div class="tmg-bar">
-                            <div><b x-text="n() + ' of {{ $team->count() }} selected'"></b><div class="xs muted">Team of {{ $picNames }}. Click a person to add or remove. Optional.</div></div>
+                            <div><b x-text="n() + ' of {{ $team->count() }} selected'"></b><div class="xs muted">Team of {{ $picNames }}. Click a person to add or remove.</div></div>
                             <div class="tmg-act"><button type="button" class="btn sm sec" x-on:click="all()"><x-ic name="check" />Select All</button><button type="button" class="btn sm sec" x-on:click="none()"><x-ic name="x" />Clear</button></div>
                         </div>
                         @if ($team->count() > 8)<div class="search sm"><x-ic name="search" /><input placeholder="Search people" aria-label="Search people" x-model="q" autocomplete="off"></div>@endif
@@ -43,16 +56,7 @@
                         </div>
                     </div>
                 @endif
-                <div class="sec-h"><x-ic name="file-text" />Requirements</div>
-                <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
-                @if ($reqs)
-                    <div class="req-list">@foreach ($reqs as $i => $r)<div class="req-row" wire:key="wq-{{ $i }}-{{ count($reqs) }}"><span class="req-ic"><x-ic :name="$r['kind'] === 'link' ? 'link' : 'file'" /></span><div class="req-txt">@if ($r['note'])<b>{{ $r['note'] }}</b>@endif @if ($r['kind'] === 'link')<a class="link small" href="{{ $r['url'] }}" target="_blank" rel="noopener noreferrer">{{ $r['url'] }}</a>@else<span class="small muted">{{ $r['name'] }}</span>@endif</div><x-ib icon="x" tip="Remove" wire:click="removeReq({{ $i }})" /></div>@endforeach</div>
-                @endif
-                <div class="req-add">@include('livewire.partials.req-form')
-                    @if ($rqErr)<div class="err" role="alert">{{ $rqErr }}</div>@endif
-                    <button type="button" class="btn sm sec" wire:click="addReq" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button></div>
-
-            @elseif ($step === 1)
+            @elseif ($step === 2)
                 <p class="small muted">Tick every brand taking part. Brands can belong to different clients; each client only ever sees their own.</p>
                 @foreach ($this->clientsWithBrands() as [$cl, $bs])
                     <div class="wz-client" wire:key="wzc-{{ $cl->id }}"><div class="wz-ch">{{ $cl->name }}</div><div class="wz-chips">
@@ -72,14 +76,14 @@
                     <p class="xs muted">The deadline is when everything for that brand must be ready. Each feature gets its own go-live date in step 4.</p>
                 </div>
 
-            @elseif ($step === 2)
+            @elseif ($step === 3)
                 <p class="small muted">Pick the features. You'll choose which brand gets which in the next step.</p>
                 <div class="wz-chips">@foreach ($this->library as $n)@php $on = in_array($n, $feats, true); @endphp<label class="check-row {{ $on ? 'on' : '' }}" wire:key="wzf-{{ NC::fkey($n) }}"><input type="checkbox" @checked($on) wire:click="toggleFeat(@js($n), $event.target.checked)">{{ $n }}@if (in_array($n, $extra, true))<span class="chip sm {{ in_array($n, $keep, true) ? 'c-green' : 'c-amber' }}">{{ in_array($n, $keep, true) ? 'Kept' : 'This campaign only' }}</span>@endif</label>@endforeach</div>
                 <div class="wz-add"><input class="input" id="wz-new" maxlength="100" placeholder="Something new? Type its name" wire:model="newFeat" wire:keydown.enter.prevent="addFeat"><button type="button" class="btn sec" wire:click="addFeat"><x-ic name="plus" />Add</button></div>
                 @if ($ask !== '')<div class="wz-ask"><x-ic name="circle-help" /><span><b>“{{ $ask }}”</b> is new. Keep it in the feature list for future campaigns?</span>
                     <button type="button" class="btn sm" wire:click="keepFeat(true)"><x-ic name="bookmark-plus" />Keep it</button><button type="button" class="btn sm sec" wire:click="keepFeat(false)">Only this campaign</button></div>@endif
 
-            @elseif ($step === 3)
+            @elseif ($step === 4)
                 <p class="small muted">Tick the brands that get each feature and give each feature its go-live. You can change any of it later.</p>
                 <div class="scroll"><table class="tbl mini wz-grid"><thead><tr><th>Feature</th>@foreach ($markets as $bid)<th class="c">{{ $this->brands->firstWhere('id', (int) $bid)?->label() }}</th>@endforeach<th>Go-live {!! $req !!}</th></tr></thead><tbody>
                     @foreach ($feats as $ft)@php $k = NC::fkey($ft); @endphp
@@ -133,7 +137,7 @@
             <div class="modal-f">
                 @if ($step)<button type="button" class="btn sec" style="margin-right:auto" wire:click="go(-1)"><x-ic name="arrow-left" />Back</button>@endif
                 <button type="button" class="btn sec" x-on:click="tryClose()"><x-ic name="x" />Cancel</button>
-                @if ($step < 4)<button type="button" class="btn" wire:click="go(1)">Next<x-ic name="arrow-right" /></button>
+                @if ($step < 5)<button type="button" class="btn" wire:click="go(1)">Next<x-ic name="arrow-right" /></button>
                 @else<button type="button" class="btn" wire:click="create" wire:loading.attr="disabled"><x-ic name="check" />Create campaign</button>@endif
             </div>
         </div>

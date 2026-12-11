@@ -30,7 +30,7 @@ class NewCampaign extends Component
 {
     use WithFileUploads;
 
-    public const STEPS = ['Details', 'Brands', 'Features', 'Who gets what', 'Review'];
+    public const STEPS = ['Details', 'Team', 'Brands', 'Features', 'Who gets what', 'Review'];
 
     public const PRE_DEFAULT = ['Brand assets & copy', 'Promo terms & conditions', 'Reward budget approved'];
 
@@ -170,14 +170,14 @@ class NewCampaign extends Component
                 ! $this->validRoles()['pms'] => 'Pick at least one Project Manager in People & roles.',
                 default => null,
             },
-            1 => ! $this->validMarkets() ? 'Tick at least one brand.' : $this->badDates(),
-            2 => ! $this->feats ? 'Pick at least one feature.' : null,
-            3 => ! $this->tasks() ? 'Tick at least one box.' : $this->missingGoLive(),
+            2 => ! $this->validMarkets() ? 'Tick at least one brand.' : $this->badDates(),
+            3 => ! $this->feats ? 'Pick at least one feature.' : null,
+            4 => ! $this->tasks() ? 'Tick at least one box.' : $this->missingGoLive(),
             default => null,
         };
     }
 
-    /** Step 4: every feature needs its go-live date (user 2026-11-25). */
+    /** Step 5: every feature needs its go-live date (user 2026-11-25). */
     private function missingGoLive(): ?string
     {
         foreach ($this->feats as $ft) {
@@ -193,7 +193,7 @@ class NewCampaign extends Component
     {
         $this->err = $d > 0 ? $this->check() : null;
         if (! $this->err) {
-            $this->step = max(0, min(4, $this->step + $d));
+            $this->step = max(0, min(5, $this->step + $d));
         }
     }
 
@@ -414,13 +414,13 @@ class NewCampaign extends Component
 
             return null;
         }
-        foreach ([0, 1, 2, 3] as $s) {   // check every step again before saving
+        foreach ([0, 2, 3, 4] as $s) {   // check every step again before saving
             $this->step = $s;
             if ($this->err = $this->check()) {
                 return null;
             }
         }
-        $this->step = 4;
+        $this->step = 5;
         $valid = $this->people->pluck('id')->map(fn ($i) => (string) $i)->all();
         $pre = array_values(array_filter($this->pre, fn ($r) => trim((string) $r['item']) !== ''));
         if (collect($pre)->contains(fn ($r) => ($r['due'] !== '' && ! $this->isDate((string) $r['due'])) || ! (in_array($r['owner'], ['pm', 'ext'], true) || in_array($r['owner'], $valid, true)))) {

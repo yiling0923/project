@@ -70,17 +70,17 @@ class CampaignTest extends TestCase
         $eu9 = Brand::where('name', 'EU9')->where('region', 'SG')->first();
         $c = Livewire::test(NewCampaign::class)->call('start')->assertSet('open', true)
             ->call('go', 1)->assertSet('err', 'Give the campaign a name.')
-            ->set('f.name', 'Lunar New Year 2027')->call('go', 1)->assertSet('step', 1)
+            ->set('f.name', 'Lunar New Year 2027')->call('go', 1)->assertSet('step', 1)->call('go', 1)->assertSet('step', 2)
             ->call('go', 1)->assertSet('err', 'Tick at least one brand.')
             ->call('toggleBrand', (string) $neko->id, true)->call('toggleBrand', (string) $eu9->id, true)
             ->set("mdates.{$neko->id}.ld", '2027-02-01')->set("mdates.{$neko->id}.dd", '2027-02-05')->call('go', 1)
             ->assertSet('err', 'Neko89 (VN): the deadline is after its go-live. The deadline is when everything must be ready, so it comes first.')
-            ->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 2)
+            ->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 3)
             ->call('toggleFeat', 'Lucky Spin', true)->set('newFeat', 'Red Envelope Rain')->call('addFeat')->assertSet('ask', 'Red Envelope Rain')->call('keepFeat', true)
-            ->call('go', 1)->assertSet('step', 3)
+            ->call('go', 1)->assertSet('step', 4)
             ->call('setPick', 'Red Envelope Rain', (string) $eu9->id, false)->call('go', 1)->assertSet('err', 'Fill in "Go-live" for Lucky Spin.')   // required (2026-11-25)
             ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->set('dates.'.NewCampaign::fkey('Red Envelope Rain').'.d', '2027-02-01')
-            ->call('go', 1)->assertSet('step', 4)
+            ->call('go', 1)->assertSet('step', 5)
             ->call('create');
         $camp = Campaign::where('name', 'Lunar New Year 2027')->firstOrFail();
         $c->assertRedirect(route('campaign', $camp));
@@ -107,7 +107,7 @@ class CampaignTest extends TestCase
         $team = $c->instance()->picTeams->first();
         $this->assertTrue($team['pics']->contains('id', $pic));
         $this->assertTrue($team['people']->contains('id', $mate));
-        $c->set('roles.members', [(string) $mate, '999999'])->call('go', 1)
+        $c->set('roles.members', [(string) $mate, '999999'])->call('go', 1)->assertSet('step', 1)->call('go', 1)
             ->call('toggleBrand', (string) $neko->id, true)->call('go', 1)
             ->call('toggleFeat', 'Lucky Spin', true)->call('go', 1)
             ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->call('go', 1)->call('create');

@@ -19,7 +19,7 @@
         <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="m-title">
             <div class="modal-h"><span class="modal-ico"><x-ic name="plus" /></span><h3 id="m-title">What do you want to create?</h3><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="choices">
-                <button type="button" class="choice" wire:click="choose('campaign')"><x-ic name="sparkles" /><b>Campaign</b><span>An event across several brands, e.g. Christmas Event. Uses the 5-step wizard.</span></button>
+                <button type="button" class="choice" wire:click="choose('campaign')"><x-ic name="sparkles" /><b>Campaign</b><span>An event across several brands, e.g. Christmas Event. Uses the 6-step wizard.</span></button>
                 <button type="button" class="choice" wire:click="choose('project')"><x-ic name="folder-kanban" /><b>Project</b><span>A build for one client, with phases and tasks, e.g. a booking platform.</span></button>
             </div>
         </div>

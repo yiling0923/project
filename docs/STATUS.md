@@ -577,3 +577,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — New campaign Team Members now uses the same block as New project
 - The campaign wizard shows the same picker as New project: "n of m selected", Select All / Clear, search, person cards with avatar. It lists the union of the chosen PICs' teams, each person once (replaces the per-team cards from earlier today). Saved as campaign members. No migration.
+
+## 2026-12-11 — New campaign: Team Members is its own step (like New project)
+- The wizard now has 6 steps: Details · Team · Brands · Features · Who gets what · Review. The Team step shows the same picker as New project (PICs' teams, Select All / Clear, search); it is optional and shows a short note when the chosen PICs have no team. Step numbers in the tests moved by one. No migration.

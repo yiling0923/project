@@ -106,10 +106,10 @@ foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as
         $this->actingAs($joe);
 
         // 1. open the campaign: one brand, one feature
-        Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Walkthrough event')->call('go', 1)->assertSet('step', 1)
-            ->call('toggleBrand', (string) $neko->id, true)->set("mdates.{$neko->id}.ld", '2027-02-01')->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 2)
-            ->call('toggleFeat', 'Lucky Spin', true)->call('go', 1)->assertSet('step', 3)
-            ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->call('go', 1)->assertSet('step', 4)->call('create');
+        Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Walkthrough event')->call('go', 1)->assertSet('step', 1)->call('go', 1)->assertSet('step', 2)
+            ->call('toggleBrand', (string) $neko->id, true)->set("mdates.{$neko->id}.ld", '2027-02-01')->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 3)
+            ->call('toggleFeat', 'Lucky Spin', true)->call('go', 1)->assertSet('step', 4)
+            ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->call('go', 1)->assertSet('step', 5)->call('create');
         $c = Campaign::where('name', 'Walkthrough event')->firstOrFail();
         $r = $c->rollouts()->firstOrFail();
         $this->assertSame('To do', $r->stage);
