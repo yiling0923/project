@@ -227,6 +227,21 @@ class TaskList extends Component
         return $this->featureList->slice(($page - 1) * $this->size, $this->size)->values();
     }
 
+    /** Untick a feature task I finished by mistake: the giver, the PM and the PIC hear it is open again. */
+    public function reopenFeatureTask(int $id): void
+    {
+        $t = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)->whereNotNull('done_at')->find($id);
+        $c = $t?->feature?->campaign;
+        if (! $t || ! $c || ! $c->isLive()) {
+            return;
+        }
+        $t->update(['done_at' => null, 'done_by' => null]);
+        WorkLog::record($c, $this->me, 'Feature task reopened', "{$t->feature->name} · {$t->name}");
+        Notify::send(array_unique([$t->created_by, ...$c->leadIds()]), 'warn', $this->me->name.' reopened a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
+        $this->refreshFromOther();
+        $this->dispatch('toast', message: 'Task reopened', icon: 'rotate-ccw');
+    }
+
     /** Tick off a feature task that was given to me. */
     public function doneFeatureTask(int $id): void
     {

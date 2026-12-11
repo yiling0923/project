@@ -482,3 +482,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Feature task done / reopened: the campaign's PM and PIC are told too
 - When someone ticks a campaign feature task done (My Tasks or the Tasks pop-up) or reopens it, the notification now goes to the campaign's **PM and PIC** as well as the person who gave the task (and the assignee on reopen). The person who did it is never told. `Campaign::leadIds()`. No migration. Test added to `MyTasksTest`.
+
+## 2026-12-11 — My Tasks: feature task rows match project rows, with a tick box
+- A campaign feature task row now has a **tick box** in the first column (tick = done, untick = open again; the giver, PM and PIC are told on both). The row looks like a project task row: same sub line (plain grey "Campaign · Feature"), no extra description line (shown on hover over the name), eye button opens the campaign. Done rows are struck through. `TaskList::reopenFeatureTask` added; no migration; `MyTasksTest` extended.

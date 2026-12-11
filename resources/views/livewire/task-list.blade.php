@@ -99,26 +99,26 @@
                 $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
             @endphp
             <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }}">
-                <td class="cbcol"></td>
+                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone) wire:click="{{ $fdone ? 'reopenFeatureTask' : 'doneFeatureTask' }}({{ $ft->id }})" aria-label="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}: {{ $ft->name }}" data-tip="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}"></td>
                 <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
                 <td class="tn">
-                    <div class="tn-l"><b>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
-                    <div class="xs muted"><a class="link" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate>{{ $fc->name }}</a> · {{ $ft->feature->name }}</div>
-                    @if ($ft->description)<div class="xs muted ftk-d">{{ $ft->description }}</div>@endif
+                    <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
+                    <div class="xs muted">{{ $fc->name }} · {{ $ft->feature->name }}</div>
                 </td>
                 <td class="nowrap">{{ $ft->created_at?->format('d/m/y') }}</td>
                 <td class="nowrap datec">@if ($ft->due_date)<div class="due {{ $flate ? 'late' : '' }}">{{ $ft->due_date->format('d M Y') }}</div>@if ($fnote)<span class="when {{ $flate ? 'late' : ($fd <= 1 ? 'soon' : '') }}">{{ $fnote }}</span>@endif @else<div class="due">No due date</div>@endif</td>
                 <td class="nowrap">–</td>
                 <td class="pcol">–</td>
                 <td><span class="chip {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span></td>
-                <td><div class="tact">@unless ($fdone)<x-ib icon="check" tip="Mark as done" wire:click="doneFeatureTask({{ $ft->id }})" />@endunless</div></td>
+                <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a></div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
+                        <input type="checkbox" class="cb" @checked($fdone) wire:click="{{ $fdone ? 'reopenFeatureTask' : 'doneFeatureTask' }}({{ $ft->id }})" aria-label="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}: {{ $ft->name }}">
                         <span class="mc-t"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></span>
                         <span class="chip sm {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span>
                     </div>
                     <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
-                    @unless ($fdone)<div class="mc-act"><span class="mc-grow"></span><x-ib icon="check" tip="Mark as done" wire:click="doneFeatureTask({{ $ft->id }})" /></div>@endunless
+                    <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a></div>
                 </td>
             </tr>
         @endforeach

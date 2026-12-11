@@ -269,5 +269,8 @@ class MyTasksTest extends TestCase
         $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the giver is told
         $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the campaign's PIC is told too
         $this->assertNull($other->fresh()->done_at);   // only the assignee can tick it here
+        Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => ''])->call('reopenFeatureTask', $mine->id);   // an untick brings it back
+        $this->assertNull($mine->fresh()->done_at);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'warn', 'link_type' => 'campaign']);
     }
 }

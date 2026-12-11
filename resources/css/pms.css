@@ -2521,3 +2521,5 @@ form.modal.ftk>.ftk-add{padding:6px 8px;margin:0 -8px}
 .pager .pgn{min-width:28px;height:28px;font-size:12.5px}
 label.pgs .cs-b{height:28px}
 @media(max-width:480px){.pager{padding:6px 12px}}
+/* feature task rows in My Tasks look like project task rows (owner 2026-12-11) */
+tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-weight:500}
