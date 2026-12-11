@@ -518,3 +518,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Campaign Tasks pop-up: Request extension
 - The person holding a feature task now also sees 📅 **Request extension** on the task in the campaign's Tasks pop-up (it opens as the small box under the task: extra days 1–30, reason, details). Same rules and messages as from My Tasks; the reviewer approves or rejects it in the same pop-up. No migration; `CampaignTest` covers it.
+
+## 2026-12-11 — My Tasks: the box on a campaign task is no longer pre-ticked
+- The box in front of a campaign task showed a grey, ticked, locked tick when the task was In Review or Done, which looked stuck. It is now an empty box that only appears when you can submit the task (click = the Submit for review pop-up); it is never ticked, and not shown when there is nothing to submit. No migration.

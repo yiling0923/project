@@ -100,7 +100,7 @@
                 $flast = $ft->updates->first(); $fpr = (int) $ft->progress;
             @endphp
             <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }} {{ $ft->isFlagged() ? 'flagged' : '' }}">
-                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>
+                <td class="cbcol">@if ($fcan)<button type="button" class="ftk-ck" wire:click="openFeatureSubmit({{ $ft->id }})" data-tip="Submit for review" aria-label="Submit for review: {{ $ft->name }}"></button>@endif</td>
                 <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
                 <td class="tn">
                     <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span>
@@ -121,7 +121,7 @@
                 <td><div class="tact">@include('livewire.partials.feature-task-actions')</div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
-                        <input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" @endif aria-label="Submit for review: {{ $ft->name }}">
+                        @if ($fcan)<button type="button" class="ftk-ck" wire:click="openFeatureSubmit({{ $ft->id }})" aria-label="Submit for review: {{ $ft->name }}"></button>@endif
                         <button type="button" class="mc-t" wire:click="openFeatureModal({{ $ft->id }}, 'view')" aria-label="View {{ $ft->name }}"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></button>
                         <span class="chip sm {{ $fst->chip() }}">{{ $fst->value }}</span>
                     </div>
