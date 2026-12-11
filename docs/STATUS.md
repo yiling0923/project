@@ -619,3 +619,6 @@ DB_PASSWORD=
 ## 2026-12-11 — Close a project or campaign any time
 - Project: "Close project" is now in the Actions menu while the project is running (from Planning on), so it no longer waits for every milestone to be Done. The close pop-up still needs every task Done.
 - Campaign: Change Status gets "Completed" (a pop-up with an optional note; it says how many brand tasks are not Live yet) and "Active" reopens a completed campaign. Logged in the campaign activity. No migration. New test in CampaignTest.
+
+## 2026-12-11 — Clients page: tighter cards
+- Smaller logo, name, count boxes and paddings on the client cards and the search bar; table rows a little shorter. CSS only, no migration.

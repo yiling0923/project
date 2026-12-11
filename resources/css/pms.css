@@ -2624,3 +2624,16 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .dr-act-b{gap:6px;align-items:center}
 .dr-act-b .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:#fff}
 .dr-act-b .icon-btn.next{background:var(--c);border-color:var(--c);color:#fff}
+/* Clients page: tighter cards (owner 2026-12-11) */
+.cl-bar .cg-row{padding:8px 12px}
+.cl-top2{gap:10px;padding:10px 14px}
+.cl-logo{width:36px;height:36px;border-radius:10px;font-size:13px}
+.cl-id{gap:1px}.cl-name h3{font-size:15px;font-weight:600}
+.cl-stats{gap:6px}.cl-stat{padding:3px 10px;min-width:56px;border-radius:9px}.cl-stat b{font-size:14px;line-height:1.2;font-weight:600}.cl-stat span{font-size:10.5px}
+.cl-info>div{padding:8px 14px}
+.cl-lbl{margin-bottom:5px;font-size:10px}
+.cl-person b{font-size:13px;font-weight:600}
+.cl-brands{gap:4px}
+.cl-card .tbl.pics th,.cl-card .tbl.pics td{padding-top:6px;padding-bottom:6px}
+.cl-card+.cl-card,.cl-card{margin-bottom:8px}
+@media(max-width:900px){.cl-top2{padding:10px 12px}.cl-info>div{padding:8px 12px}}
