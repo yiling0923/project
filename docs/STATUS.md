@@ -605,3 +605,6 @@ DB_PASSWORD=
 ## 2026-12-11 — Brand task drawer: actions top right, Tasks under Requirements
 - The Start Work / Move Back buttons now sit at the top right, on the same line as the stage track (they wrap under it on a narrow screen).
 - The right column stacks Requirements and Tasks; the left column is the Details form. No migration.
+
+## 2026-12-11 — Pop-ups opened from the brand drawer no longer flash
+- The drawer used to disappear while a pop-up (Requirements, Tasks, Share, Hold…) was open, then slide in again on close. It now stays behind the pop-up, and the pop-up opens without the fade-in. The drawer buttons stay right-aligned. No migration.
