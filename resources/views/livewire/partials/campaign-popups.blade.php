@@ -21,19 +21,20 @@
         @php $ts = $fe->tasks; $mgT = $this->canManage() && $c->isLive(); $opts = $mgT ? $this->featureTaskOptions() : collect(); @endphp
         <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Tasks · {{ $fe->name }}</h3><div class="small muted">{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-            <div class="ftk-list">@forelse ($ts as $t)
+            <div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span></span><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
                 @php
                     $st = $t->st(); $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
                     $go = \App\Support\FeatureTaskFlow::canStart($t, $me); $sub = \App\Support\FeatureTaskFlow::canSubmit($t, $me); $rev = \App\Support\FeatureTaskFlow::canReview($t, $me, $mgT); $reo = \App\Support\FeatureTaskFlow::canReopen($t, $me, $mgT);
                     $ask = \App\Support\FeatureTaskFlow::canAskExtension($t, $me); $dex = \App\Support\FeatureTaskFlow::canDecideExtension($t, $me, $mgT); $flg = \App\Support\FeatureTaskFlow::canFlag($t, $me, $mgT); $clr = \App\Support\FeatureTaskFlow::canClearFlag($t, $me, $mgT);
                 @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
-                    <span class="ftk-ck" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
+                    <span class="ftk-st {{ $t->isDone() ? 'on' : '' }}" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
                     <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->progress > 0 && ! $t->isDone())<span class="ftk-d">{{ (int) $t->progress }}% done</span>@endif @if ($t->isFlagged())<span class="ftk-d" style="color:var(--red)" data-tip="{{ $t->blocked_note }}">🚩 {{ $t->blocked_category }}</span>@endif @if ($t->hasExtension())<span class="ftk-d" style="color:var(--violet)" data-tip="{{ $t->ext_reason }}: {{ $t->ext_details }}">Asks for +{{ $t->ext_days }} {{ $t->ext_days === 1 ? 'day' : 'days' }} → {{ $t->ext_due->format('j M') }}</span>@endif@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($st === \App\Enums\TaskStatus::Rework && $t->return_note)<span class="ftk-d" data-tip="{{ $t->return_note }}">Returned: {{ $t->return_note }}</span>@endif
                         @if ($st === \App\Enums\TaskStatus::InReview && $t->submit_note)<span class="ftk-d" data-tip="{{ $t->submit_note }}">Delivered: {{ $t->submit_note }}</span>@foreach ((array) $t->submit_links as $lk)<a class="link xs" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#i', '', $lk), 48) }}</a>@endforeach @endif</div>
-                    @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="xs muted ftk-wn">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif
+                    @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="ftk-wn">@if ($t->assignee)<span class="av sm" style="{{ $t->assignee->avatarStyle() }}">{{ $t->assignee->initials() }}</span><span class="ftk-wt">{{ $t->assignee->name }}</span>@else<span class="muted xs">Not assigned</span>@endif</span>@endif
                     <span class="chip sm {{ $st->chip() }}">{{ $st->value }}</span>
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
+                    <span class="ftk-ac">
                     @if ($go)<x-ib icon="play" :tip="$st === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $t->id }})" />@endif
                     @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="askFeatureReason({{ $t->id }}, 'submit')" />@endif
                     @if ($rev)<x-ib icon="circle-check" tip="Accept the work" tone="ok" wire:click="acceptFeatureTask({{ $t->id }})" /><x-ib icon="undo-2" tip="Return the work" wire:click="askFeatureReason({{ $t->id }}, 'return')" />@endif
@@ -43,6 +44,7 @@
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
                     @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
+                    </span>
                 </div>
                 @if (($f['rid'] ?? 0) === $t->id)
                     @php $rm = $f['rmode'] ?? ''; @endphp

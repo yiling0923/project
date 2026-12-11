@@ -533,3 +533,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Feature task View pop-up: the same layout as a project task
 - The 👁 View pop-up of a campaign task now looks like the project one: status chips, Description, Delivered (when in review / done), the tile grid (**Feature**, Due with "in N days" or "submitted dd/mm/yy", Assigned to with position · department, Reviewer, Created by, Started, Time used with the hours), the Progress bar, a flag / returned note, **Progress updates** and a closed **History (n)** drop-down. The footer is just Close. No migration.
+
+## 2026-12-11 — Campaign Tasks pop-up: aligned columns
+- Rows are now a fixed grid with a heading row (Task / Assigned to / Status / Due): state circle, name, assignee (avatar + name, or the picker for managers), status chip, due chip, action icons in one right-aligned column. Fixes the ragged "too ugly" layout. CSS and markup only. No migration.

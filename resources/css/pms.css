@@ -2536,3 +2536,17 @@ tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-we
 .ftk .ftk-r .ftk-who,.ftk .ftk-r .ftk-wn{flex:0 0 170px;max-width:170px}
 .ftk .ftk-r .ftk-ck{flex:none}
 .ftk .ftk-x{display:grid;grid-template-columns:110px 1fr;gap:10px}
+/* feature tasks pop-up: aligned columns (owner 2026-12-11 "too ugly") */
+.ftk .ftk-hd,.ftk .ftk-r{display:grid;grid-template-columns:20px minmax(100px,1fr) 150px 88px 88px 204px;align-items:center;column-gap:10px}
+.ftk .ftk-hd{padding:7px 12px;background:#f7faff;border-bottom:1px solid var(--line2);font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.ftk .ftk-r .ftk-st{width:18px;height:18px;border-radius:50%;border:1.5px solid #c5cfe2;display:inline-flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.ftk .ftk-r .ftk-st.on{background:#128a79;border-color:#128a79}
+.ftk .ftk-r .ftk-st svg.lucide{width:12px;height:12px}
+.ftk .ftk-r .ftk-who,.ftk .ftk-r .ftk-wn{flex:none;width:150px;max-width:150px;margin:0}
+.ftk .ftk-r .ftk-who .cs-b{width:100%}
+.ftk .ftk-r .ftk-wn{display:inline-flex;align-items:center;gap:7px;min-width:0}
+.ftk .ftk-r .ftk-wt{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ftk .ftk-r .chip{justify-self:start;white-space:nowrap}
+.ftk .ftk-r .ftk-ac{display:flex;justify-content:flex-end;gap:2px;min-width:0}
+.ftk .ftk-r .ftk-n{min-width:0}
+@media(max-width:700px){.ftk .ftk-hd{display:none}.ftk .ftk-r{grid-template-columns:20px 1fr;row-gap:6px}.ftk .ftk-r>*:nth-child(n+3){grid-column:2}.ftk .ftk-r .ftk-ac{justify-content:flex-start}}
