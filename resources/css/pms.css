@@ -2652,3 +2652,8 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .cl-card .tbl.pics th:nth-child(6),.cl-card .tbl.pics td:nth-child(6){width:16%}
 .cl-card .tbl.pics td{overflow:hidden;text-overflow:ellipsis}
 }
+.cl-bar .cg-row{align-items:center}
+.cl-bar .cg-row>*{margin-top:0;margin-bottom:0}
+.cl-bar .cg-row .search,.cl-bar .selall{height:32px;box-sizing:border-box}
+.cl-bar .selall{padding:0 10px}
+.cl-bar .cg-row>.small{line-height:32px;margin:0}

@@ -25,7 +25,7 @@
         <span class="small muted">{{ $list->count() }} of {{ $total }} clients</span>
         @if ($mg && $ids->isNotEmpty())
             <span class="cg-sp"></span>
-            <label class="selall {{ $nSel ? 'on' : '' }}" data-tip="{{ $allSel ? 'Clear the selection' : 'Select every PIC in the list' }}"><input type="checkbox" class="cb" @checked($allSel) data-mixed="{{ $nSel && ! $allSel ? '1' : '0' }}" wire:click="selectMany($event.target.checked)"><span>{{ $nSel ? "{$nSel} selected" : 'Select all' }}</span>@unless ($nSel)<i>{{ $ids->count() }}</i>@endunless</label>
+            <label class="selall {{ $nSel ? 'on' : '' }}" data-tip="{{ $allSel ? 'Clear the selection' : 'Select every PIC in the list' }}"><input type="checkbox" class="cb" @checked($allSel) data-mixed="{{ $nSel && ! $allSel ? '1' : '0' }}" wire:click="selectMany($event.target.checked)"><span>{{ $nSel ? "{$nSel} selected" : 'Select all' }}</span></label>
         @endif
     </div>
     @if ($mg && ($n = $this->selected->count()))

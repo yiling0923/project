@@ -631,3 +631,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Clients: Unlock is an icon button
 - The per-PIC Unlock button is icon-only (name on hover), like the other row actions. No migration, no build needed.
+
+## 2026-12-11 — Clients: search bar row on one line
+- Search box, "n of n clients" and Select All now share one height and baseline; the PIC count badge on Select All is removed. No migration.
