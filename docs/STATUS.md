@@ -491,3 +491,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Fix: opening a campaign from a feature task showed "No features yet"
 - A person who only holds a feature task (no brand tasks) saw an empty grid, because a non-lead sees only the features that have a brand task of theirs. The grid now also shows the features they hold a task in, with the Tasks pill, so they can open the list and tick their task. No migration; assertion added to `CampaignTest`.
+
+## 2026-12-11 — My Tasks: a Mark as done action on campaign feature task rows
+- The Actions column of a feature task row now has a green **Mark as done** button (circle-check) next to the eye; on a done row it becomes **Mark as not done** (rotate-ccw). Same on the phone card. The tick box still works. No migration.

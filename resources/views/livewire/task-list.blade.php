@@ -110,7 +110,8 @@
                 <td class="nowrap">–</td>
                 <td class="pcol">–</td>
                 <td><span class="chip {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span></td>
-                <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a></div></td>
+                <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a>
+                    @if ($fdone)<x-ib icon="rotate-ccw" tip="Mark as not done" wire:click="reopenFeatureTask({{ $ft->id }})" />@else<x-ib icon="circle-check" tip="Mark as done" tone="ok" wire:click="doneFeatureTask({{ $ft->id }})" />@endif</div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
                         <input type="checkbox" class="cb" @checked($fdone) wire:click="{{ $fdone ? 'reopenFeatureTask' : 'doneFeatureTask' }}({{ $ft->id }})" aria-label="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}: {{ $ft->name }}">
@@ -118,7 +119,8 @@
                         <span class="chip sm {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span>
                     </div>
                     <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
-                    <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a></div>
+                    <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a>
+                        @if ($fdone)<x-ib icon="rotate-ccw" tip="Mark as not done" wire:click="reopenFeatureTask({{ $ft->id }})" />@else<x-ib icon="circle-check" tip="Mark as done" tone="ok" wire:click="doneFeatureTask({{ $ft->id }})" />@endif</div>
                 </td>
             </tr>
         @endforeach
