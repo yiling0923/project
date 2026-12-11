@@ -28,21 +28,24 @@
                 @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
                     <span class="ftk-ck" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
-                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($st === \App\Enums\TaskStatus::Rework && $t->return_note)<span class="ftk-d" data-tip="{{ $t->return_note }}">Returned: {{ $t->return_note }}</span>@endif</div>
+                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($st === \App\Enums\TaskStatus::Rework && $t->return_note)<span class="ftk-d" data-tip="{{ $t->return_note }}">Returned: {{ $t->return_note }}</span>@endif
+                        @if ($st === \App\Enums\TaskStatus::InReview && $t->submit_note)<span class="ftk-d" data-tip="{{ $t->submit_note }}">Delivered: {{ $t->submit_note }}</span>@foreach ((array) $t->submit_links as $lk)<a class="link xs" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#i', '', $lk), 48) }}</a>@endforeach @endif</div>
                     @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="xs muted ftk-wn">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif
                     <span class="chip sm {{ $st->chip() }}">{{ $st->value }}</span>
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     @if ($go)<x-ib icon="play" :tip="$st === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $t->id }})" />@endif
-                    @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $t->id }})" />@endif
+                    @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="askFeatureReason({{ $t->id }}, 'submit')" />@endif
                     @if ($rev)<x-ib icon="circle-check" tip="Accept the work" tone="ok" wire:click="acceptFeatureTask({{ $t->id }})" /><x-ib icon="undo-2" tip="Return the work" wire:click="askFeatureReason({{ $t->id }}, 'return')" />@endif
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
                     @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                 </div>
                 @if (($f['rid'] ?? 0) === $t->id)
-                    <div class="ftk-rs" wire:key="ftr-{{ $t->id }}"><label for="ft-r">{{ ($f['rmode'] ?? '') === 'reopen' ? 'Why reopen it?' : 'What needs fixing?' }} {!! $req !!}</label>
-                        <textarea class="input" id="ft-r" rows="2" maxlength="1000" placeholder="Tell {{ $t->assignee?->name ?? 'them' }} why (5 to 1000 characters)" wire:model="f.reason"></textarea>
-                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ($f['rmode'] ?? '') === 'reopen' ? 'Reopen' : 'Return' }}</button></div></div>
+                    @php $rm = $f['rmode'] ?? ''; @endphp
+                    <div class="ftk-rs" wire:key="ftr-{{ $t->id }}"><label for="ft-r">{{ ['reopen' => 'Why reopen it?', 'submit' => 'What was delivered?'][$rm] ?? 'What needs fixing?' }} {!! $req !!}</label>
+                        <textarea class="input" id="ft-r" rows="2" maxlength="1000" placeholder="{{ $rm === 'submit' ? 'e.g. Artwork finished, files in the shared folder' : 'Tell '.($t->assignee?->name ?? 'them').' why (5 to 1000 characters)' }}" wire:model="f.reason"></textarea>
+                        @if ($rm === 'submit')<label for="ft-l" style="margin-top:8px">Links (optional)</label><textarea class="input" id="ft-l" rows="2" placeholder="One link per line, e.g. https://www.figma.com/file/..." wire:model="f.links"></textarea>@endif
+                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review'][$rm] ?? 'Return' }}</button></div></div>
                 @endif
             @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
             @if ($mgT)

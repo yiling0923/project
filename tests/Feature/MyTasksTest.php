@@ -267,12 +267,18 @@ class MyTasksTest extends TestCase
         $this->assertSame('In progress', $mine->fresh()->status);
         $this->assertNull($other->fresh()->done_at);   // only the assignee works on it here
         // submit: the giver and the campaign's PIC are asked to review
-        $list()->call('submitFeatureTask', $mine->id)->call('setTab', 'review')->assertSee('Design the wheel artwork');
+        $list()->call('openFeatureSubmit', $mine->id)->assertSet('fsid', $mine->id)->assertSee('What was delivered?')
+            ->set('fs.note', 'ok')->call('saveFeatureSubmit')->assertSet('fserr', 'Please say a little more about what was delivered.')
+            ->set('fs.note', 'Artwork finished, files in the shared folder')->set('fs.links', 'figma.com/x')->call('saveFeatureSubmit')->assertSee('must start with http')
+            ->set('fs.links', "https://www.figma.com/file/abc\nhttps://drive.example.com/f/1")->call('saveFeatureSubmit')->assertSet('fsid', null)
+            ->call('setTab', 'review')->assertSee('Design the wheel artwork');
+        $this->assertSame('Artwork finished, files in the shared folder', $mine->fresh()->submit_note);
+        $this->assertSame(['https://www.figma.com/file/abc', 'https://drive.example.com/f/1'], $mine->fresh()->submit_links);
         $this->assertSame('In review', $mine->fresh()->status);
         foreach ([$giver->id, $pic->id] as $uid) {
             $this->assertDatabaseHas('user_notifications', ['user_id' => $uid, 'kind' => 'act', 'link_type' => 'campaign', 'title' => 'Gary submitted a task for review: Design the wheel artwork']);
         }
-        $list()->call('submitFeatureTask', $mine->id);   // already in review: nothing happens
+        $list()->call('openFeatureSubmit', $mine->id)->assertSet('fsid', null);   // already in review: no pop-up
         $this->assertNull($mine->fresh()->done_at);
         // the doer cannot accept their own work; the giver can
         $this->assertFalse(\App\Support\FeatureTaskFlow::accept($mine->fresh(), $me));

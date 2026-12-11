@@ -99,7 +99,7 @@
                 $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
             @endphp
             <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }}">
-                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="submitFeatureTask({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>
+                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>
                 <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
                 <td class="tn">
                     <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
@@ -112,17 +112,17 @@
                 <td><span class="chip {{ $fst->chip() }}">{{ $fst->value }}</span>@if ($fst === \App\Enums\TaskStatus::Rework && $ft->return_note)<div class="xs muted" style="margin-top:4px" data-tip="{{ $ft->return_note }}">Returned: {{ \Illuminate\Support\Str::limit($ft->return_note, 40) }}</div>@elseif ($fst === \App\Enums\TaskStatus::InReview)<div class="xs muted" style="margin-top:4px">Waiting for the review</div>@endif</td>
                 <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a>
                     @if ($fgo)<x-ib icon="play" :tip="$fst === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
-                    @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $ft->id }})" />@endif</div></td>
+                    @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="openFeatureSubmit({{ $ft->id }})" />@endif</div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
-                        <input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="submitFeatureTask({{ $ft->id }})" @endif aria-label="Submit for review: {{ $ft->name }}">
+                        <input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" @endif aria-label="Submit for review: {{ $ft->name }}">
                         <span class="mc-t"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></span>
                         <span class="chip sm {{ $fst->chip() }}">{{ $fst->value }}</span>
                     </div>
                     <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
                     <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a>
                         @if ($fgo)<x-ib icon="play" tip="Start" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
-                        @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $ft->id }})" />@endif</div>
+                        @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="openFeatureSubmit({{ $ft->id }})" />@endif</div>
                 </td>
             </tr>
         @endforeach
@@ -215,6 +215,23 @@
             </span>
         </div>
     </div>
+
+    @if ($fsid && ($sft = \App\Models\FeatureTask::with('feature.campaign')->find($fsid)))
+        <div class="overlay" id="overlay" wire:key="ov-fsubmit" x-data x-on:mousedown.self="$wire.closeFeatureSubmit()" x-on:keydown.escape.window="$wire.closeFeatureSubmit()">
+            <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="fs-title" wire:submit="saveFeatureSubmit" novalidate>
+                <div class="modal-h"><span class="modal-ico"><x-ic name="send" /></span>
+                    <div style="flex:1;min-width:0"><h3 id="fs-title" style="padding-top:0">Submit for review</h3><div class="small muted">{{ $sft->name }}{{ $sft->due_date ? ' · due '.$sft->due_date->format('d/m/y') : '' }}</div></div>
+                    <x-ib icon="x" tip="Close" wire:click="closeFeatureSubmit" /></div>
+                <div class="fgrid">
+                    <div class="note full"><x-ic name="info" /><span>The task goes to review. {{ \App\Models\User::whereIn('id', \App\Support\FeatureTaskFlow::reviewers($sft))->pluck('name')->implode(', ') ?: 'The campaign team' }} {{ count(\App\Support\FeatureTaskFlow::reviewers($sft)) === 1 ? 'is' : 'are' }} told to review it.</span></div>
+                    <div class="full"><label for="fs-note">What was delivered? <b class="req">*</b></label><textarea class="input" id="fs-note" rows="3" maxlength="1000" wire:model="fs.note" placeholder="e.g. Artwork finished, files in the shared folder" autofocus></textarea></div>
+                    <div class="full"><label for="fs-links">Links (optional)</label><textarea class="input" id="fs-links" rows="3" wire:model="fs.links" placeholder="One link per line, e.g. https://www.figma.com/file/..."></textarea><div class="xs muted" style="margin-top:4px">A Figma file, shared folder or test page.</div></div>
+                </div>
+                @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
+                <div class="modal-f"><button type="button" class="btn sec" wire:click="closeFeatureSubmit">Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="send" />Submit for review</button></div>
+            </form>
+        </div>
+    @endif
 
     @include('livewire.partials.task-modals')
 </section>

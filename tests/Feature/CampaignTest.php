@@ -290,6 +290,17 @@ class CampaignTest extends TestCase
         Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->assertSee($c->features()->firstOrFail()->name)->assertDontSee('No features yet');   // and the feature they hold a task in is on the grid
 
         $syndy = $this->user('syndy');
+        // the person holding the task submits it from the Tasks pop-up of the campaign: what was delivered + links
+        $task = \App\Models\FeatureTask::where('assignee_id', $gary->id)->firstOrFail();
+        $this->actingAs($gary);
+        Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $task->campaign_feature_id)
+            ->call('askFeatureReason', $task->id, 'submit')->assertSet('f.rmode', 'submit')->assertSee('What was delivered?')->assertSee('Links (optional)')
+            ->call('confirmFeatureReason')->assertSet('err', 'Say what was delivered, in 5 to 1000 characters.')
+            ->set('f.reason', 'Wheel checked, notes in the folder')->set('f.links', 'not a link')->call('confirmFeatureReason')->assertSee('must start with http')
+            ->set('f.links', 'https://example.com/wheel')->call('confirmFeatureReason')->assertSet('f.rid', null);
+        $this->assertSame('In review', $task->fresh()->status);
+        $this->assertSame(['https://example.com/wheel'], $task->fresh()->submit_links);
+
         $this->actingAs($syndy)->get(route('campaign', $c))->assertNotFound();
         $c->members()->create(['user_id' => $syndy->id, 'role' => 'member']);
         $this->actingAs($syndy)->get(route('campaign', $c))->assertOk();   // a Member sees the campaign

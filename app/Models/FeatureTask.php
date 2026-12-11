@@ -9,11 +9,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /** One to-do inside a campaign feature (e.g. "Design the wheel artwork" under Lucky Spin). */
 class FeatureTask extends Model
 {
-    protected $fillable = ['campaign_feature_id', 'name', 'description', 'assignee_id', 'due_date', 'status', 'submitted_at', 'rework_count', 'return_note', 'done_at', 'done_by', 'created_by'];
+    protected $fillable = ['campaign_feature_id', 'name', 'description', 'assignee_id', 'due_date', 'status', 'submitted_at', 'rework_count', 'return_note', 'submit_note', 'submit_links', 'done_at', 'done_by', 'created_by'];
 
     protected function casts(): array
     {
-        return ['due_date' => 'date', 'done_at' => 'datetime', 'submitted_at' => 'datetime'];
+        return ['due_date' => 'date', 'done_at' => 'datetime', 'submitted_at' => 'datetime', 'submit_links' => 'array'];
     }
 
     public function feature(): BelongsTo

@@ -1105,14 +1105,6 @@ class CampaignPage extends Component
         }
     }
 
-    public function submitFeatureTask(int $id): void
-    {
-        $t = $this->featureTaskFor($id);
-        if ($t && \App\Support\FeatureTaskFlow::submit($t, $this->me)) {
-            $this->afterChange();
-        }
-    }
-
     public function acceptFeatureTask(int $id): void
     {
         $t = $this->featureTaskFor($id);
@@ -1128,10 +1120,11 @@ class CampaignPage extends Component
         $ok = $t && match ($mode) {
             'return' => \App\Support\FeatureTaskFlow::canReview($t, $this->me, $this->canManage()),
             'reopen' => \App\Support\FeatureTaskFlow::canReopen($t, $this->me, $this->canManage()),
+            'submit' => \App\Support\FeatureTaskFlow::canSubmit($t, $this->me),
             default => false,
         };
         if ($ok) {
-            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => ''];
+            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => ''];
             $this->err = null;
         }
     }
@@ -1148,14 +1141,26 @@ class CampaignPage extends Component
         if (! $t) {
             return;
         }
+        $mode = $this->f['rmode'] ?? '';
         if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
-            $this->err = 'Write the reason in 5 to 1000 characters.';
+            $this->err = $mode === 'submit' ? 'Say what was delivered, in 5 to 1000 characters.' : 'Write the reason in 5 to 1000 characters.';
 
             return;
         }
-        $done = ($this->f['rmode'] ?? '') === 'reopen'
-            ? \App\Support\FeatureTaskFlow::reopen($t, $this->me, $reason, $this->canManage())
-            : \App\Support\FeatureTaskFlow::sendBack($t, $this->me, $reason, $this->canManage());
+        $done = false;
+        if ($mode === 'submit') {
+            $links = \App\Support\FeatureTaskFlow::readLinks((string) ($this->f['links'] ?? ''));
+            if (is_string($links)) {
+                $this->err = $links;
+
+                return;
+            }
+            $done = \App\Support\FeatureTaskFlow::submit($t, $this->me, $reason, $links);
+        } else {
+            $done = $mode === 'reopen'
+                ? \App\Support\FeatureTaskFlow::reopen($t, $this->me, $reason, $this->canManage())
+                : \App\Support\FeatureTaskFlow::sendBack($t, $this->me, $reason, $this->canManage());
+        }
         $this->cancelFeatureTaskEdit();
         if ($done) {
             $this->afterChange();

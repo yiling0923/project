@@ -54,15 +54,26 @@ class FeatureTaskFlow
         return true;
     }
 
-    public static function submit(FeatureTask $t, User $u): bool
+    /** "One link per line" → the links, or a message when one is not a web address. */
+    public static function readLinks(string $text): array|string
     {
-        if (! self::live($t) || ! self::canSubmit($t, $u)) {
+        $links = collect(preg_split('/\n+/', $text))->map(fn ($x) => trim($x))->filter()->values();
+        $bad = $links->first(fn ($u) => ! preg_match('/^https?:\/\/\S+$/i', $u));
+
+        return $bad ? "This link must start with http:// or https:// : {$bad}" : $links->all();
+    }
+
+    /** Submit for review with what was delivered (required) and links (optional), like a project task. */
+    public static function submit(FeatureTask $t, User $u, string $note, array $links = []): bool
+    {
+        $note = trim($note);
+        if (! self::live($t) || ! self::canSubmit($t, $u) || mb_strlen($note) < 5) {
             return false;
         }
-        $t->update(['status' => TaskStatus::InReview->value, 'submitted_at' => now()]);
-        self::log($t, $u, 'Feature task submitted');
+        $t->update(['status' => TaskStatus::InReview->value, 'submitted_at' => now(), 'submit_note' => $note, 'submit_links' => $links ?: null]);
+        self::log($t, $u, 'Feature task submitted', $note);
         [$c, $sub] = self::where($t);
-        Notify::send(self::reviewers($t), 'act', $u->name.' submitted a task for review: '.$t->name, $sub, 'campaign', $c->id, $u);
+        Notify::send(self::reviewers($t), 'act', $u->name.' submitted a task for review: '.$t->name, $note.' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }

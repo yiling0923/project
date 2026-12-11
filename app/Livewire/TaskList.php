@@ -239,13 +239,57 @@ class TaskList extends Component
         }
     }
 
-    public function submitFeatureTask(int $id): void
+    /** Submit a feature task: the same pop-up as a project task (what was delivered, links). */
+    public ?int $fsid = null;
+    public array $fs = ['note' => '', 'links' => ''];
+    public string $fserr = '';
+
+    public function openFeatureSubmit(int $id): void
     {
         $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find($id);
-        if ($t && FeatureTaskFlow::submit($t, $this->me)) {
-            $this->refreshFromOther();
+        if ($t && FeatureTaskFlow::canSubmit($t, $this->me) && $t->feature->campaign->isLive()) {
+            $this->fsid = $id;
+            $this->fs = ['note' => '', 'links' => ''];
+            $this->fserr = '';
+        }
+    }
+
+    public function closeFeatureSubmit(): void
+    {
+        $this->fsid = null;
+        $this->fserr = '';
+    }
+
+    public function saveFeatureSubmit(): void
+    {
+        $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find((int) $this->fsid);
+        if (! $t) {
+            $this->closeFeatureSubmit();
+
+            return;
+        }
+        $note = trim($this->fs['note'] ?? '');
+        if (mb_strlen($note) < 5) {
+            $this->fserr = 'Please say a little more about what was delivered.';
+
+            return;
+        }
+        if (mb_strlen($note) > 1000) {
+            $this->fserr = 'Use at most 1000 characters for what was delivered.';
+
+            return;
+        }
+        $links = FeatureTaskFlow::readLinks((string) ($this->fs['links'] ?? ''));
+        if (is_string($links)) {
+            $this->fserr = $links;
+
+            return;
+        }
+        if (FeatureTaskFlow::submit($t, $this->me, $note, $links)) {
             $this->dispatch('toast', message: 'Submitted for review', icon: 'send');
         }
+        $this->closeFeatureSubmit();
+        $this->refreshFromOther();
     }
 
     #[Computed]
@@ -294,7 +338,7 @@ class TaskList extends Component
     #[On('live-sync')]
     public function liveSync(): void
     {
-        if ($this->modal !== null) {
+        if ($this->modal !== null || $this->fsid !== null) {
             $this->skipRender();
 
             return;
