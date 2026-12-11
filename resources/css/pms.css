@@ -2516,3 +2516,8 @@ form.modal.ftk>.ftk-add{padding:6px 8px;margin:0 -8px}
 .ftk .ftk-r .ftk-who{flex:0 0 190px;max-width:190px;margin:0}
 .ftk .ftk-r .ftk-wn{flex:0 0 190px;max-width:190px}
 .ftk .ftk-r .ftk-who .cs-s{display:none}
+/* list footer (1-2 of 2, rows per page, pages): slimmer on every list (owner 2026-12-11) */
+.pager{padding:6px 18px;gap:8px 12px}
+.pager .pgn{min-width:28px;height:28px;font-size:12.5px}
+label.pgs .cs-b{height:28px}
+@media(max-width:480px){.pager{padding:6px 12px}}

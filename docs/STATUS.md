@@ -471,3 +471,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Feature tasks pop-up: assignee on the same line as the task
 - Each task row is now one line: tick · name and description · assignee picker (190px) · due date · edit · remove. The picker used to sit on its own line under the description. No migration.
+
+## 2026-12-11 — List footer (pager): slimmer on every list
+- The footer under each list ("1–2 of 2", Rows per page, page buttons) had too much space. Padding 12px → 6px, page buttons 34 → 28px, rows-per-page box 30 → 28px. Applies to every list that uses the pager. CSS only, no migration.
