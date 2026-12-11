@@ -237,7 +237,7 @@ class TaskList extends Component
         }
         $t->update(['done_at' => now(), 'done_by' => $this->me->id]);
         WorkLog::record($c, $this->me, 'Feature task done', "{$t->feature->name} · {$t->name}");
-        Notify::send($t->created_by, 'info', $this->me->name.' finished a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
+        Notify::send(array_unique([$t->created_by, ...$c->leadIds()]), 'info', $this->me->name.' finished a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
         $this->refreshFromOther();
         $this->dispatch('toast', message: 'Task done', icon: 'check');
     }

@@ -44,6 +44,12 @@ class Campaign extends Model
     }
 
     /** Automatic "All features live": there is at least one brand task and every one is Live (owner 2026-12-10, replaces the Finish features button). */
+    /** The campaign's PM and PIC: they hear when a feature task is finished or reopened. */
+    public function leadIds(): array
+    {
+        return $this->members->whereIn('role', ['pm', 'pic'])->pluck('user_id')->unique()->values()->all();
+    }
+
     public function allFeaturesLive(): bool
     {
         return $this->rollouts->isNotEmpty() && $this->rollouts->every(fn ($r) => $r->stage === 'Live');

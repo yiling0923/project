@@ -258,6 +258,8 @@ class MyTasksTest extends TestCase
         $mine = $fe->tasks()->create(['name' => 'Design the wheel artwork', 'assignee_id' => $me->id, 'due_date' => '2027-01-05', 'created_by' => $giver->id]);
         $other = $fe->tasks()->create(['name' => 'Someone elses job', 'assignee_id' => $this->user('tang')->id]);
 
+        $pic = $this->user('joe.ho');
+        $c->members()->firstOrCreate(['user_id' => $pic->id, 'role' => 'pic']);
         $this->actingAs($me);
         Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => ''])
             ->assertSee('Design the wheel artwork')->assertSee('Campaign')->assertDontSee('Someone elses job')
@@ -265,6 +267,7 @@ class MyTasksTest extends TestCase
             ->call('setTab', 'done')->assertSee('Design the wheel artwork')->assertSee('Done');
         $this->assertNotNull($mine->fresh()->done_at);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the giver is told
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the campaign's PIC is told too
         $this->assertNull($other->fresh()->done_at);   // only the assignee can tick it here
     }
 }
