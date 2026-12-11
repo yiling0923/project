@@ -2553,3 +2553,7 @@ tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-we
 
 /* New project / campaign pop-up: the scrolling body clipped the focus ring on the left; give every side the same room and cancel it with a margin so fields stay aligned (owner 2026-12-11) */
 .modal.xl .np-body{padding:4px 6px 4px 4px;margin:-4px -6px -4px -4px}
+
+/* Every pop-up form: the scrolling area gets the same room on all four sides for the focus ring (it was 2px left / 4px right, so the left edge was cut), cancelled by a margin so fields do not move (owner 2026-12-11) */
+form.modal>.fgrid{padding:4px;margin:-4px}
+form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}

@@ -542,3 +542,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — New project pop-up: focus ring no longer clipped on the left
 - The scrolling form body cut the left side of the focus ring on the first field. It now has equal padding on all sides, cancelled by a negative margin, so the fields keep their place. CSS only, no migration.
+
+## 2026-12-11 — All pop-up forms: focus ring has equal room on every side
+- The scrolling form area in every pop-up (`form.modal>.fgrid`) had 2px left / 4px right, so the left edge of a focused field (e.g. the "Reason for the change" box) was cut. It now has 4px on all sides, cancelled by a margin, so fields keep their place. CSS only, no migration.
