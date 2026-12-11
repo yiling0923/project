@@ -2697,3 +2697,22 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .cgrid th.corner{font-size:10.5px;font-weight:600}
 .cgrid .brand{font-size:13px;font-weight:600}
 .cgrid .fn b{font-size:13px;font-weight:600}
+/* Access Roles: one table at a time with tabs, search, "only changes", changed cells framed (owner 2026-12-11, option B) */
+.ar-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--line2)}
+.ar-bar .tabs{border:0;padding:0;gap:22px}
+.ar-sp{flex:1}
+.ar-bar .search{height:30px;max-width:260px;flex:0 1 260px;margin:8px 0}
+.ar-bar .btn{margin:8px 0}
+.ar-chg{cursor:pointer;gap:6px}.ar-chg.on{background:var(--blue-xl);border-color:#9cc1f7;color:var(--blue-t)}
+.ar-main .tbl.ar th{padding:8px 8px;text-align:center}
+.ar-main .tbl.ar th:first-child{text-align:left}
+.ar-rh{display:flex;flex-direction:column;align-items:center;gap:1px;margin:0 auto;border:0;background:none;font:inherit;color:inherit;cursor:pointer;text-transform:uppercase}
+.ar-rh b{font-size:10.5px;font-weight:700;letter-spacing:.05em}
+.ar-rh small{font-size:10.5px;font-weight:600;color:var(--blue);text-transform:none;letter-spacing:0}
+.tbl.ar th.hl,.tbl.ar td.hl{background:#f0f6ff}
+.tbl.ar td.chg{box-shadow:inset 0 0 0 1.5px #8fb4ee;border-radius:8px}
+.tbl.ar td{padding-top:6px;padding-bottom:6px}
+.ar-none{text-align:center;color:var(--muted);padding:22px!important}
+.ar-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 16px;border-top:1px solid var(--line2);color:var(--muted);font-size:11.5px;align-items:center}
+.ar-legend .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--blue);margin-right:4px}
+@media(min-width:761px){.tbl.ar td:first-child,.tbl.ar th:first-child{position:sticky;left:0;z-index:1;background:#fff}.tbl.ar th:first-child{background:#f7faff}.tbl.ar tr.ar-g td{background:#f7faff}}

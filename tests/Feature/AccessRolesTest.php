@@ -30,14 +30,15 @@ class AccessRolesTest extends TestCase
     public function test_only_system_admin_opens_it_by_default(): void
     {
         $this->actingAs($this->user('tang'))->get('/access-roles')->assertOk()
-            ->assertSee('Page access')->assertSee('Actions')->assertSee('Switch accounts on / off and reset passwords')->assertSee('Team lead');   // role renamed (2026-11-24)
+            ->assertSee('Pages')->assertSee('Actions')->assertSee('Team lead');
+        $this->get('/access-roles?tab=actions')->assertSee('Switch accounts on / off and reset passwords');   // role renamed (2026-11-24)
         $this->actingAs($this->user('leon.ong'))->get('/access-roles')->assertForbidden();
         $this->actingAs($this->user('gary'))->get('/access-roles')->assertForbidden();
     }
 
     public function test_actions_table_shows_the_locked_client_right(): void
     {
-        $this->actingAs($this->user('tang'))->get('/access-roles')->assertOk()
+        $this->actingAs($this->user('tang'))->get('/access-roles?tab=actions')->assertOk()
             ->assertSee('See own brands, test and update requirements')
             ->assertSee('Built in for client accounts. To stop one client, set it Inactive on the Clients page')
             ->assertSee('Not for client accounts');
@@ -114,8 +115,23 @@ class AccessRolesTest extends TestCase
     public function test_phone_cards(): void
     {
         $this->actingAs($this->user('tang'));
-        $html = Livewire::test(AccessRoles::class)->html();
-        $rows = count(config('pms.perms')) + count(config('pms.client_perms')) + count(collect(config('pms.nav'))->flatMap(fn ($g) => $g[1]));
-        $this->assertSame($rows, substr_count($html, '<td class="mc"'));
+        $pages = substr_count(Livewire::test(AccessRoles::class)->html(), '<td class="mc"');
+        $acts = substr_count(Livewire::test(AccessRoles::class)->set('tab', 'actions')->html(), '<td class="mc"');
+        $this->assertSame(count(collect(config('pms.nav'))->flatMap(fn ($g) => $g[1])), $pages);
+        $this->assertSame(count(config('pms.perms')) + count(config('pms.client_perms')), $acts);
+    }
+
+    public function test_changed_cells_search_and_only_changes(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $c = Livewire::test(AccessRoles::class)->set('tab', 'actions');
+        $this->assertFalse($c->instance()->actionChanged('head', 'emp'));
+        $c->call('setLevel', 'head', 'emp', '0');
+        $this->assertTrue($c->instance()->actionChanged('head', 'emp'));
+        $c->set('changed', true)->assertSee('Add and edit employees')->assertDontSee('Import employees (CSV)');
+        $c->set('changed', false)->set('q', 'import')->assertSee('Import employees (CSV)')->assertDontSee('Add and edit employees');
+        $c->call('focusRole', 'staff')->assertSet('focus', 'staff')->call('focusRole', 'staff')->assertSet('focus', null);
+        $c->set('tab', 'pages')->call('togglePage', 'staff', 'clients', true);
+        $this->assertTrue($c->instance()->pageChanged('staff', 'clients'));
     }
 }

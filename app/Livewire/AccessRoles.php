@@ -22,6 +22,18 @@ use Livewire\Component;
  */
 class AccessRoles extends Component
 {
+    /** Which table is shown: pages | actions (owner 2026-12-11: one table at a time, tabs). */
+    #[\Livewire\Attributes\Url(as: 'tab')]
+    public string $tab = 'pages';
+
+    /** Search box and "only what differs from the default". */
+    public string $q = '';
+
+    public bool $changed = false;
+
+    /** The role column that is highlighted (click its name). */
+    public ?string $focus = null;
+
     /** Open confirm popup: reset-pages | reset-actions */
     public ?string $modal = null;
 
@@ -56,6 +68,26 @@ class AccessRoles extends Component
     public function access(): array
     {
         return Role::with('permissions:id,key')->get()->mapWithKeys(fn (Role $r) => [$r->key => $r->permissions->pluck('key')->all()])->all();
+    }
+
+    public function focusRole(string $key): void
+    {
+        $this->focus = $this->focus === $key ? null : $key;
+    }
+
+    /** Is this page switch different from the built-in default? */
+    public function pageChanged(string $role, string $page): bool
+    {
+        if ($role === 'sysadmin' || in_array($page, config('pms.always_pages'), true)) {
+            return false;
+        }
+
+        return $this->hasPage($role, $page) !== in_array($page, config("pms.page_defaults.{$role}", ['overview']), true);
+    }
+
+    public function actionChanged(string $role, string $key): bool
+    {
+        return $role !== 'sysadmin' && Access::level($role, $key) !== Access::defaultLevel($role, $key);
     }
 
     public function hasPage(string $role, string $page): bool

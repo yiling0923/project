@@ -23,6 +23,20 @@ class Access
         return config("pms.perm_levels.$kind", []);
     }
 
+    /** The built-in level of an action for a role (what "Reset to default" goes back to). */
+    public static function defaultLevel(?string $roleKey, string $key): int|string
+    {
+        $def = self::def($key);
+        if ($roleKey === 'sysadmin') {
+            return 1;
+        }
+        if (! $def || ! $roleKey) {
+            return 0;
+        }
+
+        return self::normalize($def[4][$roleKey] ?? (in_array($def[3], ['time', 'see'], true) ? 'own' : 0));
+    }
+
     public static function level(?string $roleKey, string $key): int|string
     {
         if ($roleKey === 'sysadmin') {

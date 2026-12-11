@@ -33,47 +33,61 @@
     $acols = $cols + ($client ? 1 : 0);
     $na = fn ($tip) => '<span class="xs muted" data-tip="'.e($tip).'">–</span>';
 @endphp
+@php
+    $tab = $this->tab === 'actions' ? 'actions' : 'pages';
+    $q = mb_strtolower(trim($this->q));
+    $match = fn ($label, $group) => $q === '' || str_contains(mb_strtolower($label.' '.$group), $q);
+    $pageRows = collect($this->pages)->filter(fn ($x) => $match($x[2], $x[0]))
+        ->filter(fn ($x) => ! $this->changed || $roles->contains(fn ($r) => $this->pageChanged($r->key, $x[1])))->values();
+    $actRows = collect(config('pms.perms'))->filter(fn ($x) => $match($x[2], $x[1]))
+        ->filter(fn ($x) => ! $this->changed || $roles->contains(fn ($r) => $this->actionChanged($r->key, $x[0])))->values();
+    $nPages = count($this->pages); $nActs = count(config('pms.perms'));
+    $count = fn ($r) => $tab === 'pages'
+        ? collect($this->pages)->filter(fn ($x) => $this->hasPage($r->key, $x[1]))->count().'/'.$nPages
+        : collect(config('pms.perms'))->filter(fn ($x) => Access::level($r->key, $x[0]) !== 0)->count().'/'.$nActs;
+    $hl = fn ($k) => $this->focus === $k ? ' hl' : '';
+@endphp
 <div>
-
-    <div class="ar-cards">
-        @foreach ($roles->concat(array_filter([$this->clientRole])) as $r)
-            <div class="card ar-card"><div class="ar-h"><b>{{ $r->name }}</b>@if ($r->key === 'sysadmin')<span class="muted" data-tip="Built in, cannot be changed"><x-ic name="lock" /></span>@endif</div>
-                <div class="xs muted">{{ $info[$r->key] ?? '' }}</div><div class="xs"><b>{{ $r->users_count }}</b> {{ $r->users_count === 1 ? 'account' : 'accounts' }}</div></div>
-        @endforeach
-    </div>
-
-    <section class="card">
-        <div class="ar-sec"><div class="sh"><div><h3>Page access</h3><div class="small muted">Which menu pages each role can open</div></div>
-            @if ($edit)<div class="sh-r"><button type="button" class="btn sm sec" wire:click="askReset('pages')"><x-ic name="rotate-ccw" />Reset to default</button></div>@endif</div></div>
-        <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>Page</th>@foreach ($roles as $r)<th class="c">{{ $r->name }}</th>@endforeach</tr></thead><tbody>
-            @foreach ($this->pages as [$g, $page, $label])
+    <section class="card ar-main">
+        <div class="ar-bar">
+            <div class="tabs">
+                <button type="button" class="tab {{ $tab === 'pages' ? 'on' : '' }}" wire:click="$set('tab', 'pages')">Pages <span class="n">{{ $nPages }}</span></button>
+                <button type="button" class="tab {{ $tab === 'actions' ? 'on' : '' }}" wire:click="$set('tab', 'actions')">Actions <span class="n">{{ $nActs }}</span></button>
+            </div>
+            <span class="ar-sp"></span>
+            <div class="search"><x-ic name="search" /><input type="search" placeholder="Search page or action" wire:model.live.debounce.250ms="q" aria-label="Search page or action"></div>
+            <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
+            @if ($edit)<button type="button" class="btn sm sec" wire:click="askReset('{{ $tab }}')"><x-ic name="rotate-ccw" />Reset to default</button>@endif
+        </div>
+        <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>{{ $tab === 'pages' ? 'Page' : 'Action' }}</th>
+            @foreach ($roles as $r)<th class="c{{ $hl($r->key) }}"><button type="button" class="ar-rh" wire:click="focusRole('{{ $r->key }}')" data-tip="{{ $r->users_count }} {{ $r->users_count === 1 ? 'account' : 'accounts' }}{{ ($info[$r->key] ?? '') ? ' · '.$info[$r->key] : '' }} · click to highlight"><b>{{ $r->name }}</b><small>{{ $r->key === 'sysadmin' ? 'fixed' : $count($r) }}</small></button></th>@endforeach
+            @if ($tab === 'actions' && $client)<th class="c"><span class="ar-rh"><b>{{ $client->name }}</b><small>portal</small></span></th>@endif</tr></thead><tbody>
+        @if ($tab === 'pages')
+            @forelse ($pageRows as [$g, $page, $label])
                 @if ($g !== $grp)@php $grp = $g; @endphp<tr class="ar-g"><td colspan="{{ $cols }}">{{ $g }}</td></tr>@endif
                 <tr class="mrow" wire:key="pa-{{ $page }}"><td>{{ $label }}</td>
-                    @foreach ($roles as $r)<td class="c">{!! $pageSwitch($r, $page, $label) !!}</td>@endforeach
+                    @foreach ($roles as $r)<td class="c{{ $hl($r->key) }} {{ $this->pageChanged($r->key, $page) ? 'chg' : '' }}">{!! $pageSwitch($r, $page, $label) !!}</td>@endforeach
                     <td class="mc" colspan="{{ $cols }}"><div class="mc-top"><span class="mc-t"><b>{{ $label }}</b><small>{{ $g }}</small></span></div>
                         <div class="ar-mgrid">@foreach ($roles as $r)<div class="ar-mi"><span>{{ $r->name }}</span>{!! $pageSwitch($r, $page, $label) !!}</div>@endforeach</div></td>
                 </tr>
-            @endforeach
-        </tbody></table></div>
-        <p class="xs muted ar-foot">Clients do not use the staff menu: they only see the requirements forms shared with them.</p>
-    </section>
-
-    <section class="card">
-        <div class="ar-sec"><div class="sh"><div><h3>Actions</h3><div class="small muted">What each role can do · switch any of them</div></div>
-            @if ($edit)<div class="sh-r"><button type="button" class="btn sm sec" wire:click="askReset('actions')"><x-ic name="rotate-ccw" />Reset to default</button></div>@endif</div></div>
-        <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>Action</th>@foreach ($roles as $r)<th class="c">{{ $r->name }}</th>@endforeach @if ($client)<th class="c">{{ $client->name }}</th>@endif</tr></thead><tbody>
-            @foreach (config('pms.perms') as $p)
+            @empty
+                <tr><td colspan="{{ $cols }}" class="ar-none">{{ $this->changed ? 'Nothing differs from the default.' : 'No page matches your search.' }}</td></tr>
+            @endforelse
+        @else
+            @forelse ($actRows as $p)
                 @if ($p[1] !== $grp2)@php $grp2 = $p[1]; @endphp<tr class="ar-g"><td colspan="{{ $acols }}">{{ $p[1] }}</td></tr>@endif
                 <tr class="mrow" wire:key="ap-{{ $p[0] }}"><td>{{ $p[2] }}</td>
-                    @foreach ($roles as $r)<td class="c">{!! $levelChip($r, $p) !!}</td>@endforeach
+                    @foreach ($roles as $r)<td class="c{{ $hl($r->key) }} {{ $this->actionChanged($r->key, $p[0]) ? 'chg' : '' }}">{!! $levelChip($r, $p) !!}</td>@endforeach
                     @if ($client)<td class="c">{!! $na('Not for client accounts') !!}</td>@endif
                     <td class="mc" colspan="{{ $acols }}"><div class="mc-top"><span class="mc-t"><b>{{ $p[2] }}</b><small>{{ $p[1] }}</small></span></div>
                         <div class="ar-mgrid">@foreach ($roles as $r)<div class="ar-mi"><span>{{ $r->name }}</span>{!! $levelChip($r, $p) !!}</div>@endforeach</div></td>
                 </tr>
-            @endforeach
-            {{-- Client rights: built in, always on for client accounts, never for staff (staff cannot open the client portal) --}}
-            @if ($client)
-                @foreach (config('pms.client_perms') as [$key, $g, $label])
+            @empty
+                <tr><td colspan="{{ $acols }}" class="ar-none">{{ $this->changed ? 'Nothing differs from the default.' : 'No action matches your search.' }}</td></tr>
+            @endforelse
+            {{-- Client rights: built in, always on for client accounts, never for staff --}}
+            @if ($client && ! $this->changed)
+                @foreach (collect(config('pms.client_perms'))->filter(fn ($x) => $match($x[2], $x[1])) as [$key, $g, $label])
                     @if ($g !== $grp2)@php $grp2 = $g; @endphp<tr class="ar-g"><td colspan="{{ $acols }}">{{ $g }}</td></tr>@endif
                     <tr class="mrow" wire:key="ac-{{ $key }}"><td>{{ $label }}</td>
                         @foreach ($roles as $r)<td class="c">{!! $na('Only for client accounts') !!}</td>@endforeach
@@ -83,8 +97,11 @@
                     </tr>
                 @endforeach
             @endif
+        @endif
         </tbody></table></div>
-        <p class="xs muted ar-foot"><b>Own department</b> = only people or work in their own department. <b>Own time</b> = only their own tasks. Page access still applies: a role without the page cannot use its actions. These rules are also checked on the server.</p>
+        <div class="ar-legend"><span><i class="dot"></i> Blue frame = changed from the default</span>
+            @if ($tab === 'pages')<span>Clients do not use the staff menu: they only see the requirements forms shared with them.</span>
+            @else<span><b>Dept</b> = only their own department · <b>Own</b> = only their own tasks. A role without the page cannot use its actions. Also checked on the server.</span>@endif</div>
     </section>
 
     @if ($modal)
