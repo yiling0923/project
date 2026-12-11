@@ -54,7 +54,8 @@
                 <button type="button" class="tab {{ $tab === 'pages' ? 'on' : '' }}" wire:click="$set('tab', 'pages')">Pages <span class="n">{{ $nPages }}</span></button>
                 <button type="button" class="tab {{ $tab === 'actions' ? 'on' : '' }}" wire:click="$set('tab', 'actions')">Actions <span class="n">{{ $nActs }}</span></button>
             </div>
-            <span class="ar-sp"></span>
+        </div>
+        <div class="ar-tools">
             <div class="search"><x-ic name="search" /><input type="search" placeholder="Search page or action" wire:model.live.debounce.250ms="q" aria-label="Search page or action"></div>
             <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
             @if ($edit)<button type="button" class="btn sm sec" wire:click="askReset('{{ $tab }}')"><x-ic name="rotate-ccw" />Reset to default</button>@endif

@@ -667,3 +667,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Access Roles: shorter footer note
 - The note under the table is now one short legend: "Changed from default" (plus "Dept / Own" on the Actions tab). The long sentences are gone. No migration.
+
+## 2026-12-11 — Access Roles: tabs and tools on separate rows
+- The Pages / Actions tabs are bigger (15px) and sit on their own row; search, Show Only Changes and Reset To Default are on a second row below. No migration.

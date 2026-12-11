@@ -2723,3 +2723,12 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .grid6 .stat.ov-tile .ov-ic svg{width:15px;height:15px}
 #tr-sum .stat.ov-tile{cursor:default}
 .ov-ic.t-sky{background:#e3f4fb;color:#0f7fa6}
+/* Access Roles: tabs on their own row (bigger), tools on a second row (owner 2026-12-11) */
+.ar-bar{display:block;padding:0 16px}
+.ar-bar .tabs{gap:26px;padding:0}
+.ar-bar .tab{font-size:15px;font-weight:600;padding:12px 0 10px}
+.ar-bar .tab .n{font-size:12.5px}
+.ar-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.ar-tools .search{flex:1 1 260px;max-width:none;height:32px;margin:0}
+.ar-tools .btn{margin:0;height:32px}
+.ar-rh{white-space:nowrap}
