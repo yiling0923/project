@@ -2621,3 +2621,6 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .dr-col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .dr-top .dr-act-b{margin-left:auto}
 .overlay.dr~.overlay:not(.dr)>.modal{animation:none}
+.dr-act-b{gap:6px;align-items:center}
+.dr-act-b .icon-btn{width:34px;height:34px;border:1px solid var(--line);background:#fff}
+.dr-act-b .icon-btn.next{background:var(--c);border-color:var(--c);color:#fff}

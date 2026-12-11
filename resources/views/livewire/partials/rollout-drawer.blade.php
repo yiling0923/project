@@ -25,9 +25,9 @@
             @endif
             @if ($mv && ! $isLive)
                 <div class="wc dr-act-b">
-                    @if ($to && ! ($inl && $noTeam))<button type="button" class="btn next" style="--c:{{ RR::COLOR[$to] }}" wire:click="goNext">@if ($noTeam)<x-ic name="user-plus" />Add member @else<x-ic :name="$icn" />{{ $label }}@endif</button>@endif
-                    {{-- Put on hold only while it is In progress, in the same row (user 2026-11-25) --}}@if ($r->stage === 'In progress')<button type="button" class="btn sec" wire:click="openHold"><x-ic name="pause" />Put on hold</button>@endif
-                    @if ($ix > 0 && $r->stage !== 'On hold')<button type="button" class="btn sec" wire:click="stepBack"><x-ic name="undo-2" />Move back</button>@endif
+                    @if ($to && ! ($inl && $noTeam))<x-ib :icon="$noTeam ? 'user-plus' : $icn" :tip="$noTeam ? 'Add member' : $label" class="icon-btn next" style="--c:{{ RR::COLOR[$to] }}" wire:click="goNext" />@endif
+                    {{-- Put on hold only while it is In progress, in the same row (user 2026-11-25) --}}@if ($r->stage === 'In progress')<x-ib icon="pause" tip="Put on hold" wire:click="openHold" />@endif
+                    @if ($ix > 0 && $r->stage !== 'On hold')<x-ib icon="undo-2" tip="Move back" wire:click="stepBack" />@endif
                 </div>
             @endif
             </div>
