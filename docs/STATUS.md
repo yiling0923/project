@@ -465,3 +465,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Campaign Overview: Project Team half width, new "Going Live Soon" card
 - Project Team is now half width (same two-column row as Prerequisites / Requirements). Beside it, a new **Going Live Soon** card lists the next 5 brand tasks to publish (not Live, not On hold, with a publish date): date and time, brand, feature · stage, and a chip (red = late, amber = within 2 days, grey otherwise). "+ N more in Brand tasks" when there are more. No migration, no new data.
+
+## 2026-12-11 — Feature tasks pop-up: slimmer "No tasks yet" box
+- The empty box padding 12px → 7px (one slim line), list margin 0. CSS only, no migration.
