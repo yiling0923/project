@@ -141,6 +141,22 @@ class CampaignTest extends TestCase
         }
     }
 
+    public function test_the_brand_task_drawer_is_filled_in_and_started_on_one_screen(): void
+    {
+        $this->actingAs($this->user('leon.ong'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->where('stage', 'To do')->firstOrFail();
+        $r->people()->detach();
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $r->id);
+        $p->assertSee('rf-desc', false)->assertSee('Save And Start Work');
+        $who = (string) $p->instance()->rollWhoOptions((int) $p->get('rf.pic'))->first()['id'];
+        $p->set('rf.desc', '')->call('saveRollInline', false)->assertSet('rferr', 'Fill in "Description".')
+            ->set('rf.desc', 'Build it and test it')->set('rf.who', [])->call('saveRollInline', true)->assertSet('rferr', 'Fill in "Assign to".')
+            ->call('pickAdd', 'rf.who', $who)->call('saveRollInline', true)->assertSet('rferr', null);
+        $this->assertSame('In progress', $r->fresh()->stage);
+        $this->assertTrue($r->fresh()->people->contains('id', (int) $who));
+    }
+
     public function test_brand_task_steps_need_people_a_test_link_and_a_go_live(): void
     {
         $this->actingAs($this->user('leon.ong'));   // the GM: System Admin does no project work (2026-11-24)

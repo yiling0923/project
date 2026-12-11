@@ -586,3 +586,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — People drop-down: one neat line per person
 - The name no longer wraps ("Leon / Ong"); the position takes the rest of the line and is cut with …; the list is at least 320px wide. CSS + one number in `pms.js`; run `npm run build`. No migration.
+
+## 2026-12-11 — Brand task drawer: fill in everything on one screen
+- The Details card of the brand task drawer is now the form itself (PIC, name, go-live, links, Assign to, description) for people who may edit: **Save**, or **Save And Start Work** in the To do stage. No more "Add Member" button that opens a pop-up. The pop-up code stays for other entry points. `CampaignPage::saveRollInline`, form state `rf`; the save logic is shared (`applyRollForm`). No migration. Test added.

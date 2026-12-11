@@ -64,6 +64,11 @@ class CampaignPage extends Component
     /** Feature tasks pop-up: who each task is assigned to, by task id (the pickers in the rows). */
     public array $ftw = [];
 
+    /** The brand task form inside the drawer (owner 2026-12-11): same fields as the Edit pop-up, saved with one button. */
+    public array $rf = [];
+
+    public ?string $rferr = null;
+
     public string $sort = 'golive';
 
     /** The open brand-task drawer. */
@@ -158,6 +163,9 @@ class CampaignPage extends Component
     protected function afterChange(): void
     {
         unset($this->campaign, $this->rolls, $this->markets, $this->cols, $this->roll);
+        if ($this->rid) {
+            $this->fillRollForm();
+        }
         if ($this->modal === 'ftasks') {
             $this->syncFtw();
         }
@@ -418,6 +426,7 @@ class CampaignPage extends Component
             $this->closeModal();
             $this->rid = $id;
             unset($this->roll);
+            $this->fillRollForm();
         }
     }
 
@@ -559,10 +568,10 @@ class CampaignPage extends Component
     }
 
     /** Who works on it: the people of the PIC's department (whoever is on it now stays while the PIC is the same). */
-    public function rollWhoOptions(): \Illuminate\Support\Collection
+    public function rollWhoOptions(?int $picId = null): \Illuminate\Support\Collection
     {
         $r = $this->roll;
-        $pic = (int) ($this->f['pic'] ?? 0);
+        $pic = $picId ?? (int) ($this->f['pic'] ?? 0);
 
         return WorkPeople::picDeptOptions($pic ?: null, $r && $pic === (int) $r->pic_id ? $r->people->pluck('id')->all() : []);
     }
@@ -602,6 +611,15 @@ class CampaignPage extends Component
         }
     }
 
+    /** A new PIC in the drawer form → their department: drop anyone who is not in it. */
+    public function updatedRf($value, ?string $key = null): void
+    {
+        if ($key === 'pic') {
+            $ok = $this->rollWhoOptions((int) $value)->pluck('id')->map(fn ($i) => (string) $i)->all();
+            $this->rf['who'] = array_values(array_intersect($this->rf['who'] ?? [], $ok));
+        }
+    }
+
     /** Who may edit a brand task (checked on open AND on save, 2026-11-25): PM / PIC, a Designer who may assign, or — to start it — someone who may move it and assign people. */
     private function mayEditRoll(bool $start): bool
     {
@@ -625,27 +643,74 @@ class CampaignPage extends Component
             'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()]);
     }
 
+    /** The pop-up form (kept for the other entry points). */
     public function saveEditRoll(): void
     {
-        $c = $this->campaign;
         $r = $this->roll;
-        if (! $r || ! $c->isLive() || ! $this->mayEditRoll((bool) ($this->f['start'] ?? false))) {
+        if (! $r || ! $this->campaign->isLive() || ! $this->mayEditRoll((bool) ($in['start'] ?? false))) {
             $this->closeModal();
 
             return;
         }
+        $start = (bool) ($in['start'] ?? false);
+        $err = $this->applyRollForm($this->f);
+        if ($err) {
+            $this->err = $err;
+
+            return;
+        }
+        $start ? null : $this->popupDone('Saved');
+    }
+
+    /** The form inside the brand task drawer: everything on one screen, one Save (owner 2026-12-11). */
+    public function saveRollInline(bool $start = false): void
+    {
+        $r = $this->roll;
+        if (! $r || ! $this->campaign->isLive() || ! $this->mayEditRoll($start)) {
+            return;
+        }
+        $this->rferr = $this->applyRollForm($this->rf + ['start' => $start]);
+        if (! $this->rferr) {
+            $this->afterChange();
+            $this->fillRollForm();
+            if (! $start) {
+                $this->dispatch('toast', message: 'Saved', icon: 'check');
+                $this->dispatch('work-changed');
+            }
+        }
+    }
+
+    public function fillRollForm(): void
+    {
+        $r = $this->roll;
+        if (! $r || ! $this->campaign->isLive() || ! $this->mayEditRoll(false)) {
+            $this->rf = [];
+
+            return;
+        }
+        $pics = $this->rollPicOptions();
+        $this->rf = ['pic' => (string) ($r->pic_id ?? ($pics->count() === 1 ? $pics[0]['id'] : '')), 'title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
+            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()];
+        $this->rferr = null;
+    }
+
+    /** Validates and saves a brand task form; returns the error text, or null once saved (and moved on when it started the work). */
+    private function applyRollForm(array $in): ?string
+    {
+        $c = $this->campaign;
+        $r = $this->roll;
         $canAssign = $this->access->canAssign($c);
-        $title = preg_replace('/\s+/', ' ', trim((string) ($this->f['title'] ?? '')));
-        $d = (string) ($this->f['d'] ?? '');
-        $t = (string) ($this->f['t'] ?? '10:00');
-        $staging = trim((string) ($this->f['staging'] ?? ''));
-        $prod = trim((string) ($this->f['prod'] ?? ''));
-        $pic = (int) ($this->f['pic'] ?? 0);
-        $desc = trim((string) ($this->f['desc'] ?? ''));
-        $valid = $this->rollWhoOptions()->pluck('id')->all();   // the PIC's department only (user 2026-11-25)
-        $who = $canAssign ? array_values(array_intersect(array_map('intval', $this->f['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
+        $title = preg_replace('/\s+/', ' ', trim((string) ($in['title'] ?? '')));
+        $d = (string) ($in['d'] ?? '');
+        $t = (string) ($in['t'] ?? '10:00');
+        $staging = trim((string) ($in['staging'] ?? ''));
+        $prod = trim((string) ($in['prod'] ?? ''));
+        $pic = (int) ($in['pic'] ?? 0);
+        $desc = trim((string) ($in['desc'] ?? ''));
+        $valid = $this->rollWhoOptions((int) ($in['pic'] ?? 0))->pluck('id')->all();   // the PIC's department only (user 2026-11-25)
+        $who = $canAssign ? array_values(array_intersect(array_map('intval', $in['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
         $bad = collect([$staging, $prod])->first(fn ($u) => $u !== '' && (! preg_match('#^https?://\S+$#', $u) || mb_strlen($u) > 500));
-        $this->err = match (true) {
+        $err = match (true) {
             $canAssign && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
             $title === '' => 'Fill in "Name the brand uses".',
             mb_strlen($title) > 150 => 'Use at most 150 characters for the name.',
@@ -654,11 +719,11 @@ class CampaignPage extends Component
             $d !== '' && ! $this->isDate($d) => 'Check the go-live date.',
             (bool) $bad => "This link must start with https:// : {$bad}",
             ! $who && ! in_array($r->stage, ['To do', 'On hold'], true) => 'Keep at least one person on it. Work has already started.',
-            ($this->f['start'] ?? false) && ! $who => 'Fill in "Assign to".',
+            ($in['start'] ?? false) && ! $who => 'Fill in "Assign to".',
             default => null,
         };
-        if ($this->err) {
-            return;
+        if ($err) {
+            return $err;
         }
         $pub = $d !== '' ? Carbon::parse($d.' '.(preg_match('/^\d\d:\d\d$/', $t) ? $t : '10:00')) : null;
         $fmt = fn ($x) => $x ? $x->format('d/m/y H:i') : '—';
@@ -689,13 +754,12 @@ class CampaignPage extends Component
         if ($add) {
             Notify::send($add, 'act', 'You were given a brand task', "{$c->name} · {$title} · {$r->brand->label()}", 'roll', $r->id, $this->me);
         }
-        if ($this->f['start'] ?? false) {
+        if ($in['start'] ?? false) {
             $this->afterChange();
             $this->move($this->campaign, $this->campaign->rollouts->firstWhere('id', $r->id), 'In progress');
-
-            return;
         }
-        $this->popupDone('Saved');
+
+        return null;
     }
 
     /** Fill in / update the requirements in a pop-up (owner 2026-12-10); the full page stays for the client's shared link. */

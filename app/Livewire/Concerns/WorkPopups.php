@@ -608,6 +608,13 @@ trait WorkPopups
 
     public function pickAdd(string $field, string $id): void
     {
+        if ($field === 'rf.who' && property_exists($this, 'rf')) {   // the form inside the brand task drawer
+            if ($id !== '' && ! in_array($id, $this->rf['who'] ?? [], true)) {
+                $this->rf['who'][] = $id;
+            }
+
+            return;
+        }
         if (in_array($field, ['pms', 'pics', 'designers', 'members', 'who', 'brands'], true) && $id !== '' && ! in_array($id, $this->f[$field] ?? [], true)) {
             $this->f[$field][] = $id;
         }
@@ -615,6 +622,11 @@ trait WorkPopups
 
     public function pickRemove(string $field, string $id): void
     {
+        if ($field === 'rf.who' && property_exists($this, 'rf')) {
+            $this->rf['who'] = array_values(array_diff($this->rf['who'] ?? [], [$id]));
+
+            return;
+        }
         if (in_array($field, ['pms', 'pics', 'designers', 'members', 'who', 'brands'], true)) {
             $this->f[$field] = array_values(array_diff($this->f[$field] ?? [], [$id]));
         }
