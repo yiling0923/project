@@ -15,6 +15,17 @@ class WorkPeople
 {
     public const PARTNERS = 'Partners · usually the designers';
 
+    /** Ids of the people in the PICs' teams: same group on People › Teams, or reporting to the PIC (the PICs themselves left out). */
+    public static function teamIdsOf(array $picIds): array
+    {
+        $picIds = array_map('intval', $picIds);
+        $teams = \App\Models\TeamMember::whereIn('user_id', $picIds)->pluck('team_id')->unique();
+
+        return \App\Models\TeamMember::whereIn('team_id', $teams)->pluck('user_id')
+            ->merge(\App\Models\Employee::whereIn('reports_to_id', $picIds)->pluck('user_id'))
+            ->unique()->reject(fn ($i) => in_array((int) $i, $picIds, true))->values()->all();
+    }
+
     /** Staff in the mock's order (department, designation, name) plus external partners. */
     public static function everyone(): Collection
     {

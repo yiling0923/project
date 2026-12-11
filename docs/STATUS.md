@@ -580,3 +580,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — New campaign: Team Members is its own step (like New project)
 - The wizard now has 6 steps: Details · Team · Brands · Features · Who gets what · Review. The Team step shows the same picker as New project (PICs' teams, Select All / Clear, search); it is optional and shows a short note when the chosen PICs have no team. Step numbers in the tests moved by one. No migration.
+
+## 2026-12-11 — People & roles pop-up (campaign and project): Members come from the PICs' teams
+- The "Member" button next to all 55 people is gone. Below the list there is now the same Team Members picker as in New project / New campaign: the people of the chosen PICs' teams (same group on People › Teams, or reporting to them), plus anyone already a member, with Select All / Clear. It follows the PIC ticks live. Shared partial `partials/team-picker.blade.php`; helper `WorkPeople::teamIdsOf`. No migration.

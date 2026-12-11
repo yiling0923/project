@@ -13,7 +13,16 @@
     @if ($modal === 'roles')
         <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="cp-title">
             <div class="modal-h"><span class="modal-ico"><x-ic name="user-cog" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">People &amp; roles · {{ $c->name }}</h3></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-            <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles, 'withMembers' => true])</div>
+            <div class="np-body">@include('livewire.partials.roles-picker', ['people' => WorkPeople::everyone(), 'roles' => $roles])
+                <div class="sec-h"><x-ic name="users-round" />Team Members</div>
+                @php
+                    $tIds = collect(\App\Support\WorkPeople::teamIdsOf($roles['pics']))->merge($roles['members'] ?? [])->map(fn ($i) => (string) $i)->unique();
+                    $skip = collect(array_merge($roles['pms'], $roles['pics'], $roles['designers']))->map(fn ($i) => (string) $i);
+                    $tTeam = \App\Support\WorkPeople::everyone()->filter(fn ($u) => $tIds->contains((string) $u->id) && ! $skip->contains((string) $u->id))->values();
+                    $tPics = \App\Support\WorkPeople::everyone()->filter(fn ($u) => in_array((string) $u->id, array_map('strval', $roles['pics']), true))->pluck('name')->implode(', ');
+                @endphp
+                @if ($tTeam->isEmpty())<div class="ov-empty">The PICs have no team members to pick. Choose a PIC above to see their team.</div>
+                @else @include('livewire.partials.team-picker', ['team' => $tTeam, 'picNames' => $tPics, 'model' => 'roles.members']) @endif</div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="button" class="btn" wire:click="saveRoles" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
         </div>
