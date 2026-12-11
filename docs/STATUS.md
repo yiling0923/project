@@ -589,3 +589,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Brand task drawer: fill in everything on one screen
 - The Details card of the brand task drawer is now the form itself (PIC, name, go-live, links, Assign to, description) for people who may edit: **Save**, or **Save And Start Work** in the To do stage. No more "Add Member" button that opens a pop-up. The pop-up code stays for other entry points. `CampaignPage::saveRollInline`, form state `rf`; the save logic is shared (`applyRollForm`). No migration. Test added.
+
+## 2026-12-11 — Brand task drawer form: smaller scale
+- Fields 32px high, 12.5px text, smaller labels, gaps and buttons, same scale as the Tasks pop-up. CSS only, no migration.

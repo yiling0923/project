@@ -2600,3 +2600,17 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .cs-o .cs-tx{align-items:baseline}
 .cs-o .cs-tx b{white-space:nowrap;flex:none;max-width:60%;overflow:hidden;text-overflow:ellipsis}
 .cs-o .cs-tx small{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Brand task drawer form: smaller, same scale as the Tasks pop-up (owner 2026-12-11) */
+.dr-pop .rf{gap:8px 10px}
+.dr-pop .rf label{font-size:11.5px;font-weight:500;margin-bottom:3px}
+.dr-pop .rf .input,.dr-pop .rf .cs-b{height:32px;min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.dr-pop .rf textarea.input{height:auto;min-height:56px;padding:6px 10px;line-height:1.4}
+.dr-pop .rf .cs-b{padding:0 10px}
+.dr-pop .rf .msel{padding:5px 6px;gap:5px;border-radius:8px}
+.dr-pop .rf .msel .cs-b{height:28px;min-height:28px}
+.dr-pop .rf .mchip{font-size:11.5px;padding:2px 8px}
+.dr-pop .rf .note{padding:6px 10px;font-size:12px}
+.dr-pop .rf .xs,.dr-pop .rf .muted.xs{font-size:11px}
+.dr-pop .rf .btn.sm{height:30px;padding:0 12px;font-size:12.5px}
+.dr-pop .dr-card{padding:12px 14px}
