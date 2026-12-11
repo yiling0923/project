@@ -2688,3 +2688,12 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .fl-t .xs{font-size:11.5px}
 .fl-row .tact .icon-btn{width:28px;height:28px}
 .fl-arch{font-size:10.5px;padding:8px 12px 4px}
+/* Whole-system tally (owner 2026-12-11): one type scale for page titles, card titles, tables and buttons */
+.tbl.mst,.tbl.tlt,.tbl.mini,.tbl.cgl{font-size:12.5px}
+.tbl.cgl th,.tbl.mst th,.tbl.tlt th{font-size:10.5px}
+#view .card h3,.cl-name h3{font-size:14px;font-weight:600}
+#view .btn:not(.sm):not(.next){height:32px;font-size:13px;font-weight:500;padding:0 14px}
+.cgrid{font-size:12.5px}
+.cgrid th.corner{font-size:10.5px;font-weight:600}
+.cgrid .brand{font-size:13px;font-weight:600}
+.cgrid .fn b{font-size:13px;font-weight:600}

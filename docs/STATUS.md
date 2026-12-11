@@ -655,3 +655,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Templates: Campaign Features rows match the rest
 - The feature rows still used the old, larger type (name 15px bold, 32px icon, 10px padding). They now use the same scale as the template cards: name 12.5px, note 11.5px, 26px icon, 7px padding, 28px action buttons. CSS only, no migration.
+
+## 2026-12-11 — One type scale across the system
+- Measured the main pages in the browser (page title, card title, table cells, table headers, buttons) and fixed the ones that differed: all page titles 20px; card titles 14px / 600; table cells 12.5px and headers 10.5px (My Tasks, Project Tasks, Campaign list and the campaign grid were 13–13.5px / 12px); buttons 13px, 32px high, weight 500 (Overview and Global Settings were 36px / 600). Card padding still varies by 1–3px between pages (9–16px) and the Access Roles matrix keeps its 11px cells on purpose. CSS only, no migration.
