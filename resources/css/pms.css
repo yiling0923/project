@@ -2550,3 +2550,6 @@ tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-we
 .ftk .ftk-r .ftk-ac{display:flex;justify-content:flex-end;gap:2px;min-width:0}
 .ftk .ftk-r .ftk-n{min-width:0}
 @media(max-width:700px){.ftk .ftk-hd{display:none}.ftk .ftk-r{grid-template-columns:20px 1fr;row-gap:6px}.ftk .ftk-r>*:nth-child(n+3){grid-column:2}.ftk .ftk-r .ftk-ac{justify-content:flex-start}}
+
+/* New project / campaign pop-up: the scrolling body clipped the focus ring on the left; give every side the same room and cancel it with a margin so fields stay aligned (owner 2026-12-11) */
+.modal.xl .np-body{padding:4px 6px 4px 4px;margin:-4px -6px -4px -4px}

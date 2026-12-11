@@ -539,3 +539,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Removed "Finish features" / "Undo features finished" (owner request)
 - Taken out of the project page Actions menu, the Projects list row menu, the bulk bar, and the "Features finished" chip on the project page and list. A project is closed from the Live stage (Close project), so a separate mark is not needed. Campaigns keep the automatic "All features live" chip. Data columns are kept; no migration.
+
+## 2026-12-11 — New project pop-up: focus ring no longer clipped on the left
+- The scrolling form body cut the left side of the focus ring on the first field. It now has equal padding on all sides, cancelled by a negative margin, so the fields keep their place. CSS only, no migration.
