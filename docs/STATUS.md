@@ -574,3 +574,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — New campaign wizard: Team Members grouped by team
 - Two PICs from the same team now show that team once (card title = team, PIC names beside it), each person appears once across all teams, people sit in columns, and every team has "Tick all / Untick all". PHP + CSS, no migration. Test updated.
+
+## 2026-12-11 — New campaign Team Members now uses the same block as New project
+- The campaign wizard shows the same picker as New project: "n of m selected", Select All / Clear, search, person cards with avatar. It lists the union of the chosen PICs' teams, each person once (replaces the per-team cards from earlier today). Saved as campaign members. No migration.

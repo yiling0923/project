@@ -123,14 +123,6 @@ class NewCampaign extends Component
         })->filter(fn ($g) => $g['people']->isNotEmpty())->values();
     }
 
-    /** "Tick all" / "Untick all" for one team. */
-    public function toggleTeamAll(array $ids): void
-    {
-        $ids = array_map('strval', $ids);
-        $now = array_map('strval', $this->roles['members'] ?? []);
-        $this->roles['members'] = array_values(count(array_diff($ids, $now)) ? array_unique(array_merge($now, $ids)) : array_diff($now, $ids));
-    }
-
     #[Computed]
     public function brands(): Collection
     {

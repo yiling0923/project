@@ -20,16 +20,28 @@
                 <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>
                 @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
                 @if ($this->picTeams->isNotEmpty())
+                    @php $team = $this->picTeams->flatMap(fn ($g) => $g['people'])->unique('id')->values(); $picNames = $this->picTeams->flatMap(fn ($g) => $g['pics'])->unique('id')->pluck('name')->implode(', '); @endphp
+                    {{-- same block as New project › Team Members --}}
                     <div class="sec-h"><x-ic name="users-round" />Team Members</div>
-                    <p class="xs muted" style="margin-top:-6px">Optional. Tick the people from your PICs' teams who work on this campaign.</p>
-                    @foreach ($this->picTeams as $g)
-                        @php $gids = $g['people']->pluck('id')->map(fn ($i) => (string) $i)->all(); $gon = count(array_intersect($gids, array_map('strval', $roles['members'] ?? []))); @endphp
-                        <div class="pt-card" wire:key="pt-{{ $g['key'] }}">
-                            <div class="pt-h"><span><b>{{ $g['label'] }}</b><span class="xs muted"> · {{ $g['pics']->pluck('name')->implode(', ') }}</span></span>
-                                <span class="xs muted">{{ $gon }}/{{ count($gids) }} <button type="button" class="link" wire:click="toggleTeamAll(@js($gids))">{{ $gon === count($gids) ? 'Untick all' : 'Tick all' }}</button></span></div>
-                            <div class="pt-list">@foreach ($g['people'] as $u)<label class="pt-p"><input type="checkbox" class="cb" value="{{ $u->id }}" wire:model.live="roles.members"><span>{{ $u->name }}</span></label>@endforeach</div>
+                    <div class="tmg" x-data="{ sel: $wire.entangle('roles.members'), q: '', ids: @js($team->pluck('id')->map(fn ($i) => (string) $i)->all()),
+                            has(id) { return this.sel.includes(id) }, toggle(id) { this.sel = this.has(id) ? this.sel.filter(x => x !== id) : [...this.sel, id] },
+                            all() { this.sel = [...new Set([...this.sel, ...this.ids])] }, none() { this.sel = this.sel.filter(x => ! this.ids.includes(x)) }, n() { return this.ids.filter(i => this.sel.includes(i)).length } }">
+                        <div class="tmg-bar">
+                            <div><b x-text="n() + ' of {{ $team->count() }} selected'"></b><div class="xs muted">Team of {{ $picNames }}. Click a person to add or remove. Optional.</div></div>
+                            <div class="tmg-act"><button type="button" class="btn sm sec" x-on:click="all()"><x-ic name="check" />Select All</button><button type="button" class="btn sm sec" x-on:click="none()"><x-ic name="x" />Clear</button></div>
                         </div>
-                    @endforeach
+                        @if ($team->count() > 8)<div class="search sm"><x-ic name="search" /><input placeholder="Search people" aria-label="Search people" x-model="q" autocomplete="off"></div>@endif
+                        <div class="tmg-grid">
+                            @foreach ($team as $u)
+                                <button type="button" class="tmg-card" :class="{ on: has('{{ $u->id }}') }" :aria-pressed="has('{{ $u->id }}')" data-k="{{ mb_strtolower($u->name.' '.\App\Support\WorkPeople::line($u)) }}"
+                                    x-show="! q || $el.dataset.k.includes(q.toLowerCase().trim())" x-on:click="toggle('{{ $u->id }}')" wire:key="tm-{{ $u->id }}">
+                                    <span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span>
+                                    <span class="tmg-who"><b>{{ $u->name }}</b><small>{{ \App\Support\WorkPeople::line($u) }}</small></span>
+                                    <span class="tmg-k"><x-ic name="check" /></span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
                 @endif
                 <div class="sec-h"><x-ic name="file-text" />Requirements</div>
                 <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
