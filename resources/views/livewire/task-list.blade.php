@@ -33,7 +33,7 @@
     };
 @endphp
 <section class="card tl">
-    <div class="pad" style="padding-bottom:0"><div class="sh"><div><h3>{{ $heading }}</h3>@if ($sub)<div class="small muted">{{ $sub }}</div>@endif</div></div></div>
+    <div class="pad" style="padding-bottom:0"><div class="sh"><div>@if ($heading)<h3>{{ $heading }}</h3>@endif @if ($sub)<div class="small muted">{{ $sub }}</div>@endif</div></div></div>
 
     {{-- quick-filter tabs with live counts --}}
     <div class="tabs">

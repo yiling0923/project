@@ -527,3 +527,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: every box looks the same
 - The box on a campaign task that cannot be submitted (In review / Done) was greyed out by the browser. It is no longer `disabled`: it looks exactly like the others, never ticks when clicked, and the pointer stays plain. No migration.
+
+## 2026-12-11 — My Tasks: the title is shown once
+- The page title "My Tasks" and the card heading "My tasks" were the same words twice. The card now has no heading of its own, only the "N open tasks…" line. (A list with a heading, such as the project's Tasks tab, is unchanged.) No migration.
