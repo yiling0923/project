@@ -698,7 +698,7 @@ class CampaignPage extends Component
             return;
         }
         $this->rf = ['title' => $r->title, 'd' => $r->publish_at?->toDateString() ?? '', 't' => $r->publish_at?->format('H:i') ?? '10:00',
-            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'who' => $r->people->pluck('id')->map(fn ($i) => (string) $i)->all()];
+            'staging' => (string) $r->staging_url, 'prod' => (string) $r->live_url, 'desc' => (string) $r->description, 'charge' => (string) ($r->pic_id ?: ($r->people->first()?->id ?? ($this->campaign->members->where('role', 'pic')->count() === 1 ? $this->campaign->members->firstWhere('role', 'pic')->user_id : '')))];
         $this->rferr = null;
     }
 
@@ -715,12 +715,29 @@ class CampaignPage extends Component
         $prod = trim((string) ($in['prod'] ?? ''));
         $hasPic = array_key_exists('pic', $in);   // the drawer form has no PIC field: the box keeps its PIC
         $pic = (int) ($in['pic'] ?? 0);
+        $hasCharge = array_key_exists('charge', $in);   // the drawer form: one person in charge (owner 2026-12-11)
+        $charge = (int) ($in['charge'] ?? 0);
         $desc = trim((string) ($in['desc'] ?? ''));
         $valid = ($hasPic ? $this->rollWhoOptions($pic) : $this->rollTeamOptions())->pluck('id')->all();   // pop-up: the PIC's department (user 2026-11-25); drawer: the campaign's own team (owner 2026-12-11)
-        $who = $canAssign ? array_values(array_intersect(array_map('intval', $in['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
+        if ($hasCharge) {
+            // the team is the person in charge plus whoever does a task of this box; nobody else is touched
+            $doers = \App\Models\FeatureTask::where('campaign_feature_id', $r->campaign_feature_id)->where(fn ($q) => $q->whereNull('rollout_id')->orWhere('rollout_id', $r->id))->whereNotNull('assignee_id')->pluck('assignee_id')->map(fn ($i) => (int) $i)->all();
+            $who = $r->people->pluck('id')->all();
+            if ($canAssign && $charge && in_array($charge, $valid, true)) {
+                $old = (int) $r->pic_id;
+                if ($old && $old !== $charge && ! in_array($old, $doers, true)) {
+                    $who = array_values(array_diff($who, [$old]));
+                }
+                $who = array_values(array_unique([...$who, $charge]));
+            }
+        } else {
+            $who = $canAssign ? array_values(array_intersect(array_map('intval', $in['who'] ?? []), $valid)) : $r->people->pluck('id')->all();
+        }
         $bad = collect([$staging, $prod])->first(fn ($u) => $u !== '' && (! preg_match('#^https?://\S+$#', $u) || mb_strlen($u) > 500));
         $err = match (true) {
             $canAssign && $hasPic && Rollout::hasPicColumn() && ! $this->rollPicOptions()->contains('id', $pic) => 'Pick the PIC.',
+            $canAssign && $hasCharge && $charge && ! in_array($charge, $valid, true) => 'Pick the person in charge from the campaign team.',
+            $canAssign && $hasCharge && ($in['start'] ?? false) && ! $charge => 'Choose the person in charge.',
             $title === '' => 'Fill in "Name the brand uses".',
             mb_strlen($title) > 150 => 'Use at most 150 characters for the name.',
             $desc === '' => 'Fill in "Description".',
@@ -750,11 +767,14 @@ class CampaignPage extends Component
             $ch[] = $txt;
             RolloutRules::log($r, $this->me, "Team: {$txt}");
         }
+        if ($canAssign && $hasCharge && $charge && $charge !== (int) $r->pic_id) {
+            $ch[] = 'In charge → '.User::find($charge)?->name;
+        }
         if ($canAssign && $hasPic && $pic !== (int) $r->pic_id) {
             $ch[] = 'PIC → '.User::find($pic)?->name;
         }
-        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic, $desc, $hasPic) {
-            $r->update([...($canAssign && $hasPic && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'description' => $desc]);
+        DB::transaction(function () use ($r, $title, $pub, $staging, $prod, $who, $canAssign, $pic, $desc, $hasPic, $hasCharge, $charge) {
+            $r->update([...($canAssign && $hasPic && Rollout::hasPicColumn() ? ['pic_id' => $pic] : []), ...($canAssign && $hasCharge && $charge && Rollout::hasPicColumn() ? ['pic_id' => $charge] : []), 'title' => $title, 'publish_at' => $pub, 'staging_url' => $staging ?: null, 'live_url' => $prod ?: null, 'description' => $desc]);
             $r->people()->sync($who);
         });
         WorkLog::record($c, $this->me, 'Brand task edited', "{$title} · {$r->brand->label()}".($ch ? ' · '.implode(' · ', $ch) : ''));

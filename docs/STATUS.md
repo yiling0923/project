@@ -595,3 +595,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Brand task drawer: no PIC field, "Team" lists only the campaign's own people
 - The drawer form no longer asks for a PIC (the box keeps the one it has) and the field is now called **Team**; it lists only people already on the campaign (PM / PIC / Designer / Member) instead of the PIC's whole department. The old Edit pop-up keeps its PIC + department list. No migration. Test updated.
+
+## 2026-12-11 — Brand task drawer: one "Person in charge"
+- The Team list in the drawer form is now a single **Person in charge** (from the campaign team; saved as the box's PIC and added to its team). The small jobs go to staff as Tasks; whoever gets a task joins the box's team. Changing the person in charge removes the old one from the team unless they hold a task there. Save And Start Work needs the person in charge. No migration. Test updated.

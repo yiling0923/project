@@ -42,7 +42,8 @@
                     <div><label for="rf-t">Go-live time</label><input class="input" id="rf-t" type="time" wire:model="rf.t"></div>
                     <div><label for="rf-stg">Test site link</label><input class="input" id="rf-stg" maxlength="500" placeholder="https://staging…" wire:model="rf.staging"></div>
                     <div><label for="rf-prod">Live site link</label><input class="input" id="rf-prod" maxlength="500" placeholder="https://…" wire:model="rf.prod"></div>
-                    @if ($canA)<div class="full" wire:key="rf-who">@include('livewire.partials.people-pick', ['field' => 'rf.who', 'label' => 'Team', 'req' => false, 'options' => $this->rollTeamOptions(), 'value' => $rf['who'] ?? [], 'add' => 'Add a person…', 'empty' => 'Not assigned yet', 'help' => "People on this campaign. Add more in People & Roles."])</div>@endif
+                    @if ($canA)<div class="full"><label for="rf-charge">Person in charge @if ($r->stage === 'To do')<span class="xs muted">(needed to start)</span>@endif</label><x-pick id="rf-charge" :options="$this->rollTeamOptions()" model="rf.charge" placeholder="Choose a person" />
+                        <div class="xs muted" style="margin-top:3px">From the campaign team. Give the small jobs to staff in Tasks below; whoever gets a task joins this brand's team.</div></div>@endif
                     <div class="full"><label for="rf-desc">Description <b class="req">*</b></label><textarea class="input" id="rf-desc" rows="2" maxlength="2000" placeholder="What this brand task is and what the team must do" wire:model="rf.desc"></textarea></div>
                     @if ($rferr)<div class="err full" role="alert">{{ $rferr }}</div>@endif
                     <div class="full wc"><button type="submit" class="btn sm" wire:loading.attr="disabled" wire:target="saveRollInline"><x-ic name="check" />Save</button>

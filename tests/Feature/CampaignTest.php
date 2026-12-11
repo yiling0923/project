@@ -151,8 +151,9 @@ class CampaignTest extends TestCase
         $p->assertSee('rf-desc', false)->assertSee('Save And Start Work');
         $who = (string) $p->instance()->rollTeamOptions()->first()['id'];
         $p->set('rf.desc', '')->call('saveRollInline', false)->assertSet('rferr', 'Fill in "Description".')
-            ->set('rf.desc', 'Build it and test it')->set('rf.who', [])->call('saveRollInline', true)->assertSet('rferr', 'Fill in "Assign to".')
-            ->call('pickAdd', 'rf.who', $who)->call('saveRollInline', true)->assertSet('rferr', null);
+            ->set('rf.desc', 'Build it and test it')->set('rf.charge', '')->call('saveRollInline', true)->assertSet('rferr', 'Choose the person in charge.')
+            ->set('rf.charge', $who)->call('saveRollInline', true)->assertSet('rferr', null);
+        $this->assertSame((int) $who, (int) $r->fresh()->pic_id);
         $this->assertSame('In progress', $r->fresh()->stage);
         $this->assertTrue($r->fresh()->people->contains('id', (int) $who));
     }
