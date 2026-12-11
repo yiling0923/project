@@ -628,3 +628,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Clients: PIC columns line up across cards
 - Each client card's PIC table sized its own columns, so Username / Sign-in / Last sign-in sat in different places on every card. All cards now use the same fixed column widths (phones keep the card layout). CSS only, no migration.
+
+## 2026-12-11 — Clients: Unlock is an icon button
+- The per-PIC Unlock button is icon-only (name on hover), like the other row actions. No migration, no build needed.

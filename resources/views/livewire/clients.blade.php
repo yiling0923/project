@@ -77,7 +77,7 @@
                         <td class="nowrap">@if ($u->last_login_at){{ $u->last_login_at->format('d/m/y') }}@else<span class="muted">Never</span>@endif</td>
                         @if ($mg)
                             <td><div class="tact">
-                                @if ($u->locked_at)<button type="button" class="btn sm sec" wire:click="unlock({{ $u->id }})"><x-ic name="lock-open" />Unlock</button>@endif
+                                @if ($u->locked_at)<x-ib icon="lock-open" tip="Unlock" wire:click="unlock({{ $u->id }})" />@endif
                                 <x-ib icon="pencil" tip="Edit PIC" wire:click="openPic({{ $c->id }}, {{ $u->id }})" />
                                 <x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />
                                 @if (! $u->is_active && $del)<x-ib icon="trash-2" tip="Remove PIC for good" tone="dng" wire:click="openRemovePic({{ $u->id }})" />@endif
@@ -96,7 +96,7 @@
                             </div>
                             @if ($mg)
                                 <div class="mc-act"><span class="mc-grow"></span>
-                                    @if ($u->locked_at)<button type="button" class="btn sm sec" wire:click="unlock({{ $u->id }})"><x-ic name="lock-open" />Unlock</button>@endif
+                                    @if ($u->locked_at)<x-ib icon="lock-open" tip="Unlock" wire:click="unlock({{ $u->id }})" />@endif
                                     <x-ib icon="pencil" tip="Edit PIC" wire:click="openPic({{ $c->id }}, {{ $u->id }})" />
                                     <x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />
                                     @if (! $u->is_active && $del)<x-ib icon="trash-2" tip="Remove PIC for good" tone="dng" wire:click="openRemovePic({{ $u->id }})" />@endif
