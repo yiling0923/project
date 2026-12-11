@@ -80,7 +80,7 @@ class FeatureTaskFlow
         if (! self::live($t) || ! self::canStart($t, $u)) {
             return false;
         }
-        $t->update(['status' => TaskStatus::InProgress->value]);
+        $t->update(['status' => TaskStatus::InProgress->value, 'started_at' => $t->started_at ?? now()]);
         self::note($t, $u, 'start');
         self::log($t, $u, 'Feature task started');
 
@@ -94,7 +94,7 @@ class FeatureTaskFlow
         if (! self::live($t) || ! self::canUpdate($t, $u) || mb_strlen($note) < 5 || $progress < 0 || $progress > 100) {
             return false;
         }
-        $t->update(['progress' => $progress, 'status' => TaskStatus::InProgress->value]);
+        $t->update(['progress' => $progress, 'status' => TaskStatus::InProgress->value, 'started_at' => $t->started_at ?? now()]);
         self::note($t, $u, 'update', $note, $progress);
         self::log($t, $u, 'Feature task update', "{$progress}% · {$note}");
         [$c, $sub] = self::where($t);
@@ -119,7 +119,7 @@ class FeatureTaskFlow
         if (! self::live($t) || ! self::canSubmit($t, $u) || mb_strlen($note) < 5) {
             return false;
         }
-        $t->update(['status' => TaskStatus::InReview->value, 'progress' => 100, 'submitted_at' => now(), 'submit_note' => $note, 'submit_links' => $links ?: null]);
+        $t->update(self::stopClock($t) + ['status' => TaskStatus::InReview->value, 'progress' => 100, 'submitted_at' => now(), 'submit_note' => $note, 'submit_links' => $links ?: null]);
         self::note($t, $u, 'submit', $note, 100);
         self::log($t, $u, 'Feature task submitted', $note);
         [$c, $sub] = self::where($t);
@@ -244,6 +244,12 @@ class FeatureTaskFlow
         Notify::send($t->assignee_id, $approve ? 'good' : 'warn', $u->name.($approve ? ' approved' : ' rejected').' your extra time: '.$t->name, ($approve ? 'New due date '.$due->format('d/m/y') : 'The due date stays '.$old->format('d/m/y')).' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
+    }
+
+    /** The finished stretch goes into the used time and the clock stops (Submit). */
+    private static function stopClock(FeatureTask $t): array
+    {
+        return ['started_at' => null, 'recorded_minutes' => $t->usedMinutes()];
     }
 
     /** Who has to review: whoever gave the task and the campaign's PM and PIC. */

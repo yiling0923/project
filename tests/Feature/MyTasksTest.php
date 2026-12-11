@@ -307,10 +307,18 @@ class MyTasksTest extends TestCase
         $list()->call('openFeatureModal', $t->id, 'update')->set('fs.pct', 40)->call('saveFeatureModal')->assertSet('fserr', 'Please say a little more about what was done today.')
             ->set('fs.note', 'First draft is ready')->call('saveFeatureModal')->assertSet('fsid', null);
         $this->assertSame(40, $t->fresh()->progress);
+        $this->assertNotNull($t->fresh()->started_at);   // the first update starts the clock
+        \Illuminate\Support\Carbon::setTestNow(now()->next('Monday')->setTime(16, 0));   // a working day later
+        \App\Models\FeatureTask::whereKey($t->id)->update(['started_at' => now()->subHours(2)]);
         $this->assertSame('In progress', $t->fresh()->status);
         $this->assertDatabaseHas('feature_task_updates', ['feature_task_id' => $t->id, 'kind' => 'update', 'progress' => 40]);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'title' => 'Gary updated a task (40%): Design the wheel artwork']);
 
+        $list()->call('openFeatureModal', $t->id, 'submit')->set('fs.note', 'All done and checked')->call('saveFeatureModal');
+        $this->assertNull($t->fresh()->started_at);   // submit stops the clock
+        $this->assertGreaterThan(0, $t->fresh()->recorded_minutes);   // working minutes only
+        \Illuminate\Support\Carbon::setTestNow();
+        \App\Models\FeatureTask::whereKey($t->id)->update(['status' => 'In progress', 'progress' => 40]);   // (back to work for the steps below)
         // flag and problem solved
         $list()->call('openFeatureModal', $t->id, 'flag')->call('saveFeatureModal')->assertSet('fserr', 'Choose a cause.')
             ->set('fs.cat', config('pms.flag_causes')[0])->set('fs.note', 'Waiting for the logo')->call('saveFeatureModal')->assertSet('fsid', null)->call('setTab', 'blocked')->assertSee('Design the wheel artwork');

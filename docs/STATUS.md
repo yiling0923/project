@@ -511,3 +511,7 @@ DB_PASSWORD=
 - **Campaign Tasks pop-up (the reviewer):** Accept / Return / Reopen as before, plus **Approve / Reject the extra time** (an approved extension moves the due date), **Flag** and **Problem solved**; each row shows its progress, 🚩 cause and the extension asked. Flag / Return / Reopen / Submit use the small box under the task (one pop-up at a time).
 - Every step is a line in the task's own history (`feature_task_updates`), goes to the campaign History and sends bell messages (update → info to the reviewers; extension asked → action; flag → warn; approve / reject → the doer). Rules in `FeatureTaskFlow`. Not copied: the time clock ("Time used" shows –).
 - **Migration** `2026_12_11_000003_add_progress_flag_extension_to_feature_tasks`. Tests: 301 of 305 pass (the same 4 date-related failures); `MyTasksTest` has a new test for the buttons.
+
+## 2026-12-11 — Feature tasks: "Time used" (the time clock)
+- The clock of a feature task runs from **Start** (or the first **update**) until **Submit for review**, in working hours only (same `WorkTime` rules as a project task). The My Tasks row shows it in **Time used** ("In progress", "< 0.1 day", "3 days") with the exact time on hover; the View pop-up has a Time used tile. Rework starts the clock again and the stretches add up.
+- **Migration** `2026_12_11_000004_add_time_clock_to_feature_tasks` (`started_at`, `recorded_minutes`). `MyTasksTest` checks the first update starts the clock and Submit stops it.

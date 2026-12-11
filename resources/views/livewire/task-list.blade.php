@@ -115,7 +115,7 @@
                 </td>
                 <td class="nowrap">{{ $ft->created_at?->format('d/m/y') }}</td>
                 <td class="nowrap datec">@if ($ft->due_date)<div class="due {{ $flate ? 'late' : '' }}">{{ $ft->due_date->format('d M Y') }}</div>@if ($fnote)<span class="when {{ $flate ? 'late' : ($fd <= 1 ? 'soon' : '') }}">{{ $fnote }}</span>@endif @else<div class="due">No due date</div>@endif</td>
-                <td class="nowrap">–</td>
+                <td class="nowrap"><span @if ($tt = $ft->timeTip()) data-tip="{{ $tt }}" @endif>{{ $ft->timeUsed() }}</span></td>
                 <td class="pcol"><b>{{ $fpr }}%</b><div class="bar {{ $fpr >= 100 ? 'done' : '' }}"><i style="width:{{ $fpr }}%"></i></div><span class="xs muted">{{ $flast ? $flast->created_at->format('d/m/y H:i') : 'no update yet' }}</span></td>
                 <td><span class="chip {{ $fst->chip() }}">{{ $fst->value }}</span>@if ($fst === \App\Enums\TaskStatus::InReview)<div class="xs muted" style="margin-top:4px">Waiting for the review</div>@endif</td>
                 <td><div class="tact">@include('livewire.partials.feature-task-actions')</div></td>
@@ -245,6 +245,7 @@
                                 <div><span class="k">Given by</span><b>{{ $sft->creator?->name ?? '—' }}</b></div>
                                 <div><span class="k">Due</span><b class="{{ $sft->isLate() ? 'due-red' : '' }}">{{ $sft->due_date?->format('d M Y') ?? 'No due date' }}</b></div>
                                 <div><span class="k">Progress</span><b>{{ (int) $sft->progress }}%</b></div>
+                                <div><span class="k">Time used</span><b>{{ $sft->timeUsed() }}</b></div>
                                 <div><span class="k">Reviewers</span><b>{{ $revNames }}</b></div>
                             </div>
                             @if ($sft->submit_note && in_array($vst, [\App\Enums\TaskStatus::InReview, \App\Enums\TaskStatus::Done], true))
