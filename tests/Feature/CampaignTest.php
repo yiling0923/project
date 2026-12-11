@@ -277,6 +277,8 @@ class CampaignTest extends TestCase
 
         $c->features()->firstOrFail()->tasks()->create(['name' => 'Check the wheel', 'assignee_id' => $gary->id, 'due_date' => '2027-01-05', 'created_by' => $this->user('tang')->id]);
         $this->actingAs($gary)->get(route('campaign', [$c, 'grid']))->assertOk();   // the link in My Tasks works
+        $this->actingAs($gary);
+        Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->assertSee($c->features()->firstOrFail()->name)->assertDontSee('No features yet');   // and the feature they hold a task in is on the grid
 
         $syndy = $this->user('syndy');
         $this->actingAs($syndy)->get(route('campaign', $c))->assertNotFound();

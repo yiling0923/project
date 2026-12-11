@@ -85,7 +85,7 @@
     @endif
 @else
     @php
-        $feats = $c->features->filter(fn ($fe) => $match ? $all->contains(fn ($r) => $r->campaign_feature_id === $fe->id && $match->has($r->id)) : ($a->seesAll($c) || $all->contains('campaign_feature_id', $fe->id)))->values();
+        $feats = $c->features->filter(fn ($fe) => $match ? $all->contains(fn ($r) => $r->campaign_feature_id === $fe->id && $match->has($r->id)) : ($a->seesAll($c) || $all->contains('campaign_feature_id', $fe->id) || $fe->tasks->contains('assignee_id', auth()->id())))->values();
         $pickAll = fn ($ids, $label) => $selecting ? '<input type="checkbox" class="cb" aria-label="'.e($label).'" '.(count($ids) && collect($ids)->every(fn ($i) => in_array($i, $sel, true)) ? 'checked' : '').' onclick="event.stopPropagation()" wire:click="selMany('.e(json_encode($ids)).', $event.target.checked)">' : '';
     @endphp
     @if ($feats->isEmpty())

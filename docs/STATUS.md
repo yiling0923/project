@@ -488,3 +488,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Fix: the eye button in My Tasks gave 404 for a feature task
 - A person given a campaign feature task (or added as a **Member**) who was not the PM / PIC / Designer and not on a brand task could not open the campaign, so the link from My Tasks was a 404. `WorkAccess::campaignVisible` now lets in a campaign Member and anyone holding a feature task of it; `projectVisible` lets in a project Member (same gap after the Member tick). They see the page like any other non-lead (own brand tasks only). No migration. Test added to `CampaignTest`.
+
+## 2026-12-11 — Fix: opening a campaign from a feature task showed "No features yet"
+- A person who only holds a feature task (no brand tasks) saw an empty grid, because a non-lead sees only the features that have a brand task of theirs. The grid now also shows the features they hold a task in, with the Tasks pill, so they can open the list and tick their task. No migration; assertion added to `CampaignTest`.
