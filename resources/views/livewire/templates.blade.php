@@ -48,20 +48,30 @@
         $empty = fn ($icon, $title, $text, $btn = '') => '<div class="empty"><span class="big">'.\App\Support\Icon::svg($icon).'</span><h3>'.e($title).'</h3><p class="muted small">'.e($text).'</p>'.$btn.'</div>';
     @endphp
 
+    @php $tabs = ['project' => ['Project Templates', $pa->count()], 'pre' => ['Prerequisite Templates', $qa->count()], 'features' => ['Campaign Features', $this->features->whereNull('archived_on')->count()]] + ($arch->isNotEmpty() ? ['archived' => ['Archived', $arch->count()]] : []); $tab = isset($tabs[$this->tab]) ? $this->tab : 'project'; @endphp
+    <div class="card"><div class="tabs">@foreach ($tabs as $k => [$l, $n])<button type="button" class="tab {{ $tab === $k ? 'on' : '' }}" wire:click="$set('tab', '{{ $k }}')">{{ $l }} <span class="n">{{ $n }}</span></button>@endforeach</div></div>
+
+    @if ($tab === 'project')
     <section class="tpl-sec">
         <div class="sec-title"><div><h2><x-ic name="layers" />Project templates <span class="n">{{ $pa->count() }}</span></h2>
             <p class="small muted">Pick one in New Project to add its milestones.</p></div></div>
         <div class="tpl-grid">{!! $pa->isNotEmpty() ? $pa->map($projCard)->implode('') : $empty('layers', 'No project templates yet', 'Save a planned project as a template from its project page.') !!}</div>
     </section>
 
+    @endif
+
+    @if ($tab === 'pre')
     <section class="tpl-sec">
         <div class="sec-title"><div><h2><x-ic name="clipboard-list" />Prerequisite templates <span class="n">{{ $qa->count() }}</span></h2>
             <p class="small muted">Things to get ready before work starts. Shown as quick Add buttons in New Project.</p></div></div>
         <div class="tpl-grid">{!! $qa->isNotEmpty() ? $qa->map($preCard)->implode('') : $empty('clipboard-list', 'No prerequisite templates yet', 'Make a list you can reuse in every new project.', $mg ? '<button type="button" class="btn" wire:click="openPre(null)">'.\App\Support\Icon::svg('plus').'template</button>' : '') !!}</div>
     </section>
 
+    @endif
+
     {{-- Campaign features (mock featureLibSection) --}}
     @php $act = $this->features->whereNull('archived_on'); $fArch = $this->features->whereNotNull('archived_on'); @endphp
+    @if ($tab === 'features')
     <section class="tpl-sec">
         <div class="sec-title fl-head"><div><h2><x-ic name="puzzle" />Campaign features <span class="n">{{ $act->count() }}</span></h2>
             <p class="small muted">Features you can pick in New Campaign.</p></div>
@@ -79,13 +89,12 @@
         </div>
     </section>
 
-    @if ($arch->isNotEmpty())
+    @endif
+
+    @if ($tab === 'archived' && $arch->isNotEmpty())
         <section class="tpl-sec">
-            <button type="button" class="sec-toggle" aria-expanded="{{ $showArch ? 'true' : 'false' }}" wire:click="$toggle('showArch')"><x-ic :name="$showArch ? 'chevron-down' : 'chevron-right'" />Archived templates ({{ $arch->count() }})</button>
-            @if ($showArch)
-                <p class="small muted">Restore one to use it again.</p>
-                <div class="tpl-grid">{!! $arch->map(fn ($x) => $x[0] === 'p' ? $projCard($x[1]) : $preCard($x[1]))->implode('') !!}</div>
-            @endif
+            <p class="small muted">Restore one to use it again.</p>
+            <div class="tpl-grid">{!! $arch->map(fn ($x) => $x[0] === 'p' ? $projCard($x[1]) : $preCard($x[1]))->implode('') !!}</div>
         </section>
     @endif
 

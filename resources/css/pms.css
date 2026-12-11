@@ -2679,3 +2679,5 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 #tr-sum .stat{cursor:default}#tr-sum .stat:hover{border-color:var(--line)}
 .tpl-sec{margin-top:18px}.tpl-sec:first-of-type{margin-top:6px}
 .grid6{gap:10px;margin:0 0 2px}
+.tpl-sec,.tpl-sec:first-of-type{margin-top:10px}
+.tpl-sec .sec-title h2{display:none}.tpl-sec .sec-title p{margin:0}

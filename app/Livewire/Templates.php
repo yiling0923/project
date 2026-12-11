@@ -29,6 +29,10 @@ class Templates extends Component
 {
     public bool $showArch = false;
 
+    /** Which section is shown: project, pre, features or archived. */
+    #[\Livewire\Attributes\Url(as: 'tab')]
+    public string $tab = 'project';
+
     /** Open popup: rename | pre | archive | restore | feat | feat-archive */
     public ?string $modal = null;
 

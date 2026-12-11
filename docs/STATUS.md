@@ -649,3 +649,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Projects & Campaigns: less space under the count cards
 - The gap between the count cards and the list below went from about 24px to about 10px, and the gap between cards from 14 to 10px (also on Time Report, which uses the same row). CSS only, no migration.
+
+## 2026-12-11 — Templates: one tab per section
+- The Templates page has tabs: Project Templates, Prerequisite Templates, Campaign Features and (when there are some) Archived. Only the chosen section shows; the tab is kept in the URL (?tab=pre). The big section titles are gone since the tab says it. The old "Archived templates" expander is now the Archived tab. No migration. Tests updated.

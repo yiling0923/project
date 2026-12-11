@@ -31,8 +31,10 @@ class TemplatesTest extends TestCase
     public function test_page_shows_the_three_lists_and_only_managers_get_buttons(): void
     {
         $this->actingAs($this->user('joe.ho'))->get('/templates')->assertOk()
-            ->assertSee('Website build')->assertSee('6 milestones')->assertSee('about 138h')->assertSee('Website / app launch')->assertSee('Lucky Spin')
-            ->assertSee("Livewire.dispatch('template-new')", false)->assertSee('Archive');   // one "New" in the page head (2026-11-24)
+            ->assertSee('Website build')->assertSee('6 milestones')->assertSee('about 138h')->assertSee('Archive')   // the tabs: one section at a time
+            ->assertSee("Livewire.dispatch('template-new')", false);
+        $this->get('/templates?tab=pre')->assertSee('Website / app launch');
+        $this->get('/templates?tab=features')->assertSee('Lucky Spin');   // one "New" in the page head (2026-11-24)
         // Head of Dept sees the page but cannot change templates (Manage templates is CEO, GM, Product Team)
         $this->actingAs($this->user('gan.siong.yi'))->get('/templates')->assertOk()->assertSee('Website build')
             ->assertDontSee("Livewire.dispatch('template-new')", false)->assertDontSee('Rename');
@@ -98,7 +100,7 @@ class TemplatesTest extends TestCase
             ->set('f.reason', 'Replaced by the new checklist')->call('archive')->assertSet('modal', null);
         $this->assertNotNull($t->fresh()->archived_on);
         $this->assertDatabaseHas('audit_logs', ['action' => 'Template archived', 'detail' => 'prerequisite template · Replaced by the new checklist']);
-        $c->assertSee('Archived templates (1)')->set('showArch', true)->assertSee('Replaced by the new checklist');
+        $c->assertSee('Archived')->set('tab', 'archived')->assertSee('Replaced by the new checklist');
 
         $c->call('openRestore', 'q', $t->id)->assertSet('modal', 'restore')->call('restore');
         $this->assertNull($t->fresh()->archived_on);
@@ -107,7 +109,7 @@ class TemplatesTest extends TestCase
     public function test_campaign_features(): void
     {
         $this->actingAs($this->user('joe.ho'));
-        $c = Livewire::test(Templates::class)->call('openFeature')->set('f.name', 'lucky spin')->call('saveFeature')->assertSet('err', 'This feature is already in the list.')
+        $c = Livewire::test(Templates::class)->set('tab', 'features')->call('openFeature')->set('f.name', 'lucky spin')->call('saveFeature')->assertSet('err', 'This feature is already in the list.')
             ->set('f.name', 'Lucky Draw')->call('saveFeature')->assertSet('modal', null);
         $x = LibraryFeature::where('name', 'Lucky Draw')->firstOrFail();
         $c->call('openFeature', $x->id)->set('f.name', 'Lucky Draw 2')->call('saveFeature');
