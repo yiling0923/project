@@ -301,7 +301,7 @@ class MyTasksTest extends TestCase
         $list = fn () => Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => '']);
 
         // view: details and the history of the task
-        $list()->call('openFeatureModal', $t->id, 'view')->assertSet('fmode', 'view')->assertSee('Two sizes')->assertSee('History')->assertSee('Open the campaign');
+        $list()->call('openFeatureModal', $t->id, 'view')->assertSet('fmode', 'view')->assertSee('Two sizes')->assertSee('Progress updates')->assertSee('Time used')->assertSee('Reviewer');
 
         // write update: a note is needed; it starts the task and tells the reviewers
         $list()->call('openFeatureModal', $t->id, 'update')->set('fs.pct', 40)->call('saveFeatureModal')->assertSet('fserr', 'Please say a little more about what was done today.')

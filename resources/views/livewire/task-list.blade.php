@@ -233,31 +233,47 @@
         <div class="overlay" id="overlay" wire:key="ov-fmodal-{{ $fmode }}" x-data x-on:mousedown.self="$wire.closeFeatureModal()" x-on:keydown.escape.window="$wire.closeFeatureModal()">
             <form class="modal {{ in_array($fmode, ['unflag'], true) ? '' : 'wide' }}" role="dialog" aria-modal="true" aria-labelledby="fs-title" wire:submit="saveFeatureModal" novalidate>
                 <div class="modal-h"><span class="modal-ico {{ $fcfg[3] }}"><x-ic :name="$fcfg[2]" /></span>
-                    <div style="flex:1;min-width:0"><h3 id="fs-title" style="padding-top:0">{{ $fcfg[0] }}</h3>@if ($fmode === 'view')<div class="small muted"><span class="idtag">FTK-{{ str_pad((string) $sft->id, 3, '0', STR_PAD_LEFT) }}</span> {{ $sft->feature->campaign->name }} · {{ $sft->feature->name }}</div>@elseif ($fcfg[1])<div class="small muted">{{ $fcfg[1] }}</div>@endif</div>
+                    <div style="flex:1;min-width:0"><h3 id="fs-title" style="padding-top:0">{{ $fcfg[0] }}</h3>@if ($fmode === 'view')<div class="small muted"><span class="idtag">FTK-{{ str_pad((string) $sft->id, 3, '0', STR_PAD_LEFT) }}</span> {{ $sft->feature->campaign->name }}</div>@elseif ($fcfg[1])<div class="small muted">{{ $fcfg[1] }}</div>@endif</div>
                     <x-ib icon="x" tip="Close" wire:click="closeFeatureModal" /></div>
                 @switch($fmode)
                     @case('view')
-                        @php $vst = $sft->st(); @endphp
+                        @php
+                            $vst = $sft->st(); $vlate = $sft->isLate();
+                            $vd = $sft->due_date ? (int) today()->diffInDays($sft->due_date, false) : null;
+                            $vdueTxt = $vst === \App\Enums\TaskStatus::Done || $vd === null ? '' : ($vd < 0 ? (-$vd).' '.($vd === -1 ? 'day' : 'days').' late' : ($vd === 0 ? 'today' : "in {$vd} ".($vd === 1 ? 'day' : 'days')));
+                            $vstart = $sft->updates->whereIn('kind', ['start', 'update'])->last()?->created_at;
+                            $vprog = $sft->updates->whereIn('kind', ['update', 'submit'])->whereNotNull('progress');
+                            $vmin = $sft->usedMinutes(); $vpr = (int) $sft->progress;
+                        @endphp
                         <div class="tv">
-                            <div class="wc" style="margin:0"><span class="chip {{ $vst->chip() }}">{{ $vst->value }}</span><span class="chip c-violet">Campaign</span>@if ($sft->isFlagged())<span class="chip c-red">🚩 {{ $sft->blocked_category }}</span>@endif @if ($sft->hasExtension())<span class="chip c-violet">Extension asked: +{{ $sft->ext_days }} {{ $sft->ext_days === 1 ? 'day' : 'days' }}</span>@endif</div>
+                            <div class="wc" style="margin:0"><span class="chip {{ $vst->chip() }}">{{ $vst->value }}</span><span class="chip c-violet">Campaign</span>@if ($vlate)<span class="chip c-red">Overdue</span>@endif @if ($sft->isFlagged())<span class="chip c-red">🚩 {{ $sft->blocked_category }}</span>@endif @if ($sft->hasExtension())<span class="chip c-violet">Extension asked: +{{ $sft->ext_days }} {{ $sft->ext_days === 1 ? 'day' : 'days' }}</span>@endif</div>
                             <div class="tv-d"><span class="k">Description</span>@if (trim((string) $sft->description) !== '')<p>{!! nl2br(e($sft->description)) !!}</p>@else<p class="muted">No description added.</p>@endif</div>
-                            <div class="tv-g">
-                                <div><span class="k">Given by</span><b>{{ $sft->creator?->name ?? '—' }}</b></div>
-                                <div><span class="k">Due</span><b class="{{ $sft->isLate() ? 'due-red' : '' }}">{{ $sft->due_date?->format('d M Y') ?? 'No due date' }}</b></div>
-                                <div><span class="k">Progress</span><b>{{ (int) $sft->progress }}%</b></div>
-                                <div><span class="k">Time used</span><b>{{ $sft->timeUsed() }}</b></div>
-                                <div><span class="k">Reviewers</span><b>{{ $revNames }}</b></div>
-                            </div>
                             @if ($sft->submit_note && in_array($vst, [\App\Enums\TaskStatus::InReview, \App\Enums\TaskStatus::Done], true))
                                 <div class="tv-d"><span class="k">Delivered</span><p>{!! nl2br(e($sft->submit_note)) !!}</p>@foreach ((array) $sft->submit_links as $lk)<div class="xs"><a class="link" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ $lk }}</a></div>@endforeach</div>
                             @endif
-                            @if ($vst === \App\Enums\TaskStatus::Rework && $sft->return_note)<div class="note"><x-ic name="rotate-ccw" /><span><b>Returned:</b> {{ $sft->return_note }}</span></div>@endif
-                            @if ($sft->isFlagged())<div class="note"><x-ic name="flag" /><span><b>{{ $sft->blocked_category }}</b> · {{ $sft->blocked_since?->format('d/m/y') }}: {{ $sft->blocked_note }}</span></div>@endif
-                            <div class="tv-d"><span class="k">History</span>
-                                @forelse ($sft->updates->take(12) as $u)
-                                    <div class="xs" style="margin:4px 0"><b>{{ $kinds[$u->kind] ?? $u->kind }}</b>@if ($u->progress !== null) · {{ $u->progress }}%@endif · {{ $u->user?->name ?? '—' }} · <span class="muted">{{ $u->created_at->format('d/m/y H:i') }}</span>@if ($u->note)<div class="muted">{{ $u->note }}</div>@endif</div>
-                                @empty<p class="muted">Nothing yet.</p>@endforelse
+                            <div class="tv-g">
+                                <div><span class="k">Feature</span><b>{{ $sft->feature->name }}</b><small>{{ $sft->feature->campaign->name }}</small></div>
+                                <div><span class="k">Due</span><b><span class="{{ $vlate || ($vd === 0 && $vst !== \App\Enums\TaskStatus::Done) ? 'due-red' : '' }}">{{ $sft->due_date?->format('d/m/y') ?? '–' }}</span></b><small>{{ $sft->submitted_at && in_array($vst, [\App\Enums\TaskStatus::InReview, \App\Enums\TaskStatus::Done], true) ? 'submitted '.$sft->submitted_at->format('d/m/y') : $vdueTxt }}</small></div>
+                                <div><span class="k">Assigned to</span><b>{{ $sft->assignee?->name ?? '—' }}</b>@if ($sft->assignee)<small>{{ $sft->assignee->personLine() }}</small>@endif</div>
+                                <div><span class="k">Reviewer</span><b>{{ $revNames }}</b></div>
+                                <div><span class="k">Created</span><b>{{ $sft->created_at?->format('d/m/y') }}</b>@if ($sft->creator)<small>by {{ $sft->creator->name }}</small>@endif</div>
+                                <div><span class="k">Started</span><b>{{ $vstart ? $vstart->format('d/m/y') : 'Not started yet' }}</b></div>
+                                <div><span class="k">Time used</span><b>{{ $sft->timeUsed() }}</b>@if ($vmin > 0)<small>{{ \App\Support\WorkTime::hours($vmin) }} of working time</small>@endif</div>
                             </div>
+                            <div class="tv-p"><div class="tv-pr"><span class="k">Progress</span><span class="big">{{ $vpr }}%</span></div><div class="bar {{ $vpr >= 100 ? 'done' : '' }}"><i style="width:{{ $vpr }}%"></i></div></div>
+                            @if ($sft->isFlagged())
+                                <div class="note bad"><x-ic name="flag" /><span>Flagged on {{ $sft->blocked_since?->format('d/m/y') }} by {{ $sft->blocker?->name }}: {{ $sft->blocked_category }}. {{ $sft->blocked_note }}</span></div>
+                            @endif
+                            @if ($vst === \App\Enums\TaskStatus::Rework && $sft->return_note)<div class="note bad"><x-ic name="rotate-ccw" /><span>Returned for rework: {{ $sft->return_note }}</span></div>@endif
+                            <div class="tv-l"><span class="k">Progress updates</span>
+                                @if ($vprog->count())
+                                    <ol>@foreach ($vprog as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user?->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
+                                @else<div class="small muted">No updates yet.</div>@endif
+                            </div>
+                            @if ($sft->updates->count())
+                                <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $sft->updates->count()) }})</span><x-ic name="chevron-down" /></button>
+                                    <ol x-show="open" style="display:none;margin-top:8px">@foreach ($sft->updates->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $kinds[$h->kind] ?? $h->kind }}@if ($h->note) · {{ $h->note }}@endif</div></li>@endforeach</ol></div>
+                            @endif
                         </div>
                         @break
                     @case('update')
@@ -295,8 +311,7 @@
                 @endswitch
                 @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
                 <div class="modal-f"><button type="button" class="btn sec" wire:click="closeFeatureModal">Close</button>
-                    @if ($fmode === 'view')<a class="btn" href="{{ route('campaign', [$sft->feature->campaign, 'grid']) }}" wire:navigate><x-ic name="eye" />Open the campaign</a>
-                    @else<button type="submit" class="btn" wire:loading.attr="disabled"><x-ic :name="$fcfg[2]" />{{ ['update' => 'Save update', 'submit' => 'Submit for review', 'ext' => 'Send request', 'flag' => 'Flag it', 'unflag' => 'Problem solved'][$fmode] }}</button>@endif</div>
+                    @if ($fmode === 'view')                    @else<button type="submit" class="btn" wire:loading.attr="disabled"><x-ic :name="$fcfg[2]" />{{ ['update' => 'Save update', 'submit' => 'Submit for review', 'ext' => 'Send request', 'flag' => 'Flag it', 'unflag' => 'Problem solved'][$fmode] }}</button>@endif</div>
             </form>
         </div>
     @endif

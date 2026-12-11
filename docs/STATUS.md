@@ -530,3 +530,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: the title is shown once
 - The page title "My Tasks" and the card heading "My tasks" were the same words twice. The card now has no heading of its own, only the "N open tasks…" line. (A list with a heading, such as the project's Tasks tab, is unchanged.) No migration.
+
+## 2026-12-11 — Feature task View pop-up: the same layout as a project task
+- The 👁 View pop-up of a campaign task now looks like the project one: status chips, Description, Delivered (when in review / done), the tile grid (**Feature**, Due with "in N days" or "submitted dd/mm/yy", Assigned to with position · department, Reviewer, Created by, Started, Time used with the hours), the Progress bar, a flag / returned note, **Progress updates** and a closed **History (n)** drop-down. The footer is just Close. No migration.
