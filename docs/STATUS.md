@@ -622,3 +622,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Clients page: tighter cards
 - Smaller logo, name, count boxes and paddings on the client cards and the search bar; table rows a little shorter. CSS only, no migration.
+
+## 2026-12-11 — Clients: shorter select box and bulk bar
+- "Select All PICs" is now "Select All" with the count; once something is ticked it says "n Selected". The bulk bar's Reset Password / Unlock / Switch Off / Switch On / Clear Selection are icon buttons (name on hover), and the bar is thinner. No migration.

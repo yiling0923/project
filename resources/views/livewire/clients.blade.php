@@ -25,16 +25,16 @@
         <span class="small muted">{{ $list->count() }} of {{ $total }} clients</span>
         @if ($mg && $ids->isNotEmpty())
             <span class="cg-sp"></span>
-            <label class="selall {{ $nSel ? 'on' : '' }}" data-tip="{{ $allSel ? 'Clear the selection' : 'Select every PIC in the list' }}"><input type="checkbox" class="cb" @checked($allSel) data-mixed="{{ $nSel && ! $allSel ? '1' : '0' }}" wire:click="selectMany($event.target.checked)"><span>{{ $nSel ? "{$nSel} of {$ids->count()} PICs selected" : 'Select all PICs' }}</span>@unless ($nSel)<i>{{ $ids->count() }}</i>@endunless</label>
+            <label class="selall {{ $nSel ? 'on' : '' }}" data-tip="{{ $allSel ? 'Clear the selection' : 'Select every PIC in the list' }}"><input type="checkbox" class="cb" @checked($allSel) data-mixed="{{ $nSel && ! $allSel ? '1' : '0' }}" wire:click="selectMany($event.target.checked)"><span>{{ $nSel ? "{$nSel} selected" : 'Select all' }}</span>@unless ($nSel)<i>{{ $ids->count() }}</i>@endunless</label>
         @endif
     </div>
     @if ($mg && ($n = $this->selected->count()))
         <div class="bulk" role="region" aria-label="Bulk actions"><b>{{ $n }} selected</b>
-            <button type="button" class="btn sm sec" wire:click="bulk('reset')"><x-ic name="key-round" />Reset password</button>
-            <button type="button" class="btn sm sec" wire:click="bulk('unlock')"><x-ic name="lock-open" />Unlock</button>
-            <button type="button" class="btn sm sec" wire:click="bulk('off')"><x-ic name="circle-slash" />Switch off</button>
-            <button type="button" class="btn sm sec" wire:click="bulk('on')"><x-ic name="circle-check" />Switch on</button>
-            <button type="button" class="btn sm sec end" wire:click="clearSelection"><x-ic name="x" />Clear selection</button>
+            <x-ib icon="key-round" tip="Reset password" wire:click="bulk('reset')" />
+            <x-ib icon="lock-open" tip="Unlock" wire:click="bulk('unlock')" />
+            <x-ib icon="circle-slash" tip="Switch off" wire:click="bulk('off')" />
+            <x-ib icon="circle-check" tip="Switch on" wire:click="bulk('on')" />
+            <x-ib icon="x" tip="Clear selection" class="icon-btn end" wire:click="clearSelection" />
         </div>
     @endif
     </section>
