@@ -524,6 +524,54 @@ class CampaignPage extends Component
         $this->move($c, $r->fresh('people', 'brand', 'feature'), 'Scheduled');
     }
 
+    /** Copy this brand task's description, requirements, person in charge and team to the other brands of the same feature (owner 2026-12-11). */
+    public function openCopyTo(): void
+    {
+        $r = $this->roll;
+        if ($r && $this->campaign->isLive() && $this->mayEditRoll(false) && $this->copyTargets($r)->isNotEmpty()) {
+            $this->openPopup('copyto', [], ['to' => [], 'people' => '1']);
+        }
+    }
+
+    /** Boxes of the same feature that have not started yet. */
+    public function copyTargets(Rollout $r)
+    {
+        return $this->campaign->rollouts->where('campaign_feature_id', $r->campaign_feature_id)->where('stage', 'To do')->where('id', '!=', $r->id)->values();
+    }
+
+    public function saveCopyTo(): void
+    {
+        $r = $this->roll;
+        if (! $r || ! $this->campaign->isLive() || ! $this->mayEditRoll(false)) {
+            return;
+        }
+        $c = $this->campaign;
+        $ids = array_map('intval', (array) ($this->f['to'] ?? []));
+        $targets = $this->copyTargets($r)->whereIn('id', $ids);
+        if ($targets->isEmpty()) {
+            $this->err = 'Choose at least one brand.';
+
+            return;
+        }
+        $withPeople = ($this->f['people'] ?? '1') === '1' && $this->access->canAssign($c);
+        $src = $r->load('requirements', 'people');
+        DB::transaction(function () use ($targets, $src, $withPeople, $c) {
+            foreach ($targets as $t) {
+                $t->update(['description' => $src->description ?: $t->description, 'copied_from_id' => $src->id] + ($withPeople ? ['pic_id' => $src->pic_id] : []));
+                if ($src->requirements->isNotEmpty() && $t->requirements()->count() === 0) {
+                    $t->requirements()->create(['version' => 1, 'user_id' => $this->me->id, 'fields' => $src->requirements->last()->fields, 'copied_from_rollout_id' => $src->id]);
+                }
+                if ($withPeople) {
+                    $t->people()->sync($src->people->pluck('id'));
+                }
+                RolloutRules::log($t, $this->me, 'Copied from '.$src->brand->label());
+            }
+            WorkLog::record($c, $this->me, 'Brand task copied', "{$src->title} · {$src->brand->label()} → {$targets->count()} brand(s)");
+        });
+        $n = $targets->count();
+        $this->popupDone("Copied to {$n} brand".($n > 1 ? 's' : ''), 'copy-plus');
+    }
+
     public function openHold(): void
     {
         if ($this->current() && $this->roll->stage !== 'On hold') {

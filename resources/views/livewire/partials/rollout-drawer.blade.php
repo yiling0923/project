@@ -49,7 +49,8 @@
                     <div class="full"><label for="rf-desc">Description <b class="req">*</b></label><textarea class="input" id="rf-desc" rows="2" maxlength="2000" placeholder="What this brand task is and what the team must do" wire:model="rf.desc"></textarea></div>
                     @if ($rferr)<div class="err full" role="alert">{{ $rferr }}</div>@endif
                     <div class="full wc"><button type="submit" class="btn sm" wire:loading.attr="disabled" wire:target="saveRollInline"><x-ic name="check" />Save</button>
-                        @if ($r->stage === 'To do' && $mv && $canA)<button type="button" class="btn sm" style="background:var(--green,#128a79)" wire:click="saveRollInline(true)" wire:loading.attr="disabled" wire:target="saveRollInline"><x-ic name="play" />Save And Start Work</button>@endif</div>
+                        @if ($r->stage === 'To do' && $mv && $canA)<button type="button" class="btn sm" style="background:var(--green,#128a79)" wire:click="saveRollInline(true)" wire:loading.attr="disabled" wire:target="saveRollInline"><x-ic name="play" />Save And Start Work</button>@endif
+                        @if ($this->copyTargets($r)->isNotEmpty())<button type="button" class="btn sm sec" wire:click="openCopyTo"><x-ic name="copy-plus" />Copy To Other Brands</button>@endif</div>
                 </form>
             @else
             <dl class="dl"><dt>Client</dt><dd>{{ $r->brand?->client?->name ?? '—' }}</dd>

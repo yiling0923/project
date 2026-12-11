@@ -6,7 +6,7 @@
     use App\Support\WorkPeople;
     $req = '<b class="req">*</b>';
     $r = $this->roll;
-    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'ftasks', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles'];
+    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'ftasks', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles', 'copyto'];
 @endphp
 @if (in_array($modal, $kinds, true))
     <div class="overlay" id="overlay" wire:key="ov-cp-{{ $modal }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()" style="z-index:90">
@@ -116,6 +116,7 @@
                 'edit-roll' => [($f['start'] ?? false) ? 'Add member · '.$r?->title : 'Edit · '.$r?->title.' · '.$r?->brand?->label(), ($f['start'] ?? false) ? $r?->brand?->label() : '', ($f['start'] ?? false) ? 'user-plus' : 'square-pen', 'saveEditRoll', ($f['start'] ?? false) ? 'Save and start work' : 'Save', ($f['start'] ?? false) ? 'play' : 'check'],
                 'req' => ['Requirements', $r?->title.' · '.$r?->brand?->label(), 'file-pen-line', 'saveReq', 'Save', 'save'],
                 'quick' => ['Add '.($c->features->firstWhere('id', (int) ($f['fid'] ?? 0))?->name).' for '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), '', 'copy-plus', 'saveQuickAdd', 'Add', 'plus'],
+                'copyto' => ['Copy to other brands', $r?->title.' · '.$r?->brand?->label(), 'copy-plus', 'saveCopyTo', 'Copy', 'copy-plus'],
                 'feature' => ['Add feature', $c->name, 'layers', 'saveFeature', 'Add feature', 'check'],
                 'brands' => ['Add brand to campaign', $c->name, 'store', 'saveBrands', 'Add', 'check'],
                 'dates' => ['Deadline · '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), $c->name, 'calendar', 'saveBrandDates', 'Save', 'check'],
@@ -138,6 +139,13 @@
                     <div class="note full"><x-ic name="info" /><span>It goes live at this time. Everyone on the task and the client are told.@unless ($r?->client_ok_at) The client hasn't approved it in the app yet. Go ahead only if they agreed another way.@endunless</span></div>
                     <div><label for="cp-d">Date {!! $req !!}</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
                     <div><label for="cp-t">Time {!! $req !!}</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
+                    @break
+                @case('copyto')
+                    @php $cts = $r ? $this->copyTargets($r) : collect(); @endphp
+                    <div class="note full"><x-ic name="info" /><span>Copies the description and the requirements. Each brand keeps its own name, date and links. Only brands that have not started are listed. Save this brand task first.</span></div>
+                    <div class="full"><label>Copy to</label>
+                        @foreach ($cts as $t)<label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:400;padding:3px 0"><input type="checkbox" value="{{ $t->id }}" wire:model="f.to"> {{ $t->brand?->label() }}@if ($t->requirements->isNotEmpty())<span class="xs muted"> · has requirements, kept</span>@endif</label>@endforeach</div>
+                    @if ($this->access->canAssign($c))<div class="full"><label class="chk" style="display:flex;gap:8px;align-items:center;font-weight:400"><input type="checkbox" x-on:change="$wire.set('f.people', $event.target.checked ? '1' : '0')" @checked(($f['people'] ?? '1') === '1')> Also copy the person in charge and team</label></div>@endif
                     @break
                 @case('req')
                     <div class="note full"><x-ic name="info" /><span>Change anything that is different and save. Each save is kept as a new version with your name and the time, and the team is told.</span></div>

@@ -608,3 +608,7 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Pop-ups opened from the brand drawer no longer flash
 - The drawer used to disappear while a pop-up (Requirements, Tasks, Share, Hold…) was open, then slide in again on close. It now stays behind the pop-up, and the pop-up opens without the fade-in. The drawer buttons stay right-aligned. No migration.
+
+## 2026-12-11 — Copy To Other Brands
+- The brand drawer (To do stage and others, when other brands of the same feature are still To do) has a "Copy To Other Brands" button next to Save. A pop-up lists those brands; tick them and Copy.
+- It copies the description and the latest requirements (a brand that already has requirements keeps its own), and, if ticked, the person in charge and team. Each brand keeps its own name, go-live date and links. Tasks are not copied (their assignees can differ per brand). Logged on each brand and in the campaign log. No migration. New test in CampaignTest.

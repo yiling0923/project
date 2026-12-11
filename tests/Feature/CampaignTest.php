@@ -116,6 +116,24 @@ class CampaignTest extends TestCase
         $this->assertSame(1, $camp->members()->where('role', 'member')->count());   // an id that is not in any chosen PIC's team is dropped
     }
 
+    public function test_a_brand_task_can_be_copied_to_the_other_brands_that_have_not_started(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->get()->first(fn ($x) => $c->rollouts()->where('campaign_feature_id', $x->campaign_feature_id)->where('id', '!=', $x->id)->exists());
+        $this->assertNotNull($r);
+        $c->rollouts()->where('campaign_feature_id', $r->campaign_feature_id)->update(['stage' => 'To do']);
+        $c->load('rollouts');
+        $other = $c->rollouts()->where('campaign_feature_id', $r->campaign_feature_id)->where('stage', 'To do')->where('id', '!=', $r->id)->first();
+        $r->update(['description' => 'Same brief for all']);
+        $r->requirements()->create(['version' => 1, 'user_id' => auth()->id(), 'fields' => ['objective' => 'Win'], 'copied_from_rollout_id' => null]);
+        Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $r->id)->call('openCopyTo')->assertSet('modal', 'copyto')
+            ->set('f.to', [(string) $other->id])->call('saveCopyTo')->assertSet('modal', null);
+        $other->refresh();
+        $this->assertSame('Same brief for all', $other->description);
+        $this->assertSame('Win', $other->requirements()->latest('id')->first()->fields['objective']);
+    }
+
     public function test_tasks_belong_to_a_brand_box_or_to_every_brand(): void
     {
         $this->actingAs($this->user('joe.ho'));
