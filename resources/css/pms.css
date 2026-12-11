@@ -2523,3 +2523,15 @@ label.pgs .cs-b{height:28px}
 @media(max-width:480px){.pager{padding:6px 12px}}
 /* feature task rows in My Tasks look like project task rows (owner 2026-12-11) */
 tr.ftrow.is-done .tn-l b{text-decoration:line-through;color:var(--muted);font-weight:500}
+/* feature task review flow (owner 2026-12-11): the reason box under a task, the status chip, a plain tick indicator */
+.ftk .ftk-rs{padding:8px 12px 10px;border-bottom:1px solid var(--line2);background:#fafcff}
+.ftk .ftk-rs label{display:block;margin:0 0 4px;font-size:12px;font-weight:600}
+.ftk .ftk-rs textarea{width:100%;min-height:0}
+.ftk .ftk-rb{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.ftk .ftk-r .ftk-ck{cursor:default}
+.ftk .ftk-r .chip.sm{flex:none}
+/* feature tasks pop-up: wider, so name · person · status · due · actions fit on one line */
+.modal.wide.ftk{width:min(820px,96vw);max-width:820px}
+.ftk .ftk-r .ftk-n{flex:1 1 180px;min-width:150px}
+.ftk .ftk-r .ftk-who,.ftk .ftk-r .ftk-wn{flex:0 0 170px;max-width:170px}
+.ftk .ftk-r .ftk-ck{flex:none}

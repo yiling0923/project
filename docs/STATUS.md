@@ -494,3 +494,10 @@ DB_PASSWORD=
 
 ## 2026-12-11 — My Tasks: a Mark as done action on campaign feature task rows
 - The Actions column of a feature task row now has a green **Mark as done** button (circle-check) next to the eye; on a done row it becomes **Mark as not done** (rotate-ccw). Same on the phone card. The tick box still works. No migration.
+
+## 2026-12-11 — Campaign feature tasks follow the project task life (Start → Submit → Accept / Return → Reopen)
+- A feature task is no longer a plain tick. **Not started → Start → In progress → Submit for review → In review → Accept → Done**, or **Return** (with a reason) → **Rework**; a **Done** task can be **Reopened** with a reason (→ Rework). Same words, chips and icons as project tasks (play / send / circle-check / undo-2 / rotate-ccw). Code: `App\Support\FeatureTaskFlow` (one place for the rules and the messages).
+- **Who:** the person it is given to starts and submits. The reviewer accepts, returns or reopens: whoever gave the task, the campaign's PM / PIC, or a campaign manager — never the doer (managers excepted). A new assignee starts again from Not started.
+- **Where:** My Tasks (Start, Submit; the tick box submits; tabs Not started / In review / Completed count them) and the campaign's Tasks pop-up (status chip per row, Accept / Return / Reopen, a small reason box, 5–1000 characters). The pop-up is wider (820px) so a row fits on one line.
+- **Messages:** Submit → the giver, PM and PIC get an action message; Accept → the doer "accepted your task" (good) and the others an info copy; Return / Reopen → the doer a warn with the reason, the others an info copy. The actor is never told. Everything goes to the campaign History.
+- **Migration** `2026_12_11_000001_add_review_flow_to_feature_tasks` (`status`, `submitted_at`, `rework_count`, `return_note`); tasks already ticked become Done. Tests: 300 of 304 pass (the same 4 date-related failures as before).

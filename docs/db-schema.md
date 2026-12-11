@@ -399,3 +399,6 @@ CREATE TABLE `tasks` (
 
 - `users` 的 2FA 栏位：`two_factor_secret`、`two_factor_recovery_codes`、`two_factor_confirmed_at`；登录安全：`must_change_password`、`failed_login_count`、`locked_at`、`last_login_at`、`last_login_ip`。
 - 只能在**空的**数据库跑（档案开头 `SET FOREIGN_KEY_CHECKS = 0`，因为表是按主题排，不是按依赖排）。系统本身还是用 `php artisan migrate` 建表。
+
+## feature_tasks (campaign feature to-dos, 2026-12-10 / 2026-12-11)
+`campaign_feature_id`, `name`, `description`, `assignee_id`, `due_date`, `status` (TaskStatus value: Not started / In progress / In review / Rework / Done), `submitted_at`, `rework_count`, `return_note` (why it was returned or reopened), `done_at` (accepted on), `done_by`, `created_by`. Life: `App\Support\FeatureTaskFlow`.

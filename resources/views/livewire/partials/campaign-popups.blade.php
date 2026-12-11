@@ -22,15 +22,28 @@
         <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Tasks · {{ $fe->name }}</h3><div class="small muted">{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="ftk-list">@forelse ($ts as $t)
-                @php $can = $mgT || $t->assignee_id === $me->id; $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday(); @endphp
+                @php
+                    $st = $t->st(); $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
+                    $go = \App\Support\FeatureTaskFlow::canStart($t, $me); $sub = \App\Support\FeatureTaskFlow::canSubmit($t, $me); $rev = \App\Support\FeatureTaskFlow::canReview($t, $me, $mgT); $reo = \App\Support\FeatureTaskFlow::canReopen($t, $me, $mgT);
+                @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
-                    <button type="button" class="ftk-ck" @if ($can) wire:click="toggleFeatureTask({{ $t->id }})" @else disabled @endif aria-label="{{ $t->isDone() ? 'Mark as not done' : 'Mark as done' }}">@if ($t->isDone())<x-ic name="check" />@endif</button>
-                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif</div>
+                    <span class="ftk-ck" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
+                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($st === \App\Enums\TaskStatus::Rework && $t->return_note)<span class="ftk-d" data-tip="{{ $t->return_note }}">Returned: {{ $t->return_note }}</span>@endif</div>
                     @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="xs muted ftk-wn">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif
+                    <span class="chip sm {{ $st->chip() }}">{{ $st->value }}</span>
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
+                    @if ($go)<x-ib icon="play" :tip="$st === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $t->id }})" />@endif
+                    @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $t->id }})" />@endif
+                    @if ($rev)<x-ib icon="circle-check" tip="Accept the work" tone="ok" wire:click="acceptFeatureTask({{ $t->id }})" /><x-ib icon="undo-2" tip="Return the work" wire:click="askFeatureReason({{ $t->id }}, 'return')" />@endif
+                    @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
                     @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                 </div>
+                @if (($f['rid'] ?? 0) === $t->id)
+                    <div class="ftk-rs" wire:key="ftr-{{ $t->id }}"><label for="ft-r">{{ ($f['rmode'] ?? '') === 'reopen' ? 'Why reopen it?' : 'What needs fixing?' }} {!! $req !!}</label>
+                        <textarea class="input" id="ft-r" rows="2" maxlength="1000" placeholder="Tell {{ $t->assignee?->name ?? 'them' }} why (5 to 1000 characters)" wire:model="f.reason"></textarea>
+                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ($f['rmode'] ?? '') === 'reopen' ? 'Reopen' : 'Return' }}</button></div></div>
+                @endif
             @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
             @if ($mgT)
                 <div class="fgrid ftk-add">

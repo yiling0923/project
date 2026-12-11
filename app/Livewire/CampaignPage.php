@@ -1076,7 +1076,7 @@ class CampaignPage extends Component
 
             return;
         }
-        $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d]);
+        $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d] + ($who !== $old ? ['status' => 'Not started', 'submitted_at' => null] : []));
         $c = $this->campaign;
         $sub = "{$c->name} · {$fe->name}";
         WorkLog::record($c, $this->me, 'Feature task edited', "{$fe->name} · {$name} · ".implode(' · ', $ch));
@@ -1090,18 +1090,76 @@ class CampaignPage extends Component
         $this->afterChange();
     }
 
-    public function toggleFeatureTask(int $id): void
+    /* The life of a feature task (same as a project task, owner 2026-12-11): see App\Support\FeatureTaskFlow */
+
+    private function featureTaskFor(int $id): ?\App\Models\FeatureTask
     {
-        $fe = $this->featureOf();
-        $t = $fe?->tasks->firstWhere('id', $id);
-        if (! $t || ! ($this->canManage() || $t->assignee_id === $this->me->id) || ! $this->campaign->isLive()) {
+        return $this->featureOf()?->tasks->firstWhere('id', $id);
+    }
+
+    public function startFeatureTask(int $id): void
+    {
+        $t = $this->featureTaskFor($id);
+        if ($t && \App\Support\FeatureTaskFlow::start($t, $this->me)) {
+            $this->afterChange();
+        }
+    }
+
+    public function submitFeatureTask(int $id): void
+    {
+        $t = $this->featureTaskFor($id);
+        if ($t && \App\Support\FeatureTaskFlow::submit($t, $this->me)) {
+            $this->afterChange();
+        }
+    }
+
+    public function acceptFeatureTask(int $id): void
+    {
+        $t = $this->featureTaskFor($id);
+        if ($t && \App\Support\FeatureTaskFlow::accept($t, $this->me, $this->canManage())) {
+            $this->afterChange();
+        }
+    }
+
+    /** Return (from In review) and Reopen (from Done) ask for a reason first: a small box under the task. */
+    public function askFeatureReason(int $id, string $mode): void
+    {
+        $t = $this->featureTaskFor($id);
+        $ok = $t && match ($mode) {
+            'return' => \App\Support\FeatureTaskFlow::canReview($t, $this->me, $this->canManage()),
+            'reopen' => \App\Support\FeatureTaskFlow::canReopen($t, $this->me, $this->canManage()),
+            default => false,
+        };
+        if ($ok) {
+            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => ''];
+            $this->err = null;
+        }
+    }
+
+    public function cancelFeatureReason(): void
+    {
+        $this->cancelFeatureTaskEdit();
+    }
+
+    public function confirmFeatureReason(): void
+    {
+        $t = $this->featureTaskFor((int) ($this->f['rid'] ?? 0));
+        $reason = trim((string) ($this->f['reason'] ?? ''));
+        if (! $t) {
             return;
         }
-        $t->update($t->isDone() ? ['done_at' => null, 'done_by' => null] : ['done_at' => now(), 'done_by' => $this->me->id]);
-        WorkLog::record($this->campaign, $this->me, $t->isDone() ? 'Feature task done' : 'Feature task reopened', "{$fe->name} · {$t->name}");
-        // whoever gave the task, whoever has it, and the campaign's PM and PIC hear that it was finished or reopened (the actor is skipped)
-        Notify::send(array_unique([$t->created_by, $t->assignee_id, ...$this->campaign->leadIds()]), $t->isDone() ? 'info' : 'warn', $this->me->name.($t->isDone() ? ' finished a task: ' : ' reopened a task: ').$t->name, "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
-        $this->afterChange();
+        if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
+            $this->err = 'Write the reason in 5 to 1000 characters.';
+
+            return;
+        }
+        $done = ($this->f['rmode'] ?? '') === 'reopen'
+            ? \App\Support\FeatureTaskFlow::reopen($t, $this->me, $reason, $this->canManage())
+            : \App\Support\FeatureTaskFlow::sendBack($t, $this->me, $reason, $this->canManage());
+        $this->cancelFeatureTaskEdit();
+        if ($done) {
+            $this->afterChange();
+        }
     }
 
     /** Give a feature task to someone else (or to nobody): the new person, the old person and the giver are told. */
@@ -1117,7 +1175,7 @@ class CampaignPage extends Component
             return;
         }
         $old = $t->assignee_id;
-        $t->update(['assignee_id' => $new]);
+        $t->update(['assignee_id' => $new, 'status' => 'Not started', 'submitted_at' => null]);
         $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';
         WorkLog::record($this->campaign, $this->me, 'Feature task reassigned', "{$fe->name} · {$t->name} · {$names($old)} → {$names($new)}");
         $sub = "{$this->campaign->name} · {$fe->name}";

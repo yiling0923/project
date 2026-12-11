@@ -10,8 +10,8 @@ use App\Models\Task;
 use App\Models\TaskDelay;
 use App\Models\TaskTimeLog;
 use App\Models\User;
+use App\Support\FeatureTaskFlow;
 use App\Support\Notify;
-use App\Support\WorkLog;
 use App\Support\TaskRules;
 use App\Support\WorkPeople;
 use App\Support\WorkTime;
@@ -205,6 +205,8 @@ class TaskList extends Component
         return match ($tab) {
             'overdue' => $late,
             'soon' => fn (FeatureTask $t) => ! $t->isDone() && ! $late($t) && $t->due_date && (int) today()->diffInDays($t->due_date, false) <= 1,
+            'nst' => fn (FeatureTask $t) => $t->st() === TaskStatus::NotStarted,
+            'review' => fn (FeatureTask $t) => $t->st() === TaskStatus::InReview,
             'done' => fn (FeatureTask $t) => $t->isDone(),
             'all' => fn (FeatureTask $t) => ! $t->isDone(),
             default => fn () => false,
@@ -227,34 +229,23 @@ class TaskList extends Component
         return $this->featureList->slice(($page - 1) * $this->size, $this->size)->values();
     }
 
-    /** Untick a feature task I finished by mistake: the giver, the PM and the PIC hear it is open again. */
-    public function reopenFeatureTask(int $id): void
+    /** My feature tasks: start it, or submit it for review (the reviewer accepts or returns it in the campaign). */
+    public function startFeatureTask(int $id): void
     {
-        $t = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)->whereNotNull('done_at')->find($id);
-        $c = $t?->feature?->campaign;
-        if (! $t || ! $c || ! $c->isLive()) {
-            return;
+        $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find($id);
+        if ($t && FeatureTaskFlow::start($t, $this->me)) {
+            $this->refreshFromOther();
+            $this->dispatch('toast', message: 'Started', icon: 'play');
         }
-        $t->update(['done_at' => null, 'done_by' => null]);
-        WorkLog::record($c, $this->me, 'Feature task reopened', "{$t->feature->name} · {$t->name}");
-        Notify::send(array_unique([$t->created_by, ...$c->leadIds()]), 'warn', $this->me->name.' reopened a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
-        $this->refreshFromOther();
-        $this->dispatch('toast', message: 'Task reopened', icon: 'rotate-ccw');
     }
 
-    /** Tick off a feature task that was given to me. */
-    public function doneFeatureTask(int $id): void
+    public function submitFeatureTask(int $id): void
     {
-        $t = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)->whereNull('done_at')->find($id);
-        $c = $t?->feature?->campaign;
-        if (! $t || ! $c || ! $c->isLive()) {
-            return;
+        $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find($id);
+        if ($t && FeatureTaskFlow::submit($t, $this->me)) {
+            $this->refreshFromOther();
+            $this->dispatch('toast', message: 'Submitted for review', icon: 'send');
         }
-        $t->update(['done_at' => now(), 'done_by' => $this->me->id]);
-        WorkLog::record($c, $this->me, 'Feature task done', "{$t->feature->name} · {$t->name}");
-        Notify::send(array_unique([$t->created_by, ...$c->leadIds()]), 'info', $this->me->name.' finished a task: '.$t->name, "{$c->name} · {$t->feature->name}", 'campaign', $c->id, $this->me);
-        $this->refreshFromOther();
-        $this->dispatch('toast', message: 'Task done', icon: 'check');
     }
 
     #[Computed]

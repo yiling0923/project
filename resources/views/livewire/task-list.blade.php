@@ -93,13 +93,13 @@
         <tbody>
         @foreach ($this->featureRows as $ft)
             @php
-                $fc = $ft->feature->campaign; $fdone = $ft->isDone();
+                $fc = $ft->feature->campaign; $fdone = $ft->isDone(); $fst = $ft->st(); $fcan = \App\Support\FeatureTaskFlow::canSubmit($ft, $me0 = auth()->user()); $fgo = \App\Support\FeatureTaskFlow::canStart($ft, $me0);
                 $fd = $ft->due_date ? (int) today()->diffInDays($ft->due_date, false) : null;
                 $flate = ! $fdone && $fd !== null && $fd < 0;
                 $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
             @endphp
             <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }}">
-                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone) wire:click="{{ $fdone ? 'reopenFeatureTask' : 'doneFeatureTask' }}({{ $ft->id }})" aria-label="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}: {{ $ft->name }}" data-tip="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}"></td>
+                <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="submitFeatureTask({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>
                 <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
                 <td class="tn">
                     <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
@@ -109,18 +109,20 @@
                 <td class="nowrap datec">@if ($ft->due_date)<div class="due {{ $flate ? 'late' : '' }}">{{ $ft->due_date->format('d M Y') }}</div>@if ($fnote)<span class="when {{ $flate ? 'late' : ($fd <= 1 ? 'soon' : '') }}">{{ $fnote }}</span>@endif @else<div class="due">No due date</div>@endif</td>
                 <td class="nowrap">–</td>
                 <td class="pcol">–</td>
-                <td><span class="chip {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span></td>
+                <td><span class="chip {{ $fst->chip() }}">{{ $fst->value }}</span>@if ($fst === \App\Enums\TaskStatus::Rework && $ft->return_note)<div class="xs muted" style="margin-top:4px" data-tip="{{ $ft->return_note }}">Returned: {{ \Illuminate\Support\Str::limit($ft->return_note, 40) }}</div>@elseif ($fst === \App\Enums\TaskStatus::InReview)<div class="xs muted" style="margin-top:4px">Waiting for the review</div>@endif</td>
                 <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a>
-                    @if ($fdone)<x-ib icon="rotate-ccw" tip="Mark as not done" wire:click="reopenFeatureTask({{ $ft->id }})" />@else<x-ib icon="circle-check" tip="Mark as done" tone="ok" wire:click="doneFeatureTask({{ $ft->id }})" />@endif</div></td>
+                    @if ($fgo)<x-ib icon="play" :tip="$fst === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
+                    @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $ft->id }})" />@endif</div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
-                        <input type="checkbox" class="cb" @checked($fdone) wire:click="{{ $fdone ? 'reopenFeatureTask' : 'doneFeatureTask' }}({{ $ft->id }})" aria-label="{{ $fdone ? 'Mark as not done' : 'Mark as done' }}: {{ $ft->name }}">
+                        <input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="submitFeatureTask({{ $ft->id }})" @endif aria-label="Submit for review: {{ $ft->name }}">
                         <span class="mc-t"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></span>
-                        <span class="chip sm {{ $fdone ? 'c-green' : 'c-gray' }}">{{ $fdone ? 'Done' : 'To do' }}</span>
+                        <span class="chip sm {{ $fst->chip() }}">{{ $fst->value }}</span>
                     </div>
                     <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
                     <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a>
-                        @if ($fdone)<x-ib icon="rotate-ccw" tip="Mark as not done" wire:click="reopenFeatureTask({{ $ft->id }})" />@else<x-ib icon="circle-check" tip="Mark as done" tone="ok" wire:click="doneFeatureTask({{ $ft->id }})" />@endif</div>
+                        @if ($fgo)<x-ib icon="play" tip="Start" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
+                        @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="submitFeatureTask({{ $ft->id }})" />@endif</div>
                 </td>
             </tr>
         @endforeach

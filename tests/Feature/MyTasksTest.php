@@ -261,16 +261,25 @@ class MyTasksTest extends TestCase
         $pic = $this->user('joe.ho');
         $c->members()->firstOrCreate(['user_id' => $pic->id, 'role' => 'pic']);
         $this->actingAs($me);
-        Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => ''])
-            ->assertSee('Design the wheel artwork')->assertSee('Campaign')->assertDontSee('Someone elses job')
-            ->call('doneFeatureTask', $other->id)->call('doneFeatureTask', $mine->id)->assertDontSee('Design the wheel artwork')
-            ->call('setTab', 'done')->assertSee('Design the wheel artwork')->assertSee('Done');
-        $this->assertNotNull($mine->fresh()->done_at);
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the giver is told
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'link_type' => 'campaign']);   // the campaign's PIC is told too
-        $this->assertNull($other->fresh()->done_at);   // only the assignee can tick it here
-        Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => ''])->call('reopenFeatureTask', $mine->id);   // an untick brings it back
+        $list = fn () => Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => '']);
+        $list()->assertSee('Design the wheel artwork')->assertSee('Campaign')->assertSee('Not started')->assertDontSee('Someone elses job')
+            ->call('startFeatureTask', $other->id)->call('startFeatureTask', $mine->id);
+        $this->assertSame('In progress', $mine->fresh()->status);
+        $this->assertNull($other->fresh()->done_at);   // only the assignee works on it here
+        // submit: the giver and the campaign's PIC are asked to review
+        $list()->call('submitFeatureTask', $mine->id)->call('setTab', 'review')->assertSee('Design the wheel artwork');
+        $this->assertSame('In review', $mine->fresh()->status);
+        foreach ([$giver->id, $pic->id] as $uid) {
+            $this->assertDatabaseHas('user_notifications', ['user_id' => $uid, 'kind' => 'act', 'link_type' => 'campaign', 'title' => 'Gary submitted a task for review: Design the wheel artwork']);
+        }
+        $list()->call('submitFeatureTask', $mine->id);   // already in review: nothing happens
         $this->assertNull($mine->fresh()->done_at);
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'warn', 'link_type' => 'campaign']);
+        // the doer cannot accept their own work; the giver can
+        $this->assertFalse(\App\Support\FeatureTaskFlow::accept($mine->fresh(), $me));
+        $this->assertTrue(\App\Support\FeatureTaskFlow::accept($mine->fresh(), $giver));
+        $this->assertNotNull($mine->fresh()->done_at);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $me->id, 'kind' => 'good', 'title' => 'Tang accepted your task: Design the wheel artwork']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'title' => 'Tang accepted a task: Design the wheel artwork']);
+        $list()->call('setTab', 'done')->assertSee('Design the wheel artwork')->assertSee('Done');
     }
 }

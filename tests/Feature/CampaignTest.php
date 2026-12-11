@@ -211,13 +211,22 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $c->id, 'action' => 'Feature task edited']);
         \App\Models\FeatureTask::whereKey($ft->id)->update(['name' => 'Design the wheel artwork', 'assignee_id' => $mate, 'created_by' => $mate]);
         \App\Models\FeatureTask::where('id', '!=', $ft->id)->delete();   // keep only the first task for the steps below
-        // ticking a task done tells whoever gave it (here: the same person, so nobody) and the assignee
+        // the review: the reviewer (here the acting manager) accepts a submitted task, or returns it / reopens it with a reason
         $ft->update(['created_by' => $mate]);
-        $p->call('toggleFeatureTask', $ft->id);
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'info', 'title' => 'Leon Ong finished a task: Design the wheel artwork']);
+        \App\Models\FeatureTask::whereKey($ft->id)->update(['status' => 'In review']);
+        $p->call('askFeatureReason', $ft->id, 'return')->assertSet('f.rid', $ft->id)->call('confirmFeatureReason')->assertSet('err', 'Write the reason in 5 to 1000 characters.')
+            ->set('f.reason', 'The wheel is too small')->call('confirmFeatureReason')->assertSet('f.rid', null);
+        $this->assertSame('Rework', $ft->fresh()->status);
+        $this->assertSame(1, $ft->fresh()->rework_count);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'warn', 'title' => 'Leon Ong returned a task for rework: Design the wheel artwork']);
+        \App\Models\FeatureTask::whereKey($ft->id)->update(['status' => 'In review']);
+        $p->call('acceptFeatureTask', $ft->id);
         $this->assertNotNull($ft->fresh()->done_at);
-        $p->call('toggleFeatureTask', $ft->id);
+        $this->assertSame('Done', $ft->fresh()->status);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'good', 'title' => 'Leon Ong accepted your task: Design the wheel artwork']);
+        $p->call('askFeatureReason', $ft->id, 'reopen')->set('f.reason', 'The client changed the brief')->call('confirmFeatureReason');
         $this->assertNull($ft->fresh()->done_at);
+        $this->assertSame('Rework', $ft->fresh()->status);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'warn', 'title' => 'Leon Ong reopened a task: Design the wheel artwork']);
         $p->call('deleteFeatureTask', $ft->id)->call('closeModal');
         $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'title' => 'Leon Ong removed a task: Design the wheel artwork']);
