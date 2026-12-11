@@ -166,6 +166,7 @@ class ProjectPage extends Component
             'hold', 'restart', 'feat', 'undo', 'archive', 'restore' => $this->openStatus($act, $k),
             'delete' => $this->openDelete($k),
             'reopen' => $this->openReopen(),
+            'close' => $this->openClose(),
             'template' => $this->openTemplate(),
             'members' => $this->openMembers(),   // "Add members" from the Add task popup
             default => null,
@@ -472,6 +473,9 @@ class ProjectPage extends Component
         // the small icon buttons are one "Actions" menu (user 2026-12-09)
         $more = [];
         if ($a->canStatus($p)) {
+            if ($p->isLive() && $p->stage >= 3) {
+                $more[] = ['close', 'circle-check', 'Close project', 'Mark it finished, even before every milestone is done'];
+            }
             if ($p->status === 'active') {
                 $more[] = ['hold', 'pause', 'Put on hold', 'Pause it for a while'];
             }

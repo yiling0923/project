@@ -225,6 +225,8 @@ class CampaignPage extends Component
             'edit' => $this->openEdit($k),
             'hold', 'restart', 'feat', 'undo', 'archive', 'restore' => $this->openStatus($act, $k),
             'delete' => $this->openDelete($k),
+            'close' => $this->openCloseCampaign(),
+            'reopen' => $this->reopenCampaign(),
             default => null,
         };
     }
@@ -1497,8 +1499,9 @@ class CampaignPage extends Component
         if ($a->canStatus($c)) {
             $st = $c->status;
             // [act, icon, label, sub, danger, current]
-            $more[] = ['restart', 'play', 'Active', $st === 'active' ? 'Current status' : 'Back to active', false, $st === 'active'];
+            $more[] = [$st === 'completed' ? 'reopen' : 'restart', 'play', 'Active', $st === 'active' ? 'Current status' : 'Back to active', false, $st === 'active'];
             $more[] = ['hold', 'pause', 'On Hold', $st === 'paused' ? 'Current status' : 'Pause it for a while', false, $st === 'paused'];
+            $more[] = ['close', 'circle-check', 'Completed', $st === 'completed' ? 'Current status' : 'Close it, even before every brand task is Live', false, $st === 'completed'];
             $more[] = ['archive', 'archive', 'Archive', 'Stop it and move it to the Archive', true, false];
         }
         if ($more) {
@@ -1509,6 +1512,42 @@ class CampaignPage extends Component
         }
 
         return implode('', $b);
+    }
+
+    /** Close the campaign (status Completed) any time, even before every brand task is Live (owner 2026-12-11). */
+    public function openCloseCampaign(): void
+    {
+        $c = $this->campaign;
+        if ($this->access->canStatus($c) && ! $c->isClosed() && ! $c->isShelved()) {
+            $left = $c->rollouts->where('stage', '!=', 'Live')->count();
+            $this->openPopup('close-camp', [], ['note' => '', 'left' => $left]);
+        }
+    }
+
+    public function saveCloseCampaign(): void
+    {
+        $c = $this->campaign;
+        if (! $this->access->canStatus($c) || $c->isClosed() || $c->isShelved()) {
+            $this->closeModal();
+
+            return;
+        }
+        $note = trim((string) ($this->f['note'] ?? ''));
+        $left = $c->rollouts->where('stage', '!=', 'Live')->count();
+        $c->update(['status' => 'completed']);
+        WorkLog::record($c, $this->me, 'Completed', $left ? "{$left} brand task".($left > 1 ? 's' : '').' not Live yet' : 'Every brand task is Live', $note);
+        $this->popupDone('Campaign closed');
+    }
+
+    public function reopenCampaign(): void
+    {
+        $c = $this->campaign;
+        if ($this->access->canStatus($c) && $c->status === 'completed') {
+            $c->update(['status' => 'active']);
+            WorkLog::record($c, $this->me, 'Reopened', 'Back to active');
+            $this->afterChange();
+            $this->dispatch('toast', message: 'Campaign reopened', icon: 'rotate-ccw');
+        }
     }
 
     private function isDate(string $s): bool

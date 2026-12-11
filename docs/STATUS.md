@@ -615,3 +615,7 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Brand drawer actions are icon buttons
 - Next step, Put on hold and Move back at the top right are now icon-only buttons; the name shows on hover (and as the screen-reader label). The next-step button keeps the stage colour. No migration.
+
+## 2026-12-11 — Close a project or campaign any time
+- Project: "Close project" is now in the Actions menu while the project is running (from Planning on), so it no longer waits for every milestone to be Done. The close pop-up still needs every task Done.
+- Campaign: Change Status gets "Completed" (a pop-up with an optional note; it says how many brand tasks are not Live yet) and "Active" reopens a completed campaign. Logged in the campaign activity. No migration. New test in CampaignTest.

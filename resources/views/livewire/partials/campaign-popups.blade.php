@@ -6,7 +6,7 @@
     use App\Support\WorkPeople;
     $req = '<b class="req">*</b>';
     $r = $this->roll;
-    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'ftasks', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles', 'copyto'];
+    $kinds = ['testing', 'schedule', 'hold-roll', 'edit-roll', 'req', 'history', 'share', 'quick', 'feature', 'brands', 'dates', 'rename', 'ftasks', 'bulk-status', 'bulk-shift', 'bulk-assign', 'bulk-hold', 'roles', 'copyto', 'close-camp'];
 @endphp
 @if (in_array($modal, $kinds, true))
     <div class="overlay" id="overlay" wire:key="ov-cp-{{ $modal }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()" style="z-index:90">
@@ -117,6 +117,7 @@
                 'req' => ['Requirements', $r?->title.' · '.$r?->brand?->label(), 'file-pen-line', 'saveReq', 'Save', 'save'],
                 'quick' => ['Add '.($c->features->firstWhere('id', (int) ($f['fid'] ?? 0))?->name).' for '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), '', 'copy-plus', 'saveQuickAdd', 'Add', 'plus'],
                 'copyto' => ['Copy to other brands', $r?->title.' · '.$r?->brand?->label(), 'copy-plus', 'saveCopyTo', 'Copy', 'copy-plus'],
+                'close-camp' => ['Close campaign', $c->name, 'circle-check', 'saveCloseCampaign', 'Close campaign', 'check'],
                 'feature' => ['Add feature', $c->name, 'layers', 'saveFeature', 'Add feature', 'check'],
                 'brands' => ['Add brand to campaign', $c->name, 'store', 'saveBrands', 'Add', 'check'],
                 'dates' => ['Deadline · '.(\App\Models\Brand::find((int) ($f['bid'] ?? 0))?->label()), $c->name, 'calendar', 'saveBrandDates', 'Save', 'check'],
@@ -139,6 +140,10 @@
                     <div class="note full"><x-ic name="info" /><span>It goes live at this time. Everyone on the task and the client are told.@unless ($r?->client_ok_at) The client hasn't approved it in the app yet. Go ahead only if they agreed another way.@endunless</span></div>
                     <div><label for="cp-d">Date {!! $req !!}</label><input class="input" id="cp-d" type="date" wire:model="f.d"></div>
                     <div><label for="cp-t">Time {!! $req !!}</label><input class="input" id="cp-t" type="time" wire:model="f.t"></div>
+                    @break
+                @case('close-camp')
+                    <div class="note full"><x-ic name="info" /><span>@if (($f['left'] ?? 0) > 0){{ $f['left'] }} brand {{ $f['left'] == 1 ? 'task is' : 'tasks are' }} not Live yet. They stay as they are; you can reopen the campaign later.@else Every brand task is Live.@endif</span></div>
+                    <div class="full"><label for="cc-note">Note</label><textarea class="input" id="cc-note" rows="2" maxlength="2000" placeholder="Optional" wire:model="f.note"></textarea></div>
                     @break
                 @case('copyto')
                     @php $cts = $r ? $this->copyTargets($r) : collect(); @endphp

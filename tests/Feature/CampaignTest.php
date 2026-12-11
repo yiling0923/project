@@ -134,6 +134,18 @@ class CampaignTest extends TestCase
         $this->assertSame('Win', $other->requirements()->latest('id')->first()->fields['objective']);
     }
 
+    public function test_a_campaign_can_be_closed_and_reopened_before_every_brand_task_is_live(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $c->update(['status' => 'active']);
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('act', 'close')->assertSet('modal', 'close-camp')
+            ->set('f.note', 'Client is happy')->call('saveCloseCampaign')->assertSet('modal', null);
+        $this->assertSame('completed', $c->fresh()->status);
+        $p->call('act', 'reopen');
+        $this->assertSame('active', $c->fresh()->status);
+    }
+
     public function test_tasks_belong_to_a_brand_box_or_to_every_brand(): void
     {
         $this->actingAs($this->user('joe.ho'));
