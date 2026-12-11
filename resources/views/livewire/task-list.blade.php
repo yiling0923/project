@@ -93,36 +93,42 @@
         <tbody>
         @foreach ($this->featureRows as $ft)
             @php
-                $fc = $ft->feature->campaign; $fdone = $ft->isDone(); $fst = $ft->st(); $fcan = \App\Support\FeatureTaskFlow::canSubmit($ft, $me0 = auth()->user()); $fgo = \App\Support\FeatureTaskFlow::canStart($ft, $me0);
+                $fc = $ft->feature->campaign; $fdone = $ft->isDone(); $fst = $ft->st(); $fcan = \App\Support\FeatureTaskFlow::canSubmit($ft, auth()->user());
                 $fd = $ft->due_date ? (int) today()->diffInDays($ft->due_date, false) : null;
                 $flate = ! $fdone && $fd !== null && $fd < 0;
                 $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
+                $flast = $ft->updates->first(); $fpr = (int) $ft->progress;
             @endphp
-            <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }}">
+            <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }} {{ $ft->isFlagged() ? 'flagged' : '' }}">
                 <td class="cbcol"><input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>
                 <td class="idcol"><span class="idtag">FTK-{{ str_pad((string) $ft->id, 3, '0', STR_PAD_LEFT) }}</span></td>
                 <td class="tn">
-                    <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span></div>
+                    <div class="tn-l"><b @if ($ft->description) data-tip="{{ $ft->description }}" @endif>{{ $ft->name }}</b><span class="chip sm c-violet">Campaign</span>
+                        @if ($fst === \App\Enums\TaskStatus::Rework)<span class="chip sm c-red rw" data-tip="Returned for rework{{ $ft->return_note ? ': '.$ft->return_note : '' }}"><x-ic name="rotate-ccw" />Rework{{ $ft->rework_count > 1 ? ' ×'.$ft->rework_count : '' }}</span>@endif</div>
                     <div class="xs muted">{{ $fc->name }} · {{ $ft->feature->name }}</div>
+                    @if ($ft->isFlagged() || $ft->hasExtension())
+                        <div class="wc">
+                            @if ($ft->isFlagged())<span class="chip sm c-red flag-c" data-tip="{{ $ft->blocker?->name }} · {{ $ft->blocked_since?->format('d/m/y') }}: {{ $ft->blocked_note }}">🚩 {{ $ft->blocked_category }}</span>@endif
+                            @if ($ft->hasExtension())<span class="chip sm c-violet" data-tip="{{ $ft->ext_reason }}: {{ $ft->ext_details }}">Extension asked: +{{ $ft->ext_days }} {{ $ft->ext_days === 1 ? 'day' : 'days' }}</span>@endif
+                        </div>
+                    @endif
                 </td>
                 <td class="nowrap">{{ $ft->created_at?->format('d/m/y') }}</td>
                 <td class="nowrap datec">@if ($ft->due_date)<div class="due {{ $flate ? 'late' : '' }}">{{ $ft->due_date->format('d M Y') }}</div>@if ($fnote)<span class="when {{ $flate ? 'late' : ($fd <= 1 ? 'soon' : '') }}">{{ $fnote }}</span>@endif @else<div class="due">No due date</div>@endif</td>
                 <td class="nowrap">–</td>
-                <td class="pcol">–</td>
-                <td><span class="chip {{ $fst->chip() }}">{{ $fst->value }}</span>@if ($fst === \App\Enums\TaskStatus::Rework && $ft->return_note)<div class="xs muted" style="margin-top:4px" data-tip="{{ $ft->return_note }}">Returned: {{ \Illuminate\Support\Str::limit($ft->return_note, 40) }}</div>@elseif ($fst === \App\Enums\TaskStatus::InReview)<div class="xs muted" style="margin-top:4px">Waiting for the review</div>@endif</td>
-                <td><div class="tact"><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate data-tip="Open the campaign" aria-label="Open the campaign"><x-ic name="eye" /></a>
-                    @if ($fgo)<x-ib icon="play" :tip="$fst === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
-                    @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="openFeatureSubmit({{ $ft->id }})" />@endif</div></td>
+                <td class="pcol"><b>{{ $fpr }}%</b><div class="bar {{ $fpr >= 100 ? 'done' : '' }}"><i style="width:{{ $fpr }}%"></i></div><span class="xs muted">{{ $flast ? $flast->created_at->format('d/m/y H:i') : 'no update yet' }}</span></td>
+                <td><span class="chip {{ $fst->chip() }}">{{ $fst->value }}</span>@if ($fst === \App\Enums\TaskStatus::InReview)<div class="xs muted" style="margin-top:4px">Waiting for the review</div>@endif</td>
+                <td><div class="tact">@include('livewire.partials.feature-task-actions')</div></td>
                 <td class="mc" colspan="{{ $hideWho ? 9 : 10 }}">
                     <div class="mc-top">
                         <input type="checkbox" class="cb" @checked($fdone || $fst === \App\Enums\TaskStatus::InReview) @disabled(! $fcan) @if ($fcan) wire:click="openFeatureSubmit({{ $ft->id }})" @endif aria-label="Submit for review: {{ $ft->name }}">
-                        <span class="mc-t"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></span>
+                        <button type="button" class="mc-t" wire:click="openFeatureModal({{ $ft->id }}, 'view')" aria-label="View {{ $ft->name }}"><b>{{ $ft->name }}</b><small>Campaign · {{ $fc->name }} · {{ $ft->feature->name }}</small></button>
                         <span class="chip sm {{ $fst->chip() }}">{{ $fst->value }}</span>
                     </div>
-                    <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif</div></div>
-                    <div class="mc-act"><span class="mc-grow"></span><a class="icon-btn" href="{{ route('campaign', [$fc, 'grid']) }}" wire:navigate aria-label="Open the campaign"><x-ic name="eye" /></a>
-                        @if ($fgo)<x-ib icon="play" tip="Start" tone="pri" wire:click="startFeatureTask({{ $ft->id }})" />@endif
-                        @if ($fcan)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="openFeatureSubmit({{ $ft->id }})" />@endif</div>
+                    <div class="mc-mid"><div class="mc-meta">@if ($ft->due_date)<span>Due <b class="{{ $flate ? 'due-red' : '' }}">{{ $ft->due_date->format('d/m/y') }}</b></span>@if ($fnote)<span class="when {{ $flate ? 'late' : '' }}">{{ $fnote }}</span>@endif @endif
+                        @if ($ft->isFlagged())<span class="chip sm c-red flag-c">🚩 {{ $ft->blocked_category }}</span>@endif @if ($ft->hasExtension())<span class="chip sm c-violet">Extension asked</span>@endif
+                        <span><b>{{ $fpr }}%</b> done</span></div></div>
+                    <div class="mc-act"><span class="mc-grow"></span>@include('livewire.partials.feature-task-actions')</div>
                 </td>
             </tr>
         @endforeach
@@ -216,19 +222,80 @@
         </div>
     </div>
 
-    @if ($fsid && ($sft = \App\Models\FeatureTask::with('feature.campaign')->find($fsid)))
-        <div class="overlay" id="overlay" wire:key="ov-fsubmit" x-data x-on:mousedown.self="$wire.closeFeatureSubmit()" x-on:keydown.escape.window="$wire.closeFeatureSubmit()">
-            <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="fs-title" wire:submit="saveFeatureSubmit" novalidate>
-                <div class="modal-h"><span class="modal-ico"><x-ic name="send" /></span>
-                    <div style="flex:1;min-width:0"><h3 id="fs-title" style="padding-top:0">Submit for review</h3><div class="small muted">{{ $sft->name }}{{ $sft->due_date ? ' · due '.$sft->due_date->format('d/m/y') : '' }}</div></div>
-                    <x-ib icon="x" tip="Close" wire:click="closeFeatureSubmit" /></div>
-                <div class="fgrid">
-                    <div class="note full"><x-ic name="info" /><span>The task goes to review. {{ \App\Models\User::whereIn('id', \App\Support\FeatureTaskFlow::reviewers($sft))->pluck('name')->implode(', ') ?: 'The campaign team' }} {{ count(\App\Support\FeatureTaskFlow::reviewers($sft)) === 1 ? 'is' : 'are' }} told to review it.</span></div>
-                    <div class="full"><label for="fs-note">What was delivered? <b class="req">*</b></label><textarea class="input" id="fs-note" rows="3" maxlength="1000" wire:model="fs.note" placeholder="e.g. Artwork finished, files in the shared folder" autofocus></textarea></div>
-                    <div class="full"><label for="fs-links">Links (optional)</label><textarea class="input" id="fs-links" rows="3" wire:model="fs.links" placeholder="One link per line, e.g. https://www.figma.com/file/..."></textarea><div class="xs muted" style="margin-top:4px">A Figma file, shared folder or test page.</div></div>
-                </div>
+    @if ($fsid && $fmode && ($sft = \App\Models\FeatureTask::with(['feature.campaign.members', 'updates.user', 'creator', 'assignee'])->find($fsid)))
+        @php
+            $fcfg = ['view' => [$sft->name, null, 'eye', ''], 'update' => ["Today's update", $sft->name, 'message-square-plus', ''], 'submit' => ['Submit for review', $sft->name.($sft->due_date ? ' · due '.$sft->due_date->format('d/m/y') : ''), 'send', ''],
+                'ext' => ['Request extension', $sft->name.' · now due '.$sft->due_date?->format('d/m/y'), 'calendar-plus', ''], 'flag' => ['Flag', $sft->name, 'flag', 'bad'], 'unflag' => ['Problem solved?', null, 'flag-off', '']][$fmode];
+            $revNames = \App\Models\User::whereIn('id', \App\Support\FeatureTaskFlow::reviewers($sft))->pluck('name')->implode(', ') ?: 'The campaign team';
+            $revIs = count(\App\Support\FeatureTaskFlow::reviewers($sft)) === 1 ? 'is' : 'are';
+            $kinds = ['update' => 'Update', 'start' => 'Started', 'submit' => 'Submitted for review', 'accept' => 'Accepted', 'return' => 'Returned for rework', 'reopen' => 'Reopened', 'flag' => 'Flagged', 'unflag' => 'Problem solved', 'ext' => 'Extension asked', 'ext-yes' => 'Extension approved', 'ext-no' => 'Extension rejected'];
+        @endphp
+        <div class="overlay" id="overlay" wire:key="ov-fmodal-{{ $fmode }}" x-data x-on:mousedown.self="$wire.closeFeatureModal()" x-on:keydown.escape.window="$wire.closeFeatureModal()">
+            <form class="modal {{ in_array($fmode, ['unflag'], true) ? '' : 'wide' }}" role="dialog" aria-modal="true" aria-labelledby="fs-title" wire:submit="saveFeatureModal" novalidate>
+                <div class="modal-h"><span class="modal-ico {{ $fcfg[3] }}"><x-ic :name="$fcfg[2]" /></span>
+                    <div style="flex:1;min-width:0"><h3 id="fs-title" style="padding-top:0">{{ $fcfg[0] }}</h3>@if ($fmode === 'view')<div class="small muted"><span class="idtag">FTK-{{ str_pad((string) $sft->id, 3, '0', STR_PAD_LEFT) }}</span> {{ $sft->feature->campaign->name }} · {{ $sft->feature->name }}</div>@elseif ($fcfg[1])<div class="small muted">{{ $fcfg[1] }}</div>@endif</div>
+                    <x-ib icon="x" tip="Close" wire:click="closeFeatureModal" /></div>
+                @switch($fmode)
+                    @case('view')
+                        @php $vst = $sft->st(); @endphp
+                        <div class="tv">
+                            <div class="wc" style="margin:0"><span class="chip {{ $vst->chip() }}">{{ $vst->value }}</span><span class="chip c-violet">Campaign</span>@if ($sft->isFlagged())<span class="chip c-red">🚩 {{ $sft->blocked_category }}</span>@endif @if ($sft->hasExtension())<span class="chip c-violet">Extension asked: +{{ $sft->ext_days }} {{ $sft->ext_days === 1 ? 'day' : 'days' }}</span>@endif</div>
+                            <div class="tv-d"><span class="k">Description</span>@if (trim((string) $sft->description) !== '')<p>{!! nl2br(e($sft->description)) !!}</p>@else<p class="muted">No description added.</p>@endif</div>
+                            <div class="tv-g">
+                                <div><span class="k">Given by</span><b>{{ $sft->creator?->name ?? '—' }}</b></div>
+                                <div><span class="k">Due</span><b class="{{ $sft->isLate() ? 'due-red' : '' }}">{{ $sft->due_date?->format('d M Y') ?? 'No due date' }}</b></div>
+                                <div><span class="k">Progress</span><b>{{ (int) $sft->progress }}%</b></div>
+                                <div><span class="k">Reviewers</span><b>{{ $revNames }}</b></div>
+                            </div>
+                            @if ($sft->submit_note && in_array($vst, [\App\Enums\TaskStatus::InReview, \App\Enums\TaskStatus::Done], true))
+                                <div class="tv-d"><span class="k">Delivered</span><p>{!! nl2br(e($sft->submit_note)) !!}</p>@foreach ((array) $sft->submit_links as $lk)<div class="xs"><a class="link" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ $lk }}</a></div>@endforeach</div>
+                            @endif
+                            @if ($vst === \App\Enums\TaskStatus::Rework && $sft->return_note)<div class="note"><x-ic name="rotate-ccw" /><span><b>Returned:</b> {{ $sft->return_note }}</span></div>@endif
+                            @if ($sft->isFlagged())<div class="note"><x-ic name="flag" /><span><b>{{ $sft->blocked_category }}</b> · {{ $sft->blocked_since?->format('d/m/y') }}: {{ $sft->blocked_note }}</span></div>@endif
+                            <div class="tv-d"><span class="k">History</span>
+                                @forelse ($sft->updates->take(12) as $u)
+                                    <div class="xs" style="margin:4px 0"><b>{{ $kinds[$u->kind] ?? $u->kind }}</b>@if ($u->progress !== null) · {{ $u->progress }}%@endif · {{ $u->user?->name ?? '—' }} · <span class="muted">{{ $u->created_at->format('d/m/y H:i') }}</span>@if ($u->note)<div class="muted">{{ $u->note }}</div>@endif</div>
+                                @empty<p class="muted">Nothing yet.</p>@endforelse
+                            </div>
+                        </div>
+                        @break
+                    @case('update')
+                        <div class="fgrid">
+                            <div class="note full"><x-ic name="info" /><span>Last update: {{ $sft->updates->firstWhere('kind', 'update')?->created_at->format('d/m/y H:i') ?? 'none yet' }}. {{ $revNames }} {{ $revIs }} told of each update.{{ $sft->st() === \App\Enums\TaskStatus::NotStarted ? ' Your first update starts the task.' : '' }}</span></div>
+                            <div class="full"><label for="fs-pct">Progress now: drag the line left or right</label><div class="range"><input type="range" id="fs-pct" min="0" max="100" step="5" wire:model="fs.pct" oninput="this.nextElementSibling.textContent=this.value+'%'"><b>{{ (int) ($fs['pct'] ?? 0) }}%</b></div></div>
+                            <div class="full"><label for="fs-note">What was done today? <b class="req">*</b></label><textarea class="input" id="fs-note" rows="3" maxlength="1000" wire:model="fs.note" placeholder="e.g. Finished the first draft, waiting for the logo" autofocus></textarea></div>
+                        </div>
+                        @break
+                    @case('submit')
+                        <div class="fgrid">
+                            <div class="note full"><x-ic name="info" /><span>Progress is set to 100% and the task goes to review. {{ $revNames }} {{ $revIs }} told to review it.</span></div>
+                            <div class="full"><label for="fs-note">What was delivered? <b class="req">*</b></label><textarea class="input" id="fs-note" rows="3" maxlength="1000" wire:model="fs.note" placeholder="e.g. Artwork finished, files in the shared folder" autofocus></textarea></div>
+                            <div class="full"><label for="fs-links">Links (optional)</label><textarea class="input" id="fs-links" rows="3" wire:model="fs.links" placeholder="One link per line, e.g. https://www.figma.com/file/..."></textarea><div class="xs muted" style="margin-top:4px">A Figma file, shared folder or test page.</div></div>
+                        </div>
+                        @break
+                    @case('ext')
+                        <div class="fgrid">
+                            <div><label for="fs-days">Extra days <b class="req">*</b></label><input class="input" id="fs-days" type="number" min="1" max="30" wire:model="fs.days"><div class="xs muted" style="margin-top:4px">Calendar days, 1 to 30.</div></div>
+                            <div><label for="fs-reason">Reason <b class="req">*</b></label><select class="input" id="fs-reason" wire:model="fs.reason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                            <div class="full"><label for="fs-details">Details <b class="req">*</b></label><textarea class="input" id="fs-details" rows="3" wire:model="fs.details" placeholder="Explain what happened and what you need."></textarea></div>
+                            <div class="note full"><x-ic name="info" /><span>{{ $revNames }} {{ $revIs }} asked to approve it. An approved extension moves the due date.</span></div>
+                        </div>
+                        @break
+                    @case('flag')
+                        <div class="fgrid">
+                            <div class="full"><label for="fs-cat">Cause <b class="req">*</b></label><select class="input" id="fs-cat" wire:model="fs.cat"><option value="">Choose a cause</option>@foreach (config('pms.flag_causes') as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                            <div class="full"><label for="fs-note">What happened <b class="req">*</b></label><textarea class="input" id="fs-note" rows="3" maxlength="1000" wire:model="fs.note" placeholder="e.g. The client has not sent the logo files yet"></textarea></div>
+                            <div class="note full"><x-ic name="info" /><span>Nothing is locked. The row turns red and the people on the task are told. When it is sorted out, press Problem solved.</span></div>
+                        </div>
+                        @break
+                    @case('unflag')
+                        <p class="small" style="margin:0 0 6px">The red flag goes away and the people on the task are told.</p>
+                        @break
+                @endswitch
                 @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
-                <div class="modal-f"><button type="button" class="btn sec" wire:click="closeFeatureSubmit">Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="send" />Submit for review</button></div>
+                <div class="modal-f"><button type="button" class="btn sec" wire:click="closeFeatureModal">Close</button>
+                    @if ($fmode === 'view')<a class="btn" href="{{ route('campaign', [$sft->feature->campaign, 'grid']) }}" wire:navigate><x-ic name="eye" />Open the campaign</a>
+                    @else<button type="submit" class="btn" wire:loading.attr="disabled"><x-ic :name="$fcfg[2]" />{{ ['update' => 'Save update', 'submit' => 'Submit for review', 'ext' => 'Send request', 'flag' => 'Flag it', 'unflag' => 'Problem solved'][$fmode] }}</button>@endif</div>
             </form>
         </div>
     @endif

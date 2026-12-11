@@ -267,10 +267,10 @@ class MyTasksTest extends TestCase
         $this->assertSame('In progress', $mine->fresh()->status);
         $this->assertNull($other->fresh()->done_at);   // only the assignee works on it here
         // submit: the giver and the campaign's PIC are asked to review
-        $list()->call('openFeatureSubmit', $mine->id)->assertSet('fsid', $mine->id)->assertSee('What was delivered?')
-            ->set('fs.note', 'ok')->call('saveFeatureSubmit')->assertSet('fserr', 'Please say a little more about what was delivered.')
-            ->set('fs.note', 'Artwork finished, files in the shared folder')->set('fs.links', 'figma.com/x')->call('saveFeatureSubmit')->assertSee('must start with http')
-            ->set('fs.links', "https://www.figma.com/file/abc\nhttps://drive.example.com/f/1")->call('saveFeatureSubmit')->assertSet('fsid', null)
+        $list()->call('openFeatureSubmit', $mine->id)->assertSet('fsid', $mine->id)->assertSet('fmode', 'submit')->assertSee('What was delivered?')
+            ->set('fs.note', 'ok')->call('saveFeatureModal')->assertSet('fserr', 'Please say a little more about what was delivered.')
+            ->set('fs.note', 'Artwork finished, files in the shared folder')->set('fs.links', 'figma.com/x')->call('saveFeatureModal')->assertSee('must start with http')
+            ->set('fs.links', "https://www.figma.com/file/abc\nhttps://drive.example.com/f/1")->call('saveFeatureModal')->assertSet('fsid', null)
             ->call('setTab', 'review')->assertSee('Design the wheel artwork');
         $this->assertSame('Artwork finished, files in the shared folder', $mine->fresh()->submit_note);
         $this->assertSame(['https://www.figma.com/file/abc', 'https://drive.example.com/f/1'], $mine->fresh()->submit_links);
@@ -287,5 +287,48 @@ class MyTasksTest extends TestCase
         $this->assertDatabaseHas('user_notifications', ['user_id' => $me->id, 'kind' => 'good', 'title' => 'Tang accepted your task: Design the wheel artwork']);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'title' => 'Tang accepted a task: Design the wheel artwork']);
         $list()->call('setTab', 'done')->assertSee('Design the wheel artwork')->assertSee('Done');
+    }
+
+    public function test_a_feature_task_has_the_project_task_buttons(): void
+    {
+        $c = \App\Models\Campaign::firstOrFail();
+        $me = $this->user('gary');
+        $giver = $this->user('tang');
+        $pic = $this->user('joe.ho');
+        $c->members()->firstOrCreate(['user_id' => $pic->id, 'role' => 'pic']);
+        $t = $c->features()->firstOrFail()->tasks()->create(['name' => 'Design the wheel artwork', 'description' => 'Two sizes', 'assignee_id' => $me->id, 'due_date' => today()->addDays(3), 'created_by' => $giver->id]);
+        $this->actingAs($me);
+        $list = fn () => Livewire::test(\App\Livewire\TaskList::class, ['scope' => 'mine', 'heading' => 'My tasks', 'sub' => '']);
+
+        // view: details and the history of the task
+        $list()->call('openFeatureModal', $t->id, 'view')->assertSet('fmode', 'view')->assertSee('Two sizes')->assertSee('History')->assertSee('Open the campaign');
+
+        // write update: a note is needed; it starts the task and tells the reviewers
+        $list()->call('openFeatureModal', $t->id, 'update')->set('fs.pct', 40)->call('saveFeatureModal')->assertSet('fserr', 'Please say a little more about what was done today.')
+            ->set('fs.note', 'First draft is ready')->call('saveFeatureModal')->assertSet('fsid', null);
+        $this->assertSame(40, $t->fresh()->progress);
+        $this->assertSame('In progress', $t->fresh()->status);
+        $this->assertDatabaseHas('feature_task_updates', ['feature_task_id' => $t->id, 'kind' => 'update', 'progress' => 40]);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $pic->id, 'kind' => 'info', 'title' => 'Gary updated a task (40%): Design the wheel artwork']);
+
+        // flag and problem solved
+        $list()->call('openFeatureModal', $t->id, 'flag')->call('saveFeatureModal')->assertSet('fserr', 'Choose a cause.')
+            ->set('fs.cat', config('pms.flag_causes')[0])->set('fs.note', 'Waiting for the logo')->call('saveFeatureModal')->assertSet('fsid', null)->call('setTab', 'blocked')->assertSee('Design the wheel artwork');
+        $this->assertTrue($t->fresh()->isFlagged());
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'warn', 'title' => 'Gary flagged a task: Design the wheel artwork']);
+        $list()->call('openFeatureModal', $t->id, 'unflag')->call('saveFeatureModal');
+        $this->assertFalse($t->fresh()->isFlagged());
+
+        // extension: asked by the doer, approved by the reviewer, the due date moves
+        $old = $t->fresh()->due_date->toDateString();
+        $list()->call('openFeatureModal', $t->id, 'ext')->set('fs.days', 99)->call('saveFeatureModal')->assertSet('fserr', 'Extra days must be between 1 and 30.')
+            ->set('fs.days', 4)->set('fs.details', 'The client is slow')->call('saveFeatureModal')->assertSet('fsid', null);
+        $this->assertSame(4, $t->fresh()->ext_days);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $giver->id, 'kind' => 'act', 'title' => 'Gary asked for more time: Design the wheel artwork']);
+        $this->assertFalse(\App\Support\FeatureTaskFlow::decideExtension($t->fresh(), $me, true));   // not the doer
+        $this->assertTrue(\App\Support\FeatureTaskFlow::decideExtension($t->fresh(), $giver, true));
+        $this->assertSame(date('Y-m-d', strtotime($old.' +4 days')), $t->fresh()->due_date->toDateString());
+        $this->assertNull($t->fresh()->ext_days);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $me->id, 'kind' => 'good', 'title' => 'Tang approved your extra time: Design the wheel artwork']);
     }
 }

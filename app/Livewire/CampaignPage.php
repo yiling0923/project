@@ -1113,6 +1113,22 @@ class CampaignPage extends Component
         }
     }
 
+    public function decideFeatureExtension(int $id, bool $approve): void
+    {
+        $t = $this->featureTaskFor($id);
+        if ($t && \App\Support\FeatureTaskFlow::decideExtension($t, $this->me, $approve, $this->canManage())) {
+            $this->afterChange();
+        }
+    }
+
+    public function clearFeatureFlag(int $id): void
+    {
+        $t = $this->featureTaskFor($id);
+        if ($t && \App\Support\FeatureTaskFlow::clearFlag($t, $this->me, $this->canManage())) {
+            $this->afterChange();
+        }
+    }
+
     /** Return (from In review) and Reopen (from Done) ask for a reason first: a small box under the task. */
     public function askFeatureReason(int $id, string $mode): void
     {
@@ -1121,10 +1137,11 @@ class CampaignPage extends Component
             'return' => \App\Support\FeatureTaskFlow::canReview($t, $this->me, $this->canManage()),
             'reopen' => \App\Support\FeatureTaskFlow::canReopen($t, $this->me, $this->canManage()),
             'submit' => \App\Support\FeatureTaskFlow::canSubmit($t, $this->me),
+            'flag' => \App\Support\FeatureTaskFlow::canFlag($t, $this->me, $this->canManage()),
             default => false,
         };
         if ($ok) {
-            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => ''];
+            $this->f = ['fid' => $t->campaign_feature_id, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => ''];
             $this->err = null;
         }
     }
@@ -1143,12 +1160,19 @@ class CampaignPage extends Component
         }
         $mode = $this->f['rmode'] ?? '';
         if (mb_strlen($reason) < 5 || mb_strlen($reason) > 1000) {
-            $this->err = $mode === 'submit' ? 'Say what was delivered, in 5 to 1000 characters.' : 'Write the reason in 5 to 1000 characters.';
+            $this->err = $mode === 'submit' ? 'Say what was delivered, in 5 to 1000 characters.' : ($mode === 'flag' ? 'Say what happened, in 5 to 1000 characters.' : 'Write the reason in 5 to 1000 characters.');
 
             return;
         }
         $done = false;
-        if ($mode === 'submit') {
+        if ($mode === 'flag') {
+            if (! in_array($this->f['cat'] ?? '', config('pms.flag_causes'), true)) {
+                $this->err = 'Choose a cause.';
+
+                return;
+            }
+            $done = \App\Support\FeatureTaskFlow::flag($t, $this->me, $this->f['cat'], $reason, $this->canManage());
+        } elseif ($mode === 'submit') {
             $links = \App\Support\FeatureTaskFlow::readLinks((string) ($this->f['links'] ?? ''));
             if (is_string($links)) {
                 $this->err = $links;

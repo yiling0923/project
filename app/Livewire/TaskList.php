@@ -187,7 +187,7 @@ class TaskList extends Component
             return collect();
         }
         $q = trim($this->q);
-        $query = FeatureTask::with('feature.campaign')->where('assignee_id', $this->me->id)
+        $query = FeatureTask::with(['feature.campaign.members', 'updates'])->where('assignee_id', $this->me->id)
             ->whereHas('feature.campaign', fn ($c) => $c->where('status', 'active'));
         if ($q !== '') {
             $like = '%'.str_replace(['%', '_'], ['\\%', '\\_'], $q).'%';
@@ -207,6 +207,7 @@ class TaskList extends Component
             'soon' => fn (FeatureTask $t) => ! $t->isDone() && ! $late($t) && $t->due_date && (int) today()->diffInDays($t->due_date, false) <= 1,
             'nst' => fn (FeatureTask $t) => $t->st() === TaskStatus::NotStarted,
             'review' => fn (FeatureTask $t) => $t->st() === TaskStatus::InReview,
+            'blocked' => fn (FeatureTask $t) => $t->isFlagged(),
             'done' => fn (FeatureTask $t) => $t->isDone(),
             'all' => fn (FeatureTask $t) => ! $t->isDone(),
             default => fn () => false,
@@ -239,56 +240,102 @@ class TaskList extends Component
         }
     }
 
-    /** Submit a feature task: the same pop-up as a project task (what was delivered, links). */
+    /** The pop-ups of my feature tasks (view, update, submit, extension, flag, problem solved): the same forms as a project task. */
     public ?int $fsid = null;
-    public array $fs = ['note' => '', 'links' => ''];
+    public string $fmode = '';
+    public array $fs = [];
     public string $fserr = '';
 
-    public function openFeatureSubmit(int $id): void
+    public function openFeatureModal(int $id, string $mode): void
     {
         $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find($id);
-        if ($t && FeatureTaskFlow::canSubmit($t, $this->me) && $t->feature->campaign->isLive()) {
+        if (! $t) {
+            return;
+        }
+        $u = $this->me;
+        $ok = match ($mode) {
+            'view' => true,
+            'update' => FeatureTaskFlow::canUpdate($t, $u),
+            'submit' => FeatureTaskFlow::canSubmit($t, $u),
+            'ext' => FeatureTaskFlow::canAskExtension($t, $u),
+            'flag' => FeatureTaskFlow::canFlag($t, $u),
+            'unflag' => FeatureTaskFlow::canClearFlag($t, $u),
+            default => false,
+        };
+        if ($ok && ($mode === 'view' || $t->feature->campaign->isLive())) {
             $this->fsid = $id;
-            $this->fs = ['note' => '', 'links' => ''];
+            $this->fmode = $mode;
+            $this->fs = ['note' => '', 'links' => '', 'pct' => (string) $t->progress, 'cat' => '', 'days' => '', 'reason' => config('pms.ext_reasons')[0], 'details' => ''];
             $this->fserr = '';
         }
     }
 
-    public function closeFeatureSubmit(): void
+    public function openFeatureSubmit(int $id): void
+    {
+        $this->openFeatureModal($id, 'submit');
+    }
+
+    public function closeFeatureModal(): void
     {
         $this->fsid = null;
+        $this->fmode = '';
         $this->fserr = '';
     }
 
-    public function saveFeatureSubmit(): void
+    public function saveFeatureModal(): void
     {
         $t = FeatureTask::with('feature.campaign.members')->where('assignee_id', $this->me->id)->find((int) $this->fsid);
-        if (! $t) {
-            $this->closeFeatureSubmit();
+        if (! $t || $this->fmode === 'view') {
+            $this->closeFeatureModal();
 
             return;
         }
-        $note = trim($this->fs['note'] ?? '');
-        if (mb_strlen($note) < 5) {
-            $this->fserr = 'Please say a little more about what was delivered.';
+        $u = $this->me;
+        $fs = $this->fs;
+        $note = trim($fs['note'] ?? '');
+        $err = null;
+        $toast = null;
+        switch ($this->fmode) {
+            case 'update':
+                $pct = (int) round((float) ($fs['pct'] ?? 0));
+                $err = mb_strlen($note) < 5 ? 'Please say a little more about what was done today.' : (mb_strlen($note) > 1000 ? 'Use at most 1000 characters.' : null);
+                if (! $err && FeatureTaskFlow::update($t, $u, $pct, $note)) {
+                    $toast = ['Update saved', 'check'];
+                }
+                break;
+            case 'submit':
+                $links = FeatureTaskFlow::readLinks((string) ($fs['links'] ?? ''));
+                $err = mb_strlen($note) < 5 ? 'Please say a little more about what was delivered.' : (mb_strlen($note) > 1000 ? 'Use at most 1000 characters for what was delivered.' : (is_string($links) ? $links : null));
+                if (! $err && FeatureTaskFlow::submit($t, $u, $note, $links)) {
+                    $toast = ['Submitted for review', 'send'];
+                }
+                break;
+            case 'ext':
+                $r = FeatureTaskFlow::askExtension($t, $u, (int) round((float) ($fs['days'] ?? 0)), (string) ($fs['reason'] ?? ''), (string) ($fs['details'] ?? ''));
+                $err = is_string($r) ? $r : null;
+                $toast = $r === true ? ['Extension request sent', 'calendar-plus'] : null;
+                break;
+            case 'flag':
+                $err = ! in_array($fs['cat'] ?? '', config('pms.flag_causes'), true) ? 'Choose a cause.' : (mb_strlen($note) < 5 ? 'Please say a little more about what happened.' : null);
+                if (! $err && FeatureTaskFlow::flag($t, $u, $fs['cat'], $note)) {
+                    $toast = ['Task flagged', 'flag'];
+                }
+                break;
+            case 'unflag':
+                if (FeatureTaskFlow::clearFlag($t, $u)) {
+                    $toast = ['Problem solved', 'flag-off'];
+                }
+                break;
+        }
+        if ($err) {
+            $this->fserr = $err;
 
             return;
         }
-        if (mb_strlen($note) > 1000) {
-            $this->fserr = 'Use at most 1000 characters for what was delivered.';
-
-            return;
+        if ($toast) {
+            $this->dispatch('toast', message: $toast[0], icon: $toast[1]);
         }
-        $links = FeatureTaskFlow::readLinks((string) ($this->fs['links'] ?? ''));
-        if (is_string($links)) {
-            $this->fserr = $links;
-
-            return;
-        }
-        if (FeatureTaskFlow::submit($t, $this->me, $note, $links)) {
-            $this->dispatch('toast', message: 'Submitted for review', icon: 'send');
-        }
-        $this->closeFeatureSubmit();
+        $this->closeFeatureModal();
         $this->refreshFromOther();
     }
 
