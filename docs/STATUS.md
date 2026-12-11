@@ -565,3 +565,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Tasks pop-up: assignee drop-down lines up with its heading
 - The drop-down had 8px of padding on its wrapper, so it started to the right of the "Assigned to" heading. Removed; CSS only, no migration.
+
+## 2026-12-11 — Giving someone a brand task also adds them to the brand's team
+- Before, the owner had to add the person to the brand box ("Add Member" / Assign To) and again as the assignee of each task. Now a brand-scoped task automatically puts its assignee on that brand's team (add, edit and reassign), so the box can move on without a second assignment. Shared (all-brands) tasks do not change any team. PHP only, no migration. Test extended.

@@ -1025,12 +1025,21 @@ class CampaignPage extends Component
             return;
         }
         $rid = ($this->f['scope'] ?? 'all') === 'brand' && ! empty($this->f['bid']) && $this->campaign->rollouts->where('campaign_feature_id', $fe->id)->contains('id', (int) $this->f['bid']) ? (int) $this->f['bid'] : null;
-        $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
+        $made = $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
+        $this->joinBrandTeam($made);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name}".($rid ? ' · '.$this->campaign->rollouts->firstWhere('id', $rid)?->brand?->label() : ' · all brands')." · {$name}");
         Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
         $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
         $this->afterChange();
+    }
+
+    /** Giving someone a brand's task also puts them on that brand's team, so nobody is assigned twice (owner 2026-12-11). */
+    private function joinBrandTeam(\App\Models\FeatureTask $t): void
+    {
+        if ($t->rollout_id && $t->assignee_id) {
+            \App\Models\Rollout::find($t->rollout_id)?->people()->syncWithoutDetaching([$t->assignee_id]);
+        }
     }
 
     /** Pencil on an open task: the add form fills with it and saves as an edit. */
@@ -1081,6 +1090,7 @@ class CampaignPage extends Component
             return;
         }
         $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d] + ($who !== $old ? ['status' => 'Not started', 'submitted_at' => null] : []));
+        $this->joinBrandTeam($t);
         $c = $this->campaign;
         $sub = "{$c->name} · {$fe->name}";
         WorkLog::record($c, $this->me, 'Feature task edited', "{$fe->name} · {$name} · ".implode(' · ', $ch));
@@ -1224,6 +1234,7 @@ class CampaignPage extends Component
         }
         $old = $t->assignee_id;
         $t->update(['assignee_id' => $new, 'status' => 'Not started', 'submitted_at' => null]);
+        $this->joinBrandTeam($t);
         $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';
         WorkLog::record($this->campaign, $this->me, 'Feature task reassigned', "{$fe->name} · {$t->name} · {$names($old)} → {$names($new)}");
         $sub = "{$this->campaign->name} · {$fe->name}";

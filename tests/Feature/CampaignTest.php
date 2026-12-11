@@ -130,6 +130,7 @@ class CampaignTest extends TestCase
             ->set('f.name', 'Shared artwork')->set('f.desc', 'One banner for all')->set('f.scope', 'all')->set('f.who', $who)->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null);
         $mine = \App\Models\FeatureTask::where('name', 'Brand legal check')->firstOrFail();
         $this->assertSame($r->id, $mine->rollout_id);
+        $this->assertTrue($r->fresh()->people->contains('id', (int) $who));   // the doer joined the brand's team by being given its task
         $this->assertNull(\App\Models\FeatureTask::where('name', 'Shared artwork')->value('rollout_id'));
         // the drawer of the box lists its own and the shared task, the other brand's box lists only the shared one
         $p->call('closeModal')->call('viewRoll', $r->id)->assertSee('Brand legal check')->assertSee('Shared artwork');
