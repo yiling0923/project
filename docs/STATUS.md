@@ -637,3 +637,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Time Report: summary cards match the other pages
 - The five summary cards (Tasks Finished, On Time, Avg Time Per Task, Total Time Used, Sent Back) were missing the icon and inner wrapper that the Overview / Campaign / Project cards have, so the label and the number sat on one line and looked small. They now use the same card markup (icon on the right, label above the number). Blade only; no migration, no build.
+
+## 2026-12-11 — Templates page: smaller type, tighter spacing, icon buttons
+- Section titles 18 → 15px, card titles 16 → 14px, milestone and checklist rows 13.5 → 12.5px, card padding 18/20 → 12/14px, grid gap 16 → 10px. Rename / Edit / Archive / Restore are icon buttons (name on hover). CSS and Blade only, no migration.

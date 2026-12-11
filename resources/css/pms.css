@@ -2657,3 +2657,22 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .cl-bar .cg-row .search,.cl-bar .selall{height:32px;box-sizing:border-box}
 .cl-bar .selall{padding:0 10px}
 .cl-bar .cg-row>.small{line-height:32px;margin:0}
+/* Templates page: same type scale and spacing as the other pages (owner 2026-12-11) */
+.tpl-sec{gap:8px}
+.sec-title h2{font-size:15px;font-weight:600;gap:6px}
+.sec-title h2 svg.lucide{width:16px;height:16px}
+.sec-title h2 .n{font-size:11px;font-weight:600;padding:0 8px}
+.sec-title p{font-size:12px;margin-top:1px}
+.tpl-grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.tpl-card{padding:12px 14px;gap:8px}
+.tpl-card h3{font-size:14px;font-weight:600}
+.tpl-card .small{font-size:12px}
+.tpl-card .wc{margin-top:0}
+.tpl-m summary{padding:5px 0;font-size:12.5px;gap:7px}
+.tpl-m summary b{font-weight:500}
+.tpl-m ul{font-size:12px;margin:4px 0 6px 29px}
+.tpl-card .dot.sm{width:20px;height:20px;font-size:10.5px}
+.pre-list{font-size:12.5px;gap:4px}
+.tpl-f{padding-top:8px;gap:6px}
+.tpl-btns{gap:6px}
+.tpl-btns .icon-btn{width:30px;height:30px;background:#fff;border:1px solid var(--line)}

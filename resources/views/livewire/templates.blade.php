@@ -16,11 +16,11 @@
             : 'Made by '.e($t->creator?->name ?? '—').' · '.$t->created_on->format('d/m/y');
         $ic = fn ($n) => \App\Support\Icon::svg($n);
         $btns = ! $mg ? '' : ($t->archived_on
-            ? '<button type="button" class="btn sm sec" wire:click="openRestore(\''.$kind.'\', '.$t->id.')">'.$ic('archive-restore').'Restore</button>'
+            ? '<button type="button" class="icon-btn" data-tip="Restore" aria-label="Restore" wire:click="openRestore(\''.$kind.'\', '.$t->id.')">'.$ic('archive-restore').'</button>'
             : ($kind === 'q'
-                ? '<button type="button" class="btn sm sec" wire:click="openPre('.$t->id.')">'.$ic('pencil').'Edit</button>'
-                : '<button type="button" class="btn sm sec" wire:click="openRename('.$t->id.')">'.$ic('pencil').'Rename</button>')
-              .'<button type="button" class="btn sm sec" wire:click="openArchive(\''.$kind.'\', '.$t->id.')">'.$ic('archive').'Archive</button>');
+                ? '<button type="button" class="icon-btn" data-tip="Edit" aria-label="Edit" wire:click="openPre('.$t->id.')">'.$ic('pencil').'</button>'
+                : '<button type="button" class="icon-btn" data-tip="Rename" aria-label="Rename" wire:click="openRename('.$t->id.')">'.$ic('pencil').'</button>')
+              .'<button type="button" class="icon-btn" data-tip="Archive" aria-label="Archive" wire:click="openArchive(\''.$kind.'\', '.$t->id.')">'.$ic('archive').'</button>');
 
         return '<div class="tpl-f"><span class="xs muted">'.$who.'</span><span class="tpl-btns">'.$btns.'</span></div>';
     };
