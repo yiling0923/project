@@ -449,7 +449,7 @@ class CampaignPage extends Component
     {
         if (($left = RolloutRules::prerequisiteBlock($c, $r, $to)) > 0) {
             \App\Support\Notify::prerequisiteReminder($c, $this->me);
-            $this->dispatch('toast', message: "Finish the Prerequisites first: {$left} not Done. The campaign can start once they are all Done; the owners were reminded.", icon: 'list-checks');
+            $this->dispatch('toast', message: "Finish the Prerequisites first: {$left} not Done. A brand task can go Live once they are all Done; the owners were reminded.", icon: 'list-checks');
 
             return;
         }

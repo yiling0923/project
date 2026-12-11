@@ -104,7 +104,7 @@ class PrerequisiteGateTest extends TestCase
         $this->assertSame(3, $p->fresh()->stage);
     }
 
-    public function test_a_campaign_does_not_start_before_the_prerequisites_are_done(): void
+    public function test_a_campaign_starts_any_time_but_only_goes_live_after_the_prerequisites_are_done(): void
     {
         $this->seed(PmsDemoSeeder::class);
         $c = Campaign::firstOrFail();
@@ -115,10 +115,10 @@ class PrerequisiteGateTest extends TestCase
         $c->prerequisites()->create(['item' => 'Brand assets', 'owner_id' => null, 'owner_label' => 'External / client', 'due_date' => today(), 'status' => 'Pending']);
         $rules = new \App\Support\RolloutRules(User::findOrFail($c->roleIds('pm')[0]));
 
-        $this->assertSame(1, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'In progress'));
-        $this->assertFalse($rules->setStage($c->fresh('rollouts'), $r->fresh('people'), 'In progress'));
-        $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'On hold'));   // holding is not starting
-        $c->prerequisites()->update(['status' => 'Done']);
+        $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'In progress'));   // starting never waits (owner 2026-12-11)
         $this->assertTrue($rules->setStage($c->fresh('rollouts'), $r->fresh('people'), 'In progress'));
+        $this->assertSame(1, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'Live'));        // going Live still waits
+        $c->prerequisites()->update(['status' => 'Done']);
+        $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'Live'));
     }
 }

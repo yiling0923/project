@@ -19,7 +19,7 @@
         @endforeach
     </div>
     @php $preLeft = \App\Support\RolloutRules::prerequisitesLeft($c ?? $this->campaign); @endphp
-    @if ($preLeft)<div class="xs muted st-how"><x-ic name="list-checks" />The campaign can start (and go <b>Live</b>) once every Prerequisite is Done ({{ $preLeft }} left). Each owner is reminded.</div>@endif
+    @if ($preLeft)<div class="xs muted st-how"><x-ic name="list-checks" />Work can start any time. A brand task can go <b>Live</b> once every Prerequisite is Done ({{ $preLeft }} left). Each owner is reminded.</div>@endif
 </section>
 
 {{-- 2. Prerequisites and Requirements side by side (same as a project) --}}

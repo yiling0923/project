@@ -114,13 +114,13 @@ foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as
         $r = $c->rollouts()->firstOrFail();
         $this->assertSame('To do', $r->stage);
 
-        // 2. add people (PIC first), but nothing starts while a prerequisite is open
+        // 2. add people (PIC first): the work starts at once, the prerequisites no longer hold it back (owner 2026-12-11)
         $pic = $this->user('gan.siong.yi');
         $c->members()->firstOrCreate(['user_id' => $pic->id, 'role' => 'pic']);
         $page = Livewire::test(CampaignPage::class, ['campaign' => $c->fresh()])->call('viewRoll', $r->id)->call('goNext')->assertSet('modal', 'edit-roll')->set('f.pic', (string) $pic->id);
         $worker = User::findOrFail($page->instance()->rollWhoOptions()->first()['id']);
         $page->set('f.desc', 'Event page build')->call('pickAdd', 'who', (string) $worker->id)->call('saveEditRoll');
-        $this->assertSame('To do', $r->fresh()->stage);                              // blocked by the prerequisites
+        $this->assertSame('In progress', $r->fresh()->stage);
         $this->assertTrue($r->fresh('people')->people->isNotEmpty());
 
         foreach ($c->prerequisites as $pre) {
