@@ -673,3 +673,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Access Roles: no footer text
 - The legend line under the table is gone. "Blue frame = differs from the default" is a hover tip on Show Only Changes; "Dept / Own" is a hover tip on the Action column title (small info icon). No migration.
+
+## 2026-12-11 — Global Settings: smaller type and spacing
+- Cards 12/14px padding, card titles 14px, notes and hints 12px, labels 12px, fields and buttons 32px high, tighter rows and health-check boxes (icons 16px, names 12.5px), key/value lists 12.5px. Same scale as the other pages. CSS and one class on the cards, no migration.

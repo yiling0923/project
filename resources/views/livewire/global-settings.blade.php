@@ -15,7 +15,7 @@
     <livewire:data-transfer />
 
 @elseif ($tab === 'system')
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Health checks</h3><div class="small muted">Green is fine. Red needs a developer.</div></div>
             <div class="sh-r"><button type="button" class="btn sec" wire:click="refreshSystem"><x-ic name="refresh-cw" />Check again</button></div></div>
         <div class="gs-health">
@@ -26,7 +26,7 @@
     </section>
     <div class="gs-grid">
         @foreach ($this->server as $group => $rows)
-            <section class="card pad">
+            <section class="card pad gs-card">
                 <div class="sh"><div><h3>{{ $group }}</h3></div></div>
                 <dl class="dl">
                     @foreach ($rows as [$label, $value, $note])
@@ -39,7 +39,7 @@
 
 @elseif ($tab === 'security')
 <div class="gs-grid">
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Two-factor sign-in</h3><div class="small muted">Sign-in rules</div></div></div>
         <div class="alert info"><x-ic name="info" /><div>When 2FA is on, people in the roles below must set up an authenticator app (for example Google Authenticator) at their next sign-in before they can use the system.</div></div>
 
@@ -54,7 +54,7 @@
             </div></div></div>
     </section>
 
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Passwords and sessions</h3><div class="small muted">Saved as soon as you pick</div></div></div>
         <div class="gs-row"><div><b>Session timeout</b><div class="small muted">Sign out after this long without activity.</div></div>
             <div class="gs-c"><select class="input" aria-label="Session timeout" wire:model.live="session">
@@ -74,7 +74,7 @@
 
 @else
 <div class="gs-grid">
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Company</h3><div class="small muted">Shown in the menu, page titles and the sign-in page</div></div></div>
         <div class="fgrid">
             <div class="full"><label for="co-name">Company name <b class="req">*</b></label><input class="input" id="co-name" maxlength="60" wire:model.live.debounce.300ms="co.name">@if ($e = $err('name'))<div class="ferr">{{ $e }}</div>@endif</div>
@@ -87,7 +87,7 @@
         <div class="gs-foot"><button type="button" class="btn" wire:click="saveCompany" @disabled($this->coErrors)><x-ic name="check" />Save company details</button></div>
     </section>
 
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Timezone</h3><div class="small muted">Every date and time in the system uses it</div></div></div>
         <div class="fgrid">
             <div class="full"><label for="gs-tz">Timezone</label>
@@ -102,7 +102,7 @@
         <div class="gs-foot"><button type="button" class="btn" wire:click="saveTimezone" wire:confirm="Change the timezone for everyone? Saved times will be moved to the new timezone."><x-ic name="globe" />Save timezone</button></div>
     </section>
 
-    <section class="card pad">
+    <section class="card pad gs-card">
         <div class="sh"><div><h3>Employee numbers</h3><div class="small muted">How new staff numbers are made</div></div></div>
         <p class="small muted">Used by <b>Add employee</b>. Changing the format only affects new employees; existing numbers stay as they are.</p>
         <div class="fgrid">

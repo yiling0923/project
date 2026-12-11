@@ -2733,3 +2733,31 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ar-tools .btn{margin:0;height:32px}
 .ar-rh{white-space:nowrap}
 .tbl.ar th svg.lucide{width:12px;height:12px;vertical-align:-2px;margin-left:2px}
+/* Global Settings: same type scale and spacing as the other pages (owner 2026-12-11) */
+.gs-grid{gap:10px;grid-template-columns:repeat(auto-fit,minmax(340px,1fr))}
+.gs-card{padding:12px 14px}
+.gs-grid>.card{gap:8px}
+.gs-card .sh h3{font-size:14px;font-weight:600}
+.gs-card .sh .small,.gs-card .small{font-size:12px}
+.gs-card .fgrid{gap:8px 10px}
+.gs-card label{font-size:12px;font-weight:500;margin-bottom:3px}
+.gs-card .input{height:32px;font-size:12.5px;padding:0 10px}
+.gs-card textarea.input{height:auto;padding:6px 10px}
+.gs-card .btn{height:32px;font-size:12.5px;padding:0 12px}
+.gs-card .alert,.gs-card .note{font-size:12px;padding:8px 10px;line-height:1.45}
+.gs-row{padding:8px 0;gap:10px}
+.gs-row b,.gs-row .gs-t{font-size:12.5px;font-weight:600}
+.gs-c select.input{width:130px}
+.gs-chips .chip{font-size:11px;padding:2px 8px}
+.gs-foot{padding-top:8px}
+.gs-prev{padding:8px 10px}
+.gs-health{gap:8px;margin-top:8px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.gs-hc{padding:9px 11px;gap:8px}
+.gs-hc>svg.lucide{width:16px;height:16px}
+.gs-hc b{font-size:12.5px;font-weight:600}
+.gs-hc .small,.gs-hc .xs{font-size:11.5px}
+.gs-card .dl{font-size:12.5px;gap:5px 10px}
+.gs-card .dl dt{font-size:12px}
+.gs-card .dl .mono,.gs-card .dl dd.mono{font-size:12.5px;font-weight:500}
+.gs-card .dl dd{font-weight:500}
+.gs-card .cs-b{height:32px;font-size:12.5px;min-height:0}
