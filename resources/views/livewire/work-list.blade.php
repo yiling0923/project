@@ -186,6 +186,7 @@
                     $x = $r['x']; $camp = $r['kind'] === 'Campaign'; $key = $r['key'];
                     [$cs, $cc] = $camp ? $x->stage() : [$x->stageLabel(), $x->stageClass()];
                     [$whenTxt, $whenCls] = $when($x);
+                    if (! empty($r['finished'])) { $whenTxt = 'all tasks done'; $whenCls = 'c-gray'; }
                     $warn = ($r['overdue'] ? '<span class="chip sm c-red">'.$r['overdue'].' overdue '.($camp ? ($r['overdue'] === 1 ? 'brand task' : 'brand tasks') : ($r['overdue'] === 1 ? 'task' : 'tasks')).'</span>' : '')
                         .($r['pastEnd'] ? '<span class="chip sm c-red">Past end date</span>' : '').($x->is_archived ? '<span class="chip sm c-gray">Archived</span>' : '');
                     $cl = $r['clients'];
@@ -206,7 +207,7 @@
                         @if ($x->status === 'paused' && $x->hold_category)<div style="margin-top:6px"><span class="chip sm c-orange">{{ $x->hold_category }}</span></div>@endif
                         @if ($x instanceof \App\Models\Campaign && $x->allFeaturesLive())<div style="margin-top:6px"><span class="chip sm c-green" data-tip="Every brand task is Live"><x-ic name="rocket" />All features live</span></div>@endif</td>
                     <td onclick="event.stopPropagation()"><button type="button" class="mgd-btn" wire:click="openTeam('{{ $key }}')" aria-label="Managed by {{ collect($r['team'])->map(fn ($t) => $t[0]->name)->implode(', ') }} · show the list">{!! $avStack($r['team']) !!}</button></td>
-                    <td class="nowrap datec" data-tip="{{ $x->start_date->format('d/m/y') }} → {{ $x->end_date->format('d/m/y') }}"><div class="due {{ ! $x->isClosed() && $left < 0 ? 'late' : '' }}">{{ $x->end_date->format('d M Y') }}</div>@if ($whenTxt)<div class="when {{ $whenCls === 'c-red' ? 'late' : ($whenCls === 'c-amber' ? 'soon' : '') }}">{{ ucfirst($whenTxt) }}</div>@endif</td>
+                    <td class="nowrap datec" data-tip="{{ $x->start_date->format('d/m/y') }} → {{ $x->end_date->format('d/m/y') }}"><div class="due {{ ! $x->isClosed() && empty($r['finished']) && $left < 0 ? 'late' : '' }}">{{ $x->end_date->format('d M Y') }}</div>@if ($whenTxt)<div class="when {{ $whenCls === 'c-red' ? 'late' : ($whenCls === 'c-amber' ? 'soon' : '') }}">{{ ucfirst($whenTxt) }}</div>@endif</td>
                     <td class="taskcol"><span class="small">{{ $r['done'] }} of {{ $r['total'] }} {{ $camp ? 'live' : 'done' }}</span>{!! $bar($r['pct']) !!}<span class="xs muted">{{ $r['pct'] }}%</span></td>
                     <td class="lkcol">{!! $links($x) !!}</td>
                     <td onclick="event.stopPropagation()"><div class="tact">{!! $actions($x) !!}</div></td>

@@ -106,7 +106,8 @@ class WorkList extends Component
             'pri' => $p->priority, 'done' => $ts->where('status', TaskStatus::Done)->count(), 'total' => $ts->count(),
             'pct' => $ts->count() ? (int) round($ts->avg(fn ($t) => $t->prog())) : 0,
             'overdue' => $live ? $p->tasks->filter->isOverdue()->count() : 0,
-            'pastEnd' => $live && $p->stage < 5 && $p->end_date->lt(today()), 'team' => $p->team()];
+            'pastEnd' => $live && $p->stage < 5 && $p->end_date->lt(today()) && ! ($ts->count() && $ts->every(fn ($t) => $t->status === TaskStatus::Done)),
+            'finished' => $live && $ts->count() > 0 && $ts->every(fn ($t) => $t->status === TaskStatus::Done), 'team' => $p->team()];
     }
 
     private function campaignRow(Campaign $c): array
@@ -190,7 +191,7 @@ class WorkList extends Component
             'stage' => fn ($a, $b) => ($stageN($a) <=> $stageN($b)) ?: strnatcasecmp($a['name'], $b['name']),
             'end' => fn ($a, $b) => $a['x']->end_date <=> $b['x']->end_date,
             'prog' => fn ($a, $b) => $a['pct'] <=> $b['pct'],
-            default => fn ($a, $b) => ((int) $a['x']->isClosed() <=> (int) $b['x']->isClosed()) ?: (($pri[$a['pri']] ?? 1) <=> ($pri[$b['pri']] ?? 1)) ?: ($a['x']->end_date <=> $b['x']->end_date),
+            default => fn ($a, $b) => ((int) ($a['x']->isClosed() || ! empty($a['finished'])) <=> (int) ($b['x']->isClosed() || ! empty($b['finished']))) ?: (($pri[$a['pri']] ?? 1) <=> ($pri[$b['pri']] ?? 1)) ?: ($a['x']->end_date <=> $b['x']->end_date),
         };
         $dir = $this->sort === 'def' ? 1 : $this->dir;
 

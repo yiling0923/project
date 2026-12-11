@@ -545,3 +545,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — All pop-up forms: focus ring has equal room on every side
 - The scrolling form area in every pop-up (`form.modal>.fgrid`) had 2px left / 4px right, so the left edge of a focused field (e.g. the "Reason for the change" box) was cut. It now has 4px on all sides, cancelled by a margin, so fields keep their place. CSS only, no migration.
+
+## 2026-12-11 — Projects list: finished work is no longer red and goes to the bottom
+- A project whose tasks are all done (but is not closed yet) no longer shows "Past end date" or a red due date; it shows a grey "All tasks done" and sorts below the open projects, next to the closed ones. It stays open until someone uses Close project. CSS-free, no migration. (Project page keeps its own rule: it never flags a project at the Live stage.)
