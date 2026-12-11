@@ -35,9 +35,9 @@
 @endphp
 <div>
 
-    <div class="ov-tiles" id="tr-sum">
+    <div class="grid6" id="tr-sum">
         @foreach ($tiles as [$n, $k, $c, $ico, $tone])
-            <div class="card ov-tile"><span class="ov-ic t-{{ $tone }}"><x-ic :name="$ico" /></span><div><b style="color:{{ $c ?: 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $k }}</span></div></div>
+            <div class="card stat" style="cursor:default"><b style="color:{{ $c ?: 'inherit' }}">{{ $n }}</b><span class="small muted">{{ $k }}</span></div>
         @endforeach
     </div>
 

@@ -640,3 +640,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Templates page: smaller type, tighter spacing, icon buttons
 - Section titles 18 → 15px, card titles 16 → 14px, milestone and checklist rows 13.5 → 12.5px, card padding 18/20 → 12/14px, grid gap 16 → 10px. Rename / Edit / Archive / Restore are icon buttons (name on hover). CSS and Blade only, no migration.
+
+## 2026-12-11 — Time Report: same summary cards as Projects & Campaigns
+- The summary cards use the Projects page card (number on top, label below, same size and gap) instead of the Overview tile with an icon, so the two pages match. They are not clickable. CSS and Blade only, no migration.

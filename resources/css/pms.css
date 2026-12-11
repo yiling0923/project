@@ -2676,3 +2676,4 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tpl-f{padding-top:8px;gap:6px}
 .tpl-btns{gap:6px}
 .tpl-btns .icon-btn{width:30px;height:30px;background:#fff;border:1px solid var(--line)}
+#tr-sum .stat{cursor:default}#tr-sum .stat:hover{border-color:var(--line)}
