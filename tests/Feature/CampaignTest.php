@@ -132,6 +132,8 @@ class CampaignTest extends TestCase
         $this->assertSame($r->id, $mine->rollout_id);
         $this->assertTrue($r->fresh()->people->contains('id', (int) $who));   // the doer joined the brand's team by being given its task
         $this->assertNull(\App\Models\FeatureTask::where('name', 'Shared artwork')->value('rollout_id'));
+        // a shared task puts its doer on every box of the feature
+        $this->assertTrue(($other ?? $r)->fresh()->people->contains('id', (int) $who));
         // the drawer of the box lists its own and the shared task, the other brand's box lists only the shared one
         $p->call('closeModal')->call('viewRoll', $r->id)->assertSee('Brand legal check')->assertSee('Shared artwork');
         if ($other) {

@@ -1034,11 +1034,16 @@ class CampaignPage extends Component
         $this->afterChange();
     }
 
-    /** Giving someone a brand's task also puts them on that brand's team, so nobody is assigned twice (owner 2026-12-11). */
+    /** Giving someone a task also puts them on the team of the brand box it is for (every box of the feature for a shared task), so nobody is assigned twice (owner 2026-12-11). */
     private function joinBrandTeam(\App\Models\FeatureTask $t): void
     {
-        if ($t->rollout_id && $t->assignee_id) {
-            \App\Models\Rollout::find($t->rollout_id)?->people()->syncWithoutDetaching([$t->assignee_id]);
+        if (! $t->assignee_id) {
+            return;
+        }
+        // one brand's task: that brand's team; a shared task: the team of every brand box of the feature
+        $boxes = $t->rollout_id ? \App\Models\Rollout::whereKey($t->rollout_id)->get() : \App\Models\Rollout::where('campaign_feature_id', $t->campaign_feature_id)->get();
+        foreach ($boxes as $r) {
+            $r->people()->syncWithoutDetaching([$t->assignee_id]);
         }
     }
 

@@ -568,3 +568,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Giving someone a brand task also adds them to the brand's team
 - Before, the owner had to add the person to the brand box ("Add Member" / Assign To) and again as the assignee of each task. Now a brand-scoped task automatically puts its assignee on that brand's team (add, edit and reassign), so the box can move on without a second assignment. Shared (all-brands) tasks do not change any team. PHP only, no migration. Test extended.
+
+## 2026-12-11 — A shared (all-brands) task also puts its doer on every brand box
+- A task for all brands now adds the assignee to the team of every box of that feature, so the box no longer asks for "Add Member". New migration `2026_12_11_000006_put_task_assignees_on_their_brand_teams` does the same for tasks that already exist (data only, no schema change). Test extended.
