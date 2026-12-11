@@ -48,7 +48,7 @@ class PrerequisiteGateTest extends TestCase
         $this->assertGreaterThan(3, $p->fresh()->barIndex());
     }
 
-    public function test_a_brand_task_cannot_go_live_before_the_prerequisites_are_done(): void
+    public function test_a_brand_task_can_go_live_with_prerequisites_still_open(): void
     {
         $this->seed(PmsDemoSeeder::class);
         $c = Campaign::whereHas('rollouts', fn ($r) => $r->where('stage', 'Scheduled'))->first() ?? Campaign::firstOrFail();
@@ -58,14 +58,11 @@ class PrerequisiteGateTest extends TestCase
         $c->prerequisites()->create(['item' => 'Brand assets', 'owner_id' => null, 'owner_label' => 'External / client', 'due_date' => today(), 'status' => 'Pending']);
         $rules = new \App\Support\RolloutRules(User::findOrFail($c->roleIds('pm')[0]));
 
-        $this->assertFalse($rules->setStage($c->fresh('rollouts'), $r->fresh(), 'Live'));
-        $this->assertSame('Scheduled', $r->fresh()->stage);
-        $c->prerequisites()->update(['status' => 'Done']);
         $r->load('people');
         if ($r->people->isEmpty()) {
             $r->people()->attach($c->roleIds('pic')[0]);
         }
-        $this->assertTrue($rules->setStage($c->fresh('rollouts'), $r->fresh('people'), 'Live'));
+        $this->assertTrue($rules->setStage($c->fresh('rollouts'), $r->fresh('people'), 'Live'));   // owner 2026-12-11: prerequisites do not hold it back
     }
 
     public function test_the_owner_option_shows_who_the_project_manager_is(): void
@@ -104,7 +101,7 @@ class PrerequisiteGateTest extends TestCase
         $this->assertSame(3, $p->fresh()->stage);
     }
 
-    public function test_a_campaign_starts_any_time_but_only_goes_live_after_the_prerequisites_are_done(): void
+    public function test_a_campaign_starts_and_goes_live_without_waiting_for_the_prerequisites(): void
     {
         $this->seed(PmsDemoSeeder::class);
         $c = Campaign::firstOrFail();
@@ -117,8 +114,6 @@ class PrerequisiteGateTest extends TestCase
 
         $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'In progress'));   // starting never waits (owner 2026-12-11)
         $this->assertTrue($rules->setStage($c->fresh('rollouts'), $r->fresh('people'), 'In progress'));
-        $this->assertSame(1, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'Live'));        // going Live still waits
-        $c->prerequisites()->update(['status' => 'Done']);
-        $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'Live'));
+        $this->assertSame(0, \App\Support\RolloutRules::prerequisiteBlock($c, $r->fresh(), 'Live'));        // nor does going Live (owner 2026-12-11)
     }
 }
