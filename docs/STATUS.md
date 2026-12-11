@@ -468,3 +468,6 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Feature tasks pop-up: slimmer "No tasks yet" box
 - The empty box padding 12px → 7px (one slim line), list margin 0. CSS only, no migration.
+
+## 2026-12-11 — Feature tasks pop-up: assignee on the same line as the task
+- Each task row is now one line: tick · name and description · assignee picker (190px) · due date · edit · remove. The picker used to sit on its own line under the description. No migration.

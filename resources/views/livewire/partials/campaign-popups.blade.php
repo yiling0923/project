@@ -25,7 +25,8 @@
                 @php $can = $mgT || $t->assignee_id === $me->id; $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday(); @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
                     <button type="button" class="ftk-ck" @if ($can) wire:click="toggleFeatureTask({{ $t->id }})" @else disabled @endif aria-label="{{ $t->isDone() ? 'Mark as not done' : 'Mark as done' }}">@if ($t->isDone())<x-ic name="check" />@endif</button>
-                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="xs muted">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif</div>
+                    <div class="ftk-n"><b>{{ $t->name }}</b>@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif</div>
+                    @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="xs muted ftk-wn">{{ $t->assignee?->name ?? 'Not assigned' }}</span>@endif
                     <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif

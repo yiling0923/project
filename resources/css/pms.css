@@ -2512,3 +2512,7 @@ form.modal.ftk>.ftk-add{padding:6px 8px;margin:0 -8px}
 /* feature tasks pop-up: the empty box is one slim line (owner 2026-12-11) */
 .ftk .ftk-list{margin:0}
 .ftk .ftk-list>p{padding:7px 12px;font-size:12.5px;line-height:1.3}
+/* feature task row: the assignee sits on the same line as the task name (owner 2026-12-11) */
+.ftk .ftk-r .ftk-who{flex:0 0 190px;max-width:190px;margin:0}
+.ftk .ftk-r .ftk-wn{flex:0 0 190px;max-width:190px}
+.ftk .ftk-r .ftk-who .cs-s{display:none}
