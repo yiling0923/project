@@ -878,3 +878,6 @@ Less space under the date and above the story line. CSS only; no migration.
 
 ## 2026-12-15 — Audit item-type badges in colour
 The type badge (System, Work, Client, Employee, Group, Sign-in, Export, Other) now has its own colour in the list, the phone cards and the entry pop-up; it was pale grey. No migration.
+
+## 2026-12-15 — Access Roles badges smaller
+The Always / All / Dept / Own / Off badges use a smaller word (10.5px, was 12px) and a slimmer pill. The blue frame on some cells is by design: it marks a cell that differs from the default (see the hint on Show Only Changes). No migration.

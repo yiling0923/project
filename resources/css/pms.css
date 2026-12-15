@@ -3183,3 +3183,6 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .chip.ty-sign-in{background:#d9f0fb;color:#0f6b94}
 .chip.ty-export{background:#fde1e1;color:#b03a3a}
 .chip.ty-other{background:#e3e8f1;color:#46577a}
+
+/* Access Roles badges (Always / All / Dept / Own / Off): smaller word and pill (2026-12-15) */
+.tbl.ar .pc{min-width:38px;height:20px;padding:0 8px;font-size:10.5px;font-weight:600}
