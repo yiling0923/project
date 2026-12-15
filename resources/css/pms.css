@@ -2826,3 +2826,13 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .modal .np-body .review+p.small{font-size:12.5px;margin:2px 0 0!important}
 /* the question mark icon is blue, but the icon inside the Keep it button must follow the button's own text colour (it was blue on blue = invisible) */
 .wz-ask .btn svg.lucide{color:currentColor}
+
+/* Owner 2026-12-15 (option A): the New Campaign review cards are coloured by type: campaign navy, dates sky, people violet, clients teal */
+.review>.rv-c{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--rc-l);border-left:3px solid var(--rc);background:var(--rc-b)}
+.rv-i{width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:none;background:#fff;color:var(--rc);border:1px solid var(--rc-l)}
+.rv-i svg.lucide{width:14px;height:14px}
+.rv-c>div{min-width:0}.rv-c b{overflow-wrap:anywhere}
+.rv-c.navy{--rc:#1d3f78;--rc-l:#c9d6ee;--rc-b:#eef2fa}
+.rv-c.sky{--rc:#2b8fd6;--rc-l:#c6e2f8;--rc-b:#eef7fe}
+.rv-c.vio{--rc:#7a5af0;--rc-l:#dcd2fb;--rc-b:#f4f1ff}
+.rv-c.teal{--rc:#12a594;--rc-l:#bfe8e2;--rc-b:#ecf9f7}

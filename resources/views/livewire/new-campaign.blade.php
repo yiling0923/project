@@ -95,10 +95,10 @@
                     $md = collect($markets)->filter(fn ($b) => ($mdates[$b]['ld'] ?? '') !== '' || ($mdates[$b]['dd'] ?? '') !== '');
                 @endphp
                 <div class="review">
-                    <div><span class="k">Campaign</span><b>{{ $f['name'] }}</b></div>
-                    <div><span class="k">Dates</span><b>{{ $f['start'] ? date('d/m/y', strtotime($f['start'])) : '—' }} → {{ $f['end'] ? date('d/m/y', strtotime($f['end'])) : '—' }}</b></div>
-                    @foreach ([['pms', 'Project managers'], ['pics', 'PICs'], ['designers', 'Designers'], ['members', 'Members']] as [$k, $l])@if ($roles[$k])<div><span class="k">{{ $l }}</span><b>{{ $this->people->whereIn('id', array_map('intval', $roles[$k]))->pluck('name')->implode(', ') }}</b></div>@endif @endforeach
-                    <div><span class="k">Clients</span><b>{{ $cls }}</b></div>
+                    <div class="rv-c navy"><span class="rv-i"><x-ic name="sparkles" /></span><div><span class="k">Campaign</span><b>{{ $f['name'] }}</b></div></div>
+                    <div class="rv-c sky"><span class="rv-i"><x-ic name="calendar-range" /></span><div><span class="k">Dates</span><b>{{ $f['start'] ? date('d/m/y', strtotime($f['start'])) : '—' }} → {{ $f['end'] ? date('d/m/y', strtotime($f['end'])) : '—' }}</b></div></div>
+                    @foreach ([['pms', 'Project managers', 'user-cog'], ['pics', 'PICs', 'users'], ['designers', 'Designers', 'palette'], ['members', 'Members', 'users-round']] as [$k, $l, $ico])@if ($roles[$k])<div class="rv-c vio"><span class="rv-i"><x-ic :name="$ico" /></span><div><span class="k">{{ $l }}</span><b>{{ $this->people->whereIn('id', array_map('intval', $roles[$k]))->pluck('name')->implode(', ') }}</b></div></div>@endif @endforeach
+                    <div class="rv-c teal"><span class="rv-i"><x-ic name="building-2" /></span><div><span class="k">Clients</span><b>{{ $cls }}</b></div></div>
                     @if ($md->isNotEmpty())<div class="full"><span class="k">Brand dates</span>@foreach ($md as $b)<div class="small">{{ $bl($b)?->label() }} · go-live <b>{{ ($mdates[$b]['ld'] ?? '') !== '' ? $fmtDT($mdates[$b]['ld'].' '.$mdates[$b]['lt']) : '—' }}</b> · deadline <b>{{ ($mdates[$b]['dd'] ?? '') !== '' ? $fmtDT($mdates[$b]['dd'].' '.$mdates[$b]['dt']) : '—' }}</b></div>@endforeach</div>@endif
                 </div>
                 <p class="small" style="margin-top:6px"><b>{{ count($T) }}</b> {{ count($T) === 1 ? 'feature' : 'features' }} and <b>{{ $n }}</b> brand {{ $n === 1 ? 'task' : 'tasks' }} will be created:</p>

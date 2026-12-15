@@ -738,3 +738,6 @@ DB_PASSWORD=
 - New Project: the Deadline cannot be before today (same two checks).
 - The start dates stay free, so work that has already begun can still be created. Opening an existing project or campaign is not affected.
 - Tests: `test_the_wizard_refuses_dates_in_the_past`, `test_a_deadline_in_the_past_is_refused`. The same 4 known date-dependent failures remain. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign › Review cards coloured by type
+- Each summary card has a small icon and a coloured left edge: Campaign navy, Dates sky, Project managers / PICs / Designers / Members violet, Clients teal (CSS `.rv-c`). Same text and data as before. No migration. Run `npm run build`, then Ctrl+F5.
