@@ -2814,3 +2814,13 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ar-g td,.tbl.ar tr.ar-g td{background:#e4edfb;color:#1f3a6b;font-weight:800;font-size:11px;letter-spacing:.1em;border-left:3px solid var(--blue);padding-top:7px;padding-bottom:7px}
 @media(min-width:761px){.tbl.ar tr.ar-g td{background:#e4edfb}}
 @media(max-width:760px){.tbl.ar.mcards tr.ar-g td{background:none;border-left:0}}
+
+/* Owner 2026-12-15: New Campaign › Review is tighter: smaller summary cards, list and the "what happens next" note */
+.modal .review{gap:8px}
+.modal .review>div{padding:7px 10px}
+.modal .review .k{font-size:10.5px}
+.modal .review b{font-size:13px;font-weight:600}
+.modal .wz-list{gap:3px;font-size:12.5px}
+.modal .np-body>.note{padding:8px 12px;font-size:12px;line-height:1.45;gap:8px}
+.modal .np-body>.note svg.lucide{width:14px;height:14px;margin-top:1px}
+.modal .np-body .review+p.small{font-size:12.5px;margin:2px 0 0!important}

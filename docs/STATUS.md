@@ -726,3 +726,6 @@ DB_PASSWORD=
 - New Campaign › Features: the Keep it / Only this campaign question has two buttons of the same size (32px, 12.5px) and a smaller bar.
 - Access Roles: the Pages / Actions tabs are smaller (13.5px); the group rows (Overview, Work, Company …) are darker blue with a blue edge and heavier text so they stand out from the page rows.
 - CSS and one Blade line only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign › Review is tighter
+- Smaller summary cards, list and "What happens next" note (CSS only, scoped to pop-ups). No migration. Run `npm run build`, then Ctrl+F5.
