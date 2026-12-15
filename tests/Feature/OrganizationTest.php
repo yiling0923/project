@@ -37,7 +37,7 @@ class OrganizationTest extends TestCase
     public function test_who_can_open_and_who_can_change(): void
     {
         $this->actingAs($this->user('tang'))->get('/departments')->assertOk()
-            ->assertSee('Head of department')->assertSee('Groups (team leads)')->assertSee('Headcount')->assertSee('Back End')
+            ->assertSee('Head of Department')->assertSee('Career Ladder')->assertDontSee('Groups (team leads)')->assertSee('Headcount')->assertSee('Back End')
             ->assertSee("Livewire.dispatch('dept-new')", false);
 
         // the GM looks but does not change; staff do not open it
@@ -57,7 +57,7 @@ class OrganizationTest extends TestCase
         }
         $back = $c->get('departments')->firstWhere('name', 'Back End');
         $this->assertSame(Org::staff()->where('employee.department_id', $back->id)->count(), $c->get('headcount')[$back->id]);
-        $c->assertSee('Back End · ');   // a group with its team leads
+        $c->assertSee('Back End');   // a group with its team leads
     }
 
     public function test_add_edit_rename_and_delete(): void
@@ -66,9 +66,9 @@ class OrganizationTest extends TestCase
         $c = Livewire::test(Departments::class)->dispatch('dept-new')->assertSet('modal', 'edit')
             ->set('f.name', 'Back End')->call('save')->assertSet('err', 'There is already a department with this name.')
             ->set('f.name', 'C-Level')->call('save')->assertSet('err', 'That name is kept for the system. Choose another.')
-            ->set('f.name', 'QA Team')->set('f.kind', 'Support')->set('f.color', '#123abc')->call('save')->assertSet('modal', null);
+            ->set('f.name', 'QA Team')->set('f.color', '#123abc')->call('save')->assertSet('modal', null);
         $qa = Department::where('name', 'QA Team')->firstOrFail();
-        $this->assertSame(['Support', '#123abc'], [$qa->kind, $qa->color]);
+        $this->assertSame(['Delivery', '#123abc'], [$qa->kind, $qa->color]);   // the Type is not asked any more: new ones are Delivery
         $this->assertSame('#123abc', Org::color('QA Team'));
 
         // rename: projects that list the department follow

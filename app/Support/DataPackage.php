@@ -154,7 +154,7 @@ class DataPackage
             'sections' => [
                 'settings' => $settings,
                 'departments' => $departments,
-                'designations' => \App\Models\Designation::orderBy('rank')->get()->map(fn ($d) => $d->only(['code', 'name', 'rank', 'track', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news']))->all(),
+                'designations' => \App\Models\Designation::orderBy('rank')->get()->map(fn ($d) => $d->only(['code', 'name', 'rank', 'track', 'color', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news']))->all(),
                 'access_roles' => $accessRoles,
                 'employees' => $employees,
                 'clients' => $clients,
@@ -403,7 +403,7 @@ class DataPackage
         }
         if (! array_is_list($rows)) {   // version 1
             $rows = collect($rows)->filter(fn ($v, $k) => is_string($v) && trim($v) !== '' && \App\Models\Designation::of($k))
-                ->map(fn ($v, $k) => ['code' => $k, 'name' => trim($v)] + \App\Models\Designation::of($k)->only(['rank', 'track', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news']))
+                ->map(fn ($v, $k) => ['code' => $k, 'name' => trim($v)] + \App\Models\Designation::of($k)->only(['rank', 'track', 'color', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news']))
                 ->values()->all();
         }
         $roles = DB::table('roles')->pluck('key')->all();
@@ -438,7 +438,7 @@ class DataPackage
         }
         foreach ($ok as $d) {
             $this->upsert('designations', 'designations', ['code' => $d['code']], [
-                'name' => trim($d['name']), 'rank' => (int) ($d['rank'] ?? 99), 'track' => $d['track'] ?? 'Individual Contributor',
+                'name' => trim($d['name']), 'rank' => (int) ($d['rank'] ?? 99), 'track' => $d['track'] ?? 'Individual Contributor', 'color' => preg_match('/^#[0-9A-Fa-f]{6}$/', (string) ($d['color'] ?? '')) ? strtoupper($d['color']) : null,
                 'can_lead' => (bool) ($d['can_lead'] ?? false), 'reported_to' => (bool) ($d['reported_to'] ?? false), 'company_wide' => (bool) ($d['company_wide'] ?? false),
                 'top_only' => (bool) ($d['top_only'] ?? false), 'can_be_pic' => (bool) ($d['can_be_pic'] ?? false),
                 'escalate_days' => isset($d['escalate_days']) && $d['escalate_days'] !== '' ? (int) $d['escalate_days'] : null, 'access_role' => ($d['access_role'] ?? null) ?: null, 'project_news' => in_array($d['project_news'] ?? null, ['all', 'completed'], true) ? $d['project_news'] : null,

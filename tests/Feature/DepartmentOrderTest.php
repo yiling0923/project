@@ -56,7 +56,7 @@ class DepartmentOrderTest extends TestCase
         $this->assertLessThan(strpos($html, '>Back End<'), strpos($html, '>System<'));
 
         // a new department goes to the end
-        Livewire::test(Departments::class)->call('openNew')->set('f.name', 'QA')->set('f.kind', 'Delivery')->set('f.color', '#123456')->call('save');
+        Livewire::test(Departments::class)->call('openNew')->set('f.name', 'QA')->set('f.color', '#123456')->call('save');
         $this->assertSame('QA', last($this->order()));
     }
 

@@ -93,7 +93,7 @@ class Departments extends Component
             return;
         }
         $this->did = $d?->id;
-        $this->f = ['name' => $d?->name ?? '', 'kind' => $d?->kind ?? 'Delivery', 'color' => $d?->color ?: Org::color($d?->name), 'head' => (string) ($d?->head_id ?? '')];
+        $this->f = ['name' => $d?->name ?? '', 'color' => $d?->color ?: Org::color($d?->name), 'head' => (string) ($d?->head_id ?? '')];
         $this->err = null;
         $this->modal = 'edit';
     }
@@ -107,7 +107,7 @@ class Departments extends Component
         }
         $d = $this->target;
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
-        $kind = (string) ($this->f['kind'] ?? '');
+        $kind = $d?->kind ?? 'Delivery';   // the Type is not edited on this page any more (People mockup, 2026-12-15)
         $color = mb_strtolower(trim((string) ($this->f['color'] ?? '')));
         $head = (string) ($this->f['head'] ?? '');
         $this->err = match (true) {
@@ -115,7 +115,6 @@ class Departments extends Component
             mb_strlen($name) > 80 => 'Use at most 80 characters for the name.',
             in_array(mb_strtolower($name), array_map('mb_strtolower', config('pms.not_org_departments')), true) => 'That name is kept for the system. Choose another.',
             Department::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->when($d, fn ($q) => $q->whereKeyNot($d->id))->exists() => 'There is already a department with this name.',
-            ! in_array($kind, Department::KINDS, true) => 'Pick a type.',
             ! preg_match('/^#[0-9a-f]{6}$/', $color) => 'Pick a colour.',
             $head !== '' && ! $this->headOptions($d?->id)->contains('id', (int) $head) => 'Pick the head from the people in this department.',
             default => null,

@@ -14,7 +14,7 @@ class Designation extends Model
 {
     public const TRACKS = ['Entry' => '#9aa3b5', 'Individual Contributor' => '#0B5D5E', 'Management' => '#D9583B', 'Executive' => '#7c5cff'];
 
-    protected $fillable = ['code', 'name', 'rank', 'track', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news'];
+    protected $fillable = ['code', 'name', 'rank', 'track', 'color', 'can_lead', 'reported_to', 'company_wide', 'top_only', 'can_be_pic', 'escalate_days', 'access_role', 'project_news'];
 
     /** "Project news": bell news about every project and campaign */
     public const NEWS = ['' => 'None', 'completed' => 'Only when one is completed', 'all' => 'All: opened, declined, on hold, archived, restored, completed'];
@@ -23,6 +23,21 @@ class Designation extends Model
     {
         return ['rank' => 'integer', 'can_lead' => 'boolean', 'reported_to' => 'boolean', 'company_wide' => 'boolean', 'top_only' => 'boolean',
             'can_be_pic' => 'boolean', 'escalate_days' => 'integer'];
+    }
+
+    /** The bar colour on the Career Ladder: its own colour, else the colour of its track. */
+    public function barColor(): string
+    {
+        return $this->color ?: (self::TRACKS[$this->track] ?? '#9aa3b5');
+    }
+
+    /** White or dark text, whichever reads better on a colour. */
+    public static function textOn(string $hex): string
+    {
+        $m = ltrim($hex, '#');
+        [$r, $g, $b] = [hexdec(substr($m, 0, 2)), hexdec(substr($m, 2, 2)), hexdec(substr($m, 4, 2))];
+
+        return (0.299 * $r + 0.587 * $g + 0.114 * $b) > 170 ? '#1f2433' : '#ffffff';
     }
 
     /** @var Collection<string, Designation>|null code => row, highest first (once per request) */

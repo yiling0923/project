@@ -3233,3 +3233,25 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .modal .fgrid>.note+*,.modal .fgrid>*+.note{margin-top:0}
 .modal .modal-f{margin-top:0}
 .modal .fgrid label{margin-bottom:2px}
+
+/* Departments + Career Ladder on one page (People mockup, owner 2026-12-15, ui-standards #41): table left, ladder card right */
+.org-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start}
+@media(max-width:900px){.org-grid{grid-template-columns:minmax(0,1fr)}}
+.dg-ladder-card{padding:16px 18px}
+.dg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.dg-head .dg-h{margin:0}
+.dg-head .btn{height:28px;padding:0 10px;font-size:12.5px;gap:5px}
+.dg-ladder{flex-direction:column;gap:6px}
+.dg-rung{gap:8px}
+.dg-rung .dg-grip{flex:none;width:24px;height:24px;margin:0;justify-content:center;border:1px solid var(--line);border-radius:6px;background:#fff}
+.dg-rung .dg-grip svg.lucide{width:14px;height:14px}
+.dg-rung .dg-bar{border:0;font-family:inherit;text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;min-width:0}
+.dg-rung .dg-bar small{font-size:11.5px;font-weight:500;opacity:.85}
+.dg-rung .dg-bar:hover,.dg-rung .dg-bar:focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px rgba(31,111,224,.5);outline:0}
+.dg-hint{margin-top:12px}
+.dg-view{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.modal.dg-modal .dg-f{display:flex;align-items:center;gap:8px}
+.dp-g .crown{margin:0 3px 0 0}
+.tbl.dp .dp-g{white-space:nowrap}
+.tbl.dp .tact{flex-wrap:nowrap;gap:4px}
+.tbl.dp th:last-child,.tbl.dp td:nth-last-child(2){width:128px}

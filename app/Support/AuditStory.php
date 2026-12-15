@@ -84,7 +84,7 @@ class AuditStory
             'Department deleted' => "{$who} deleted the department {$item}.",
             'Designation renamed' => "{$who} renamed a designation{$with}",
             'Designation added' => "{$who} added the designation {$item} to the career ladder ({$d}).",
-            'Designation updated' => "{$who} changed the designation {$item}{$with} This changes what people with it may do.",
+            'Designation updated' => "{$who} changed the designation {$item}{$with}",
             'Designation moved' => "{$who} moved the designation {$item} on the career ladder ({$d}).",
             'Designation deleted' => "{$who} deleted the designation {$item} (nobody had it).",
             'Group deleted' => "{$who} deleted the group {$item}.",
