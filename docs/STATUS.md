@@ -818,3 +818,6 @@ Progress updates and History use a timeline: a dot per entry (red = rework / fla
 
 ## 2026-12-15 — Task view timeline: arrow back
 The arrowhead is back on the timeline line (top = newest first, bottom = oldest first), so the direction is clear. CSS only; no migration.
+
+## 2026-12-15 — Timeline dots centred on the line
+Dots in the task view timeline are now centred on the line, with room above the first dot for the arrow head. CSS only; no migration.

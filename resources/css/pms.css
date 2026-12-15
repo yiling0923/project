@@ -3032,3 +3032,9 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-l ol::before{top:6px;bottom:2px}
 .tv-l ol::after{display:block;content:"";position:absolute;left:1px;top:3px;bottom:auto;width:7px;height:7px;border:0;border-top:1.5px solid #8ea3cc;border-left:1.5px solid #8ea3cc;transform:rotate(45deg);background:transparent}
 .tv-l ol.rev::after{display:block;top:auto;bottom:0;border:0;border-bottom:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc}
+
+/* Timeline dots centred on the line (border-box so the ring does not push them off); room above the first dot for the arrow head */
+.tv-l li::before{box-sizing:border-box;width:10px;height:10px;left:-16.25px;top:8px}
+.tv-l ol{padding-top:9px}
+.tv-l ol.rev{padding-top:0;padding-bottom:9px}
+.tv-l ol::after{top:2px}
