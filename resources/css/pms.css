@@ -2824,3 +2824,5 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .modal .np-body>.note{padding:8px 12px;font-size:12px;line-height:1.45;gap:8px}
 .modal .np-body>.note svg.lucide{width:14px;height:14px;margin-top:1px}
 .modal .np-body .review+p.small{font-size:12.5px;margin:2px 0 0!important}
+/* the question mark icon is blue, but the icon inside the Keep it button must follow the button's own text colour (it was blue on blue = invisible) */
+.wz-ask .btn svg.lucide{color:currentColor}

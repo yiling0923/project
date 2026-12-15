@@ -729,3 +729,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — New Campaign › Review is tighter
 - Smaller summary cards, list and "What happens next" note (CSS only, scoped to pop-ups). No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign › Keep it button icon was invisible
+- The bookmark icon inside "Keep it" was blue on a blue button, so it looked like an empty gap and pushed the text off-centre. It now takes the button's own text colour (white). CSS only. No migration. Run `npm run build`, then Ctrl+F5.
