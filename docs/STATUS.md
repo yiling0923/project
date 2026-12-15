@@ -926,3 +926,6 @@ Owner: the underline on hovered words (for example the Projects stage "In progre
 
 ## 2026-12-15 — Campaign Stages card: People & Roles button removed
 Owner: the "People & Roles" button on the Campaign Stages card is removed. People and roles are still edited from the Team card of the campaign page. View only, no migration.
+
+## 2026-12-15 — Lighter striped rows (Time Report, Audit Log)
+Owner: the tint on every other row was too dark. The stripe is now #f3f7fd and the hover #e9f0fa on both the Time Report and the Audit Log. CSS only, no migration.
