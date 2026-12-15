@@ -48,7 +48,7 @@
     $hl = fn ($k) => $this->focus === $k ? ' hl' : '';
 @endphp
 <div>
-<nav class="ptabs" role="tablist" aria-label="Access Roles" style="margin-bottom:16px">
+<nav class="ptabs" role="tablist" aria-label="Access Roles" style="margin-bottom:8px">
         <button type="button" role="tab" aria-selected="{{ $tab === 'pages' ? 'true' : 'false' }}" class="ptab {{ $tab === 'pages' ? 'on' : '' }}" wire:click="$set('tab', 'pages')"><x-ic name="layout-grid" />Pages <span class="n">{{ $nPages }}</span></button>
         <button type="button" role="tab" aria-selected="{{ $tab === 'actions' ? 'true' : 'false' }}" class="ptab {{ $tab === 'actions' ? 'on' : '' }}" wire:click="$set('tab', 'actions')"><x-ic name="mouse-pointer-click" />Actions <span class="n">{{ $nActs }}</span></button>
     </nav>

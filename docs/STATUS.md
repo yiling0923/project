@@ -747,3 +747,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Templates and Access Roles use the Global Settings tab bar
 - Templates (Project Templates / Prerequisite Templates / Campaign Features / Archived) and Access Roles (Pages / Actions) now use the same pill tab bar as Global Settings (`ptabs` / `ptab`): rounded grey bar, blue active tab, an icon and a small count. The old underline tabs are gone from those two pages. Other tab bars (Projects & Campaigns pages, Tasks, Org chart, client view) are unchanged. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Less space under the tab bar (Global Settings, Templates, Access Roles)
+- The gap between the pill tab bar and the content is 8px instead of 16px on all three pages. One style value each; no migration. No build is needed, only a page reload.
