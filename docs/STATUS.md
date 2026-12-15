@@ -770,3 +770,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Campaign page: Project team beside the header
 - Same as the Project page: the Project team card sits at the top right beside the header card (names only, one line per role: Project managers, PIC, Designers, Members; Manage button; hover shows position and team). The header's seven facts are in 4 columns, then 3. "Going live soon" takes the full width on Overview. The label column of the team card is wider so "Project managers" stays on one line (also on the Project page). No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Project / New Campaign: less space under the header and the step bar
+- The pop-up's own gap is 8px (was 12px), the step bar has no extra bottom margin, the body no longer pads its top, and the first section title has 6px above it. So header → steps → divider → title are all closer. CSS only. No migration. Run `npm run build`, then Ctrl+F5.

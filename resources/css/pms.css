@@ -2898,3 +2898,9 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .phero-row .phero .pstats.pstats7>div:nth-child(4n+1){padding-left:0;border-left:0}
 @media(max-width:900px){.phero-row .phero .pstats.pstats7{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:700px){.phero-row .phero .pstats.pstats7{grid-template-columns:repeat(2,minmax(0,1fr))}.phero-row .phero .pstats.pstats7>div:nth-child(odd){padding-left:0;border-left:0}.phero-row .phero .pstats.pstats7>div:nth-child(even){padding-left:14px;border-left:1px solid var(--line2)}}
+
+/* Owner 2026-12-15: tighter wizard pop-ups: header → step bar → first section (New Project, New Campaign) */
+.modal.xl{gap:8px}
+.np-steps{margin:0}
+.modal.xl .np-body{padding-top:0;margin-top:0}
+.modal .np-body>.sec-h:first-child{padding-top:6px}
