@@ -3137,3 +3137,6 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 /* Audit Log (2026-12-15): same striped rows as the Time Report — rows 1, 3, 5 … tinted (failed rows keep their red) */
 .tbl.au tr.zb:not(.fail){background:#e6eefb}
 .tbl.au tr.zb:not(.fail):hover,.tbl.au tr.zb:not(.fail):hover td{background:#dbe6f8}
+
+/* Audit entry (2026-12-15): a short centred pop-up sized to its content, not a full-height side panel */
+.drawer.dr-pop.au-pop{width:min(560px,100%);max-height:min(88vh,760px)}

@@ -860,3 +860,6 @@ Details card 60%, Project Team card 40% (3fr / 2fr). CSS only; no migration.
 
 ## 2026-12-15 — Audit Log striped rows
 Rows 1, 3, 5 … of the Audit Log are tinted like the Time Report (failed rows keep their red). No migration.
+
+## 2026-12-15 — Audit entry as a short pop-up
+Opening an Audit Log entry shows a centred pop-up as tall as its content (max 88% of the screen, scrolls if longer), 560px wide, instead of a full-height side panel. No migration.
