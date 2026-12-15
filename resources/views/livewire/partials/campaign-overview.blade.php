@@ -6,11 +6,10 @@
     $flow = array_slice(Rollout::STAGES, 0, 5);
     $first = $all->reject(fn ($r) => $r->stage === 'On hold')->reduce(fn ($m, $r) => min($m, array_search($r->stage, $flow, true)), 99);
     $hold = $all->where('stage', 'On hold')->count();
-    $canEdit = $a->canEdit($c) && ! $c->isClosed();
 @endphp
 <section class="card pad">
     <div class="sh"><div><h3>Campaign stages</h3><div class="small muted">Where the brand tasks are now</div></div>
-        @if ($canEdit)<div class="sh-r"><button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />People &amp; roles</button></div>@endif</div>
+</div>
     <div class="stp">
         @foreach ($flow as $i => $s)
             @php $n = $all->where('stage', $s)->count(); $st = $all->isEmpty() ? 'next' : ($i < $first ? 'done' : ($n ? ($first === $i && $s === 'Live' ? 'done' : 'now') : 'next')); @endphp

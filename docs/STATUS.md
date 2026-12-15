@@ -923,3 +923,6 @@ Last page of the People mockup. One wide Employment card (avatar, name, chips, C
 
 ## 2026-12-15 — No underline on hover
 Owner: the underline on hovered words (for example the Projects stage "In progress") looked ugly. Every hover underline is removed (Employees names, popover titles, "more" links, stage names, the Password Generate / Copy links) and `a`, `button`, `.link` and `summary` never underline on hover; the colour changes instead. CSS only, no migration.
+
+## 2026-12-15 — Campaign Stages card: People & Roles button removed
+Owner: the "People & Roles" button on the Campaign Stages card is removed. People and roles are still edited from the Team card of the campaign page. View only, no migration.
