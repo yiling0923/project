@@ -186,8 +186,12 @@ class NewCampaign extends Component
     private function missingGoLive(): ?string
     {
         foreach ($this->feats as $ft) {
-            if (! $this->isDate((string) ($this->dates[self::fkey($ft)]['d'] ?? ''))) {
+            $d = (string) ($this->dates[self::fkey($ft)]['d'] ?? '');
+            if (! $this->isDate($d)) {
                 return 'Fill in "Go-live" for '.$ft.'.';
+            }
+            if ($d < today()->toDateString()) {
+                return 'The go-live for '.$ft.' cannot be in the past.';
             }
         }
 
@@ -245,6 +249,12 @@ class NewCampaign extends Component
         foreach ($this->validMarkets() as $b) {
             $live = $this->dt($b, 'live');
             $due = $this->dt($b, 'due');
+            $label = $this->brands->firstWhere('id', (int) $b)?->label();
+            foreach (['go-live' => $live, 'deadline' => $due] as $what => $d) {
+                if ($d && substr($d, 0, 10) < today()->toDateString()) {
+                    return $label.': the '.$what.' cannot be in the past.';
+                }
+            }
             if ($live && $due && substr($due, 0, 10) > substr($live, 0, 10)) {
                 return $this->brands->firstWhere('id', (int) $b)?->label().': the deadline is after its go-live. The deadline is when everything must be ready, so it comes first.';
             }

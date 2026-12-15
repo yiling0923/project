@@ -56,7 +56,7 @@
                         <div class="scroll"><table class="tbl mini"><thead><tr><th>Brand</th><th>Deadline</th></tr></thead><tbody>
                             @foreach ($markets as $bid)@php $b = $this->brands->firstWhere('id', (int) $bid); @endphp
                                 <tr wire:key="wzd-{{ $bid }}"><td><b>{{ $b?->label() }}</b><div class="xs muted">{{ $b?->client?->name }}</div></td>
-                                    <td><div class="dt"><input class="input" type="date" aria-label="{{ $b?->label() }} deadline date" wire:model="mdates.{{ $bid }}.dd"><input class="input" type="time" aria-label="deadline time" wire:model="mdates.{{ $bid }}.dt"></div></td></tr>
+                                    <td><div class="dt"><input class="input" type="date" min="{{ today()->toDateString() }}" aria-label="{{ $b?->label() }} deadline date" wire:model="mdates.{{ $bid }}.dd"><input class="input" type="time" aria-label="deadline time" wire:model="mdates.{{ $bid }}.dt"></div></td></tr>
                             @endforeach
                         </tbody></table></div>
                     @else<p class="xs muted">Tick a brand above to set its deadline.</p>@endif
@@ -77,7 +77,7 @@
                     @foreach ($feats as $ft)@php $k = NC::fkey($ft); @endphp
                         <tr wire:key="wzg-{{ $k }}"><td><b>{{ $ft }}</b><div><button type="button" class="link xs" wire:click="rowAll(@js($ft))">Tick all / none</button></div></td>
                             @foreach ($markets as $bid)<td class="c"><input type="checkbox" class="cb" aria-label="{{ $ft }} for {{ $this->brands->firstWhere('id', (int) $bid)?->label() }}" @checked($this->isPicked($ft, $bid)) wire:click="setPick(@js($ft), '{{ $bid }}', $event.target.checked)"></td>@endforeach
-                            <td><div class="dt"><input class="input" type="date" aria-label="{{ $ft }} go-live date" wire:model="dates.{{ $k }}.d"><input class="input" type="time" aria-label="go-live time" value="10:00" wire:model="dates.{{ $k }}.t"></div></td></tr>
+                            <td><div class="dt"><input class="input" type="date" min="{{ today()->toDateString() }}" aria-label="{{ $ft }} go-live date" wire:model="dates.{{ $k }}.d"><input class="input" type="time" aria-label="go-live time" value="10:00" wire:model="dates.{{ $k }}.t"></div></td></tr>
                     @endforeach
                 </tbody></table></div>
 

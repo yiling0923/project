@@ -97,6 +97,22 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
     }
 
+    public function test_the_wizard_refuses_dates_in_the_past(): void
+    {
+        $this->actingAs($this->user('joe.ho'));   // Product Team: is the Project Manager by default
+        $neko = Brand::where('name', 'Neko89')->first();
+        $past = today()->subDays(3)->toDateString();
+        $c = Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Past dates')
+            ->call('go', 1)->call('go', 1)->assertSet('step', 2)
+            ->call('toggleBrand', (string) $neko->id, true)
+            ->set("mdates.{$neko->id}.dd", $past)->call('go', 1)->assertSet('step', 2)
+            ->assertSet('err', 'Neko89 (VN): the deadline cannot be in the past.');
+        $c->set("mdates.{$neko->id}.dd", today()->addDays(5)->toDateString())->set("mdates.{$neko->id}.ld", today()->addDays(9)->toDateString())
+            ->call('go', 1)->assertSet('step', 3)->call('toggleFeat', 'Lucky Spin', true)->call('go', 1)->assertSet('step', 4)
+            ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', $past)->call('go', 1)
+            ->assertSet('err', 'The go-live for Lucky Spin cannot be in the past.')->assertSet('step', 4);
+    }
+
     public function test_the_project_manager_is_asked_for_on_the_team_step_not_on_details(): void
     {
         $this->actingAs($this->user('tang'));

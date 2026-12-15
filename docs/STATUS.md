@@ -732,3 +732,9 @@ DB_PASSWORD=
 
 ## 2026-12-15 — New Campaign › Keep it button icon was invisible
 - The bookmark icon inside "Keep it" was blue on a blue button, so it looked like an empty gap and pushed the text off-centre. It now takes the button's own text colour (white). CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — No dates in the past in New Campaign and New Project
+- New Campaign: a brand's go-live / deadline (step 3 Brands) and a feature's go-live (step 5 Who Gets What) cannot be before today. The date pickers stop at today, and Next also says "… cannot be in the past" if a date is typed in.
+- New Project: the Deadline cannot be before today (same two checks).
+- The start dates stay free, so work that has already begun can still be created. Opening an existing project or campaign is not affected.
+- Tests: `test_the_wizard_refuses_dates_in_the_past`, `test_a_deadline_in_the_past_is_refused`. The same 4 known date-dependent failures remain. No migration. Run `npm run build`, then Ctrl+F5.

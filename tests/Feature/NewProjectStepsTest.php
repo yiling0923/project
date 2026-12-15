@@ -39,6 +39,16 @@ class NewProjectStepsTest extends TestCase
         $c->call('back')->call('back')->assertSet('step', 1);
     }
 
+    public function test_a_deadline_in_the_past_is_refused(): void
+    {
+        $this->seed(PmsDemoSeeder::class);
+        $this->actingAs($this->user('joe.ho'));
+        Livewire::test(NewProject::class)->call('start')->set('f.name', 'Late project')
+            ->set('f.start', today()->subDays(10)->toDateString())->set('f.end', today()->subDays(2)->toDateString())
+            ->call('next')->assertSet('step', 1)->assertSet('err', 'The deadline cannot be in the past.')
+            ->set('f.end', today()->addDays(20)->toDateString())->call('next')->assertSet('step', 2)->assertSet('err', null);   // a start in the past is fine
+    }
+
     public function test_more_than_one_pm_pic_and_designer_can_be_chosen_and_the_pics_team_is_ticked(): void
     {
         $this->seed(PmsDemoSeeder::class);

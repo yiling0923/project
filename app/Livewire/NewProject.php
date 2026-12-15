@@ -220,6 +220,7 @@ class NewProject extends Component
             in_array($step, [0, 1], true) && mb_strlen($company) > 150 => 'Use at most 150 characters for the company.',
             in_array($step, [0, 1], true) && (! $this->validDate($start) || ! $this->validDate($end)) => 'Fill in the start and the deadline.',
             in_array($step, [0, 1], true) && $end < $start => 'The deadline cannot be before the start.',
+            in_array($step, [0, 1], true) && $end < today()->toDateString() => 'The deadline cannot be in the past.',
             in_array($step, [0, 1], true) && mb_strlen(trim((string) ($this->f['desc'] ?? ''))) > 5000 => 'Use at most 5000 characters for the description.',
             in_array($step, [0, 1], true) && ! array_key_exists((string) ($this->f['pri'] ?? 'normal'), WorkList::PRIORITIES) => 'Pick a priority.',
             in_array($step, [0, 1], true) && ($this->f['tpl'] ?? '') !== '' && ! $tpl => 'Pick a template from the list.',

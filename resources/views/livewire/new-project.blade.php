@@ -34,7 +34,7 @@
                 </div>
                 <div class="fgrid g3">
                     <div><label for="np-s">Start {!! $req !!}</label><input class="input" id="np-s" type="date" wire:model.live="f.start"></div>
-                    <div><label for="np-e">Deadline {!! $req !!}</label><input class="input" id="np-e" type="date" wire:model.live="f.end"></div>
+                    <div><label for="np-e">Deadline {!! $req !!}</label><input class="input" id="np-e" type="date" min="{{ today()->toDateString() }}" wire:model.live="f.end"></div>
                     <div><label>Duration</label><div class="np-dur {{ $durBad ? 'bad' : '' }}" aria-live="polite">{{ $dur }}</div></div>
                 </div>
                 <div><label for="np-d">Description</label><textarea class="input desc" id="np-d" maxlength="5000" placeholder="Scope, goals, what done looks like" wire:model="f.desc"></textarea></div>
