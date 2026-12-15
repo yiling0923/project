@@ -809,3 +809,6 @@ In the task pop-up, Progress updates and History each have a small "Newest first
 
 ## 2026-12-15 — Task view lists tighter
 Entries in Progress updates and History sit closer together (3px gap, no extra padding), and the quote under an entry sits 1px below its line. CSS only; no migration.
+
+## 2026-12-15 — Task view: time-direction arrow
+Progress updates and History have a thin arrow down the left side. Newest first = arrow head at the top; Oldest first = arrow head at the bottom (follows the toggle). CSS only; no migration.

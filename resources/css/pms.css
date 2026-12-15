@@ -3008,3 +3008,10 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-l li{padding:0;line-height:1.4}
 .tv-l li>span{line-height:1.4}
 .tv-l q{margin-top:1px;padding:2px 8px;line-height:1.35}
+
+/* Task view lists (2026-12-15): a thin arrow down the left shows which way time runs.
+   Newest first: arrow head at the top (newer is up). Oldest first: arrow head at the bottom. */
+.tv-l ol{position:relative;padding-left:16px}
+.tv-l ol::before{content:"";position:absolute;left:3px;top:5px;bottom:3px;width:1.5px;background:#b8c6e0;border-radius:1px}
+.tv-l ol::after{content:"";position:absolute;left:0;top:2px;width:7px;height:7px;border-top:1.5px solid #8ea3cc;border-left:1.5px solid #8ea3cc;transform:rotate(45deg);transform-origin:center}
+.tv-l ol.rev::after{top:auto;bottom:0;border:0;border-bottom:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc}
