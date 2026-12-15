@@ -2786,3 +2786,8 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 
 /* Owner 2026-12-15: the hover words (data-tip) are a light card, not a heavy dark block: white, thin border, soft shadow, small regular text */
 #tip{background:#fff;color:var(--text);border:1px solid var(--line);font-size:11.5px;font-weight:500;line-height:1.4;padding:5px 9px;border-radius:7px;box-shadow:0 4px 14px -4px rgba(20,35,63,.18)}
+
+/* Owner 2026-12-15: New Campaign uses the same header and step cards as New Project; six steps fit one row */
+.np-steps.wz6 li{min-width:0;flex:1 1 0}
+@media(max-width:700px){.np-steps.wz6 li{flex:1 1 30%}}
+.fgrid.wz-f{row-gap:16px}

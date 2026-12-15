@@ -7,11 +7,12 @@
 @if ($open)
     <div class="overlay" id="overlay" wire:key="ov-wz" x-data="{ dirty: false, ask: false, tryClose() { if (this.dirty) { this.ask = true } else { $wire.close() } } }" x-on:mousedown.self="tryClose()" x-on:keydown.escape.window="tryClose()">
         <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="wz-title" x-on:input="dirty = true" x-on:change="dirty = true">
-            <div class="modal-h"><span class="modal-ico"><x-ic name="sparkles" /></span><h3 id="wz-title">New campaign · step {{ $step + 1 }} of {{ count(NC::STEPS) }}</h3><x-ib icon="x" tip="Close" x-on:click="tryClose()" /></div>
-            <ol class="wz-steps">@foreach (NC::STEPS as $i => $s)<li class="{{ $i < $step ? 'done' : ($i === $step ? 'now' : '') }}"><span>@if ($i < $step)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
+            <div class="modal-h"><span class="modal-ico"><x-ic name="sparkles" /></span><div style="flex:1;min-width:0"><h3 id="wz-title" style="padding-top:0">New campaign</h3>
+                <div class="small muted">Step {{ $step + 1 }} of {{ count(NC::STEPS) }} · {{ NC::STEPS[$step] }}</div></div><x-ib icon="x" tip="Close" x-on:click="tryClose()" /></div>
+            <ol class="np-steps wz6" aria-label="Steps">@foreach (NC::STEPS as $i => $s)<li class="{{ $i === $step ? 'now' : ($i < $step ? 'done' : '') }}"@if ($i === $step) aria-current="step"@endif><span class="n">{!! $i < $step ? '&#10003;' : $i + 1 !!}</span><span class="t">{{ $s }}</span></li>@endforeach</ol>
             <div class="np-body">
             @if ($step === 0)
-                <div class="fgrid">
+                <div class="fgrid wz-f">
                     <div class="full"><label for="wz-n">Campaign name {!! $req !!}</label><input class="input" id="wz-n" maxlength="150" placeholder="e.g. Lunar New Year 2027" wire:model="f.name" autofocus></div>
                     <div class="full"><label for="wz-d">Short description</label><textarea class="input desc" id="wz-d" maxlength="2000" placeholder="What is it for?" wire:model="f.desc"></textarea></div>
                     <div><label for="wz-s">Starts</label><input class="input" id="wz-s" type="date" wire:model="f.start"></div>

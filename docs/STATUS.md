@@ -693,3 +693,8 @@ DB_PASSWORD=
 - The Notifications panel had a fixed top of 60px, so a gap showed under the bell. It now opens 6px under the bell that is on screen (`pmsBellExpanded` in `resources/js/pms.js`).
 - The hover words (`#tip`, every `data-tip`) are now a light card: white, thin border, soft shadow, 11.5px regular text. Before: a heavy dark block.
 - No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign pop-up looks like New Project
+- Same header (title "New Campaign", grey line "Step n of 6 · name") and the same step cards (`np-steps`) as New Project. Six cards fit on one row. Fields, steps and buttons are unchanged.
+- Field rows in step 1 have the same 16px spacing as New Project.
+- No migration. Run `npm run build`, then Ctrl+F5.
