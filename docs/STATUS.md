@@ -791,3 +791,6 @@ DB_PASSWORD=
 ## 2026-12-15 — Task list filters as buttons + Reset; system scroll bars
 - Task list (My Tasks, project Tasks tab): the Filters panel and the Sort drop-down are gone. Employee and Status are two buttons, each opens a short list (the chosen value shows on the button, blue when on); a Reset button appears when a filter, the search or a sort is on and puts the list back to default (`TaskList::resetAll`). Sorting is by the column headers (phones have no column headers, so no sort there).
 - Scroll bars in the whole system: slim 8px, rounded, soft blue-grey thumb on a clear track, darker on hover, no arrow buttons; light thumb on the dark sidebar; Firefox gets thin + the same colour. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Step connectors tidied
+New Project / New Campaign step bar: connectors are now a thin, even-length line with a small chevron, centred between the cards (the old long line with a heavy head looked uneven). CSS only; no migration.

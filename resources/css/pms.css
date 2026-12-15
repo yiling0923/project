@@ -2980,3 +2980,8 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .sidebar ::-webkit-scrollbar-thumb,.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);background-clip:padding-box}
 .sidebar ::-webkit-scrollbar-thumb:hover,.sidebar::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.45);background-clip:padding-box}
 @supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:#c3d1ea transparent}.sidebar,.sidebar *{scrollbar-color:rgba(255,255,255,.3) transparent}}
+
+/* Step connectors (2026-12-15): a thin even line with a small chevron, centred between the cards */
+.np-steps li.cn,.np-steps.wz6 li.cn{flex:1 1 0;min-width:16px;max-width:44px;height:1.5px;margin:0 6px;background:#b8c6e0;border-radius:1px;align-self:center}
+.np-steps li.cn::after{width:6px;height:6px;right:0;border-top:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc;border-color:#8ea3cc;transform:translateY(-50%) rotate(45deg);transform-origin:center}
+.np-steps li.cn.d{background:#12a594}.np-steps li.cn.d::after{border-color:#12a594}
