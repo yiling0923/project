@@ -67,14 +67,14 @@
                     <tr class="rlink mrow {{ $loop->odd ? 'zb' : '' }} {{ $e['result'] === 'Failed' ? 'fail' : '' }}" tabindex="0" wire:key="au-{{ $e['key'] }}" wire:click="view('{{ $e['key'] }}')" x-on:keydown.enter="$wire.view('{{ $e['key'] }}')">
                         <td><b>{{ $e['action'] }}</b><div class="xs muted au-story">@if (mb_strlen($e['story']) > 160)<span data-tip="{{ $e['story'] }}">{{ mb_substr($e['story'], 0, 160) }}…</span>@else{{ $e['story'] }}@endif</div></td>
                         <td>{!! $chip($e) !!}</td>
-                        <td><div class="au-it"><span class="chip sm c-gray">{{ $e['type'] }}</span><span class="small" @if (mb_strlen($e['item']) > 40) data-tip="{{ $e['item'] }}" @endif>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div></td>
+                        <td><div class="au-it"><span class="chip sm ty-{{ \Illuminate\Support\Str::slug($e['type']) }}">{{ $e['type'] }}</span><span class="small" @if (mb_strlen($e['item']) > 40) data-tip="{{ $e['item'] }}" @endif>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div></td>
                         <td><span class="who-c"><span class="av sm0" style="{{ $avStyle($e['who']) }}">{{ $initials($e['who']) }}</span><span><b>{{ $e['who'] }}</b><small>{{ $e['pos'] }}</small></span></span></td>
                         <td class="nowrap small">{{ $e['at']?->format('d/m/y H:i') }}</td>
                         {{-- phones only: the same row as a card --}}
                         <td class="mc" colspan="5">
                             <div class="mc-top"><span class="mc-t"><b>{{ $e['action'] }}</b><small>{{ $e['at']?->format('d/m/y H:i') }}</small></span>{!! $chip($e) !!}</div>
                             <div class="xs muted" style="margin:4px 0">{{ mb_strimwidth($e['story'], 0, 140, '…') }}</div>
-                            <div class="mc-mid"><div class="mc-meta"><span class="chip sm c-gray">{{ $e['type'] }}</span><span>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div>
+                            <div class="mc-mid"><div class="mc-meta"><span class="chip sm ty-{{ \Illuminate\Support\Str::slug($e['type']) }}">{{ $e['type'] }}</span><span>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div>
                                 <span class="av sm0" style="{{ $avStyle($e['who']) }}" data-tip="{{ $e['who'] }}">{{ $initials($e['who']) }}</span></div>
                             <div class="mc-act"><span class="mc-grow xs muted">{{ $e['who'] }}</span><x-ib icon="eye" tip="Details" wire:click.stop="view('{{ $e['key'] }}')" /></div>
                         </td>
@@ -113,7 +113,7 @@
                 <div class="modal-h">{!! $chip($e) !!}<div style="flex:1;min-width:0"><h3 id="au-title" style="padding-top:0">{{ $e['action'] }}</h3><div class="xs muted">{{ $e['at']?->format('d/m/y H:i') }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
                 <div class="dr-body">
                     <div class="howto {{ $e['result'] === 'Failed' ? 'bad' : '' }}" style="margin-bottom:12px"><x-ic name="message-circle-question" /><span><b>What happened:</b> {{ $e['story'] }}</span></div>
-                    <dl class="dl"><dt>Item</dt><dd><span class="chip sm c-gray">{{ $e['type'] }}</span> {{ $e['item'] !== '' ? $e['item'] : '—' }}</dd>
+                    <dl class="dl"><dt>Item</dt><dd><span class="chip sm ty-{{ \Illuminate\Support\Str::slug($e['type']) }}">{{ $e['type'] }}</span> {{ $e['item'] !== '' ? $e['item'] : '—' }}</dd>
                         <dt>Who</dt><dd><b>{{ $e['who'] }}</b>@if ($e['pos'])<div class="xs muted">{{ $e['pos'] }}</div>@endif</dd>
                         <dt>When</dt><dd>{{ $e['at']?->format('d/m/y H:i') }}</dd><dt>Result</dt><dd>{{ $e['result'] }}</dd></dl>
                     <div class="sec-h"><x-ic name="git-compare" />{{ $e['result'] === 'Failed' ? 'Why it failed' : 'What changed' }} <span class="xs muted" style="font-weight:400">(as recorded)</span></div>

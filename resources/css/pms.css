@@ -3173,3 +3173,13 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 /* Audit entry pop-up: less space under the date and above the story */
 .drawer.dr-pop.au-pop>.modal-h{padding:12px 20px 6px}
 .au-pop .dr-body{padding-top:6px}
+
+/* Audit item-type badges get their own colour (2026-12-15) */
+.chip.ty-system{background:#d9e4f7;color:#24427f}
+.chip.ty-work{background:#dcebff;color:#1a56b8}
+.chip.ty-client{background:#ece3fb;color:#5b3bb5}
+.chip.ty-employee{background:#dcf3ec;color:#0f7a6b}
+.chip.ty-group{background:#fdebd0;color:#9a5a0b}
+.chip.ty-sign-in{background:#d9f0fb;color:#0f6b94}
+.chip.ty-export{background:#fde1e1;color:#b03a3a}
+.chip.ty-other{background:#e3e8f1;color:#46577a}

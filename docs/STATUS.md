@@ -875,3 +875,6 @@ Main text 12.5px dark, notes and labels 12px grey, bold 600 everywhere (the stor
 
 ## 2026-12-15 — Audit entry pop-up: header spacing
 Less space under the date and above the story line. CSS only; no migration.
+
+## 2026-12-15 — Audit item-type badges in colour
+The type badge (System, Work, Client, Employee, Group, Sign-in, Export, Other) now has its own colour in the list, the phone cards and the entry pop-up; it was pale grey. No migration.
