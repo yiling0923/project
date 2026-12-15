@@ -19,7 +19,7 @@
         <div class="dr-body">
             <div class="dr-top">
             @if ($r->stage !== 'On hold')
-                <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
+                <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)@if ($i)<li class="cn {{ $i <= $ix ? 'd' : '' }}" aria-hidden="true"></li>@endif<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
             @else
                 <div class="alert warn"><x-ic name="pause" /><div><b>On hold since {{ $r->hold_since?->format('d/m/y') }}.</b> {{ $r->note }}</div></div>
             @endif
@@ -84,8 +84,6 @@
 </div>
 </div>
             </div>
-            <details class="dr-act"><summary><x-ic name="activity" /> Activity ({{ $r->logs->count() }})</summary>
-                @if ($r->logs->isNotEmpty())<div class="dr-log">@foreach ($r->logs as $lg)<div><span class="xs muted">{{ $fmtDT($lg->created_at) }}</span> · {{ $lg->text }}</div>@endforeach</div>@else<p class="xs muted">Nothing yet.</p>@endif</details>
         </div>
     </aside>
 </div>

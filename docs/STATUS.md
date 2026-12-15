@@ -824,3 +824,6 @@ Dots in the task view timeline are now centred on the line, with room above the 
 
 ## 2026-12-15 — Task view: Newest / Oldest toggle removed
 The Newest first / Oldest first buttons above Progress updates and History are gone; both lists always show newest first (arrow head at the top). No migration.
+
+## 2026-12-15 — Brand pop-up: arrow steps, smaller buttons, flat cards, no Activity
+The steps 1–5 are joined by arrows (teal once passed). Round buttons and the small action buttons are smaller with lighter text. The Details / Requirements / Tasks cards lose their box and left padding, so everything sits on the same left line as the title and steps. The Activity drop-down is removed (the log still goes to the audit log). No migration.

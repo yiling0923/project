@@ -3038,3 +3038,18 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-l ol{padding-top:9px}
 .tv-l ol.rev{padding-top:0;padding-bottom:9px}
 .tv-l ol::after{top:2px}
+
+/* Brand pop-up (2026-12-15): numbered steps joined by arrows, smaller buttons, flat cards so everything sits on one left line */
+.dr-pop .track{flex-wrap:nowrap;align-items:center;gap:0}
+.dr-pop .track li:not(.cn){flex:0 0 auto;font-size:11.5px;padding:3px 9px 3px 3px;gap:5px;white-space:nowrap}
+.dr-pop .track li:not(.cn) span{width:19px;height:19px;font-size:10.5px}
+.dr-pop .track li.cn{flex:1 1 0;min-width:10px;max-width:28px;height:1.5px;margin:0 4px;padding:0;border-radius:1px;background:#b8c6e0;position:relative;display:block}
+.dr-pop .track li.cn::after{content:"";position:absolute;right:0;top:50%;width:6px;height:6px;border-top:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc;transform:translateY(-50%) rotate(45deg)}
+.dr-pop .track li.cn.d{background:#12a594}.dr-pop .track li.cn.d::after{border-color:#12a594}
+.dr-act-b .icon-btn,.dr-pop .dr-act-b .icon-btn{width:28px;height:28px;border-radius:8px}
+.dr-act-b .icon-btn svg.lucide{width:14px;height:14px}
+.dr-pop .dr-card .btn.sm,.dr-pop .rf .btn.sm{height:26px;padding:0 10px;font-size:12px;gap:5px;font-weight:500}
+.dr-pop .dr-card .btn.sm svg.lucide{width:13px;height:13px}
+.dr-pop .dr-card{border:0;background:transparent;padding:0;border-radius:0}
+.dr-pop .dr-col>.dr-card+.dr-card{border-top:1px solid var(--line2);padding-top:10px}
+@media(max-width:760px){.dr-pop .track{flex-wrap:wrap;gap:5px}.dr-pop .track li.cn{display:none}}
