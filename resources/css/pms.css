@@ -3101,3 +3101,16 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 /* Single-task pop-ups: icon, summary, labels, fields and Delete all start on the pop-up's own left padding line */
 form.modal.ftk.one>.ftk-add{margin:0;padding:0}
 form.modal.ftk.one>.ftk-add>*{margin-left:0}
+
+/* Task list pop-up (2026-12-15): colour by status — tinted header, and each row has a coloured edge and a soft tint of its status */
+.ftk .ftk-hd{background:#e8effb;color:#2f4a7d;border-bottom:1px solid #d3dff3}
+.ftk .ftk-r{border-left:3px solid var(--tn,#c5cfe2);background:var(--tb,#fff)}
+.ftk .ftk-r.tn-c-gray{--tn:#9aa8c3;--tb:#f7f9fc}
+.ftk .ftk-r.tn-c-blue{--tn:#2f7de1;--tb:#f1f6ff}
+.ftk .ftk-r.tn-c-green{--tn:#12a594;--tb:#effaf7}
+.ftk .ftk-r.tn-c-red{--tn:#d9534f;--tb:#fff4f3}
+.ftk .ftk-r.tn-c-violet{--tn:#8a63d9;--tb:#f7f3fe}
+.ftk .ftk-r.tn-c-amber{--tn:#e0a032;--tb:#fff8ec}
+.ftk.one .ftk-r{border-left-width:3px}
+.ftk .ftk-r.tn-c-sky{--tn:#2f7de1;--tb:#f1f6ff}
+.ftk .ftk-r.tn-c-orange{--tn:#e8772e;--tb:#fff6ef}

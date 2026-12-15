@@ -845,3 +845,6 @@ The single-task pop-ups are narrower (600px). The task shows as one slim summary
 
 ## 2026-12-15 — Edit Task pop-up: one left line
 The icon, summary line, labels, fields and Delete button now start on the same left edge (the fields were 4px left of the rest). CSS only; no migration.
+
+## 2026-12-15 — Task list pop-up in colour
+The header row is tinted, and each task row has a coloured left edge and a soft background that follows its status (grey Not started, blue In progress, violet In review, red Rework, green Done, amber Paused, orange Blocked). CSS and one class in Blade; no migration.
