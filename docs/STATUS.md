@@ -767,3 +767,6 @@ DB_PASSWORD=
 ## 2026-12-15 — Project page: Project team beside the header (option B)
 - The Project team card moved from the Overview tab to the top right, next to the header card (progress ring and facts). It shows on every tab, one plain line per role (Project managers, PIC, Designers, Members) with names only; the Manage button stays. The hover on a name still shows position and team. The header facts are now 3 columns × 2 rows. Staging And Live Links takes the full width below the stages.
 - Phones: the two cards stack. The campaign page is unchanged. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Campaign page: Project team beside the header
+- Same as the Project page: the Project team card sits at the top right beside the header card (names only, one line per role: Project managers, PIC, Designers, Members; Manage button; hover shows position and team). The header's seven facts are in 4 columns, then 3. "Going live soon" takes the full width on Overview. The label column of the team card is wider so "Project managers" stays on one line (also on the Project page). No migration. Run `npm run build`, then Ctrl+F5.

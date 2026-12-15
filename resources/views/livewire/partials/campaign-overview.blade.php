@@ -28,41 +28,20 @@
     <livewire:work-requirements type="campaign" :wid="$c->id" :key="'cr-'.$c->id" />
 </div>
 
-{{-- 3. Team (campaigns have no links card: each brand task keeps its own test and live links) --}}
+{{-- 3. Going live soon (the team card now sits beside the campaign header, resources/views/livewire/campaign-page.blade.php) --}}
 @php
-    $roleIds = $c->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id');
-    $workerIds = $c->members->pluck('user_id')->merge($c->rollouts->flatMap(fn ($r) => $r->people->pluck('id')))->unique()->values();
-    $workers = \App\Models\User::with('employee.department')->whereIn('id', $workerIds)->get()->reject(fn ($u) => $roleIds->contains($u->id))->sortBy(fn ($u) => $workerIds->search($u->id))->values();
-    $groups = [['Project Managers', $c->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $c->members->where('role', 'pic')->pluck('user')->filter()],
-        ['Designers', $c->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
+    $soon = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->sortBy('publish_at')->take(5);
+    $soonMore = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->count() - $soon->count();
 @endphp
-<div class="pv-two">
-    <section class="card pad">
-        <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs and works on this campaign.</div></div>
-            <div class="sh-r">@if ($canEdit)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
-        @foreach ($groups as [$label, $users])
-            @if ($users->isNotEmpty())
-                <div class="tg"><span class="tg-l">{{ $label }}</span><div class="tg-p">
-                    @foreach ($users as $u)<span class="tpill" data-tip="{{ WorkPeople::line($u) }}"><span class="av sm" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span>{{ $u->name }}</span>@endforeach
-                </div></div>
-            @endif
-        @endforeach
-    </section>
-
-    @php
-        $soon = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->sortBy('publish_at')->take(5);
-        $soonMore = $all->filter(fn ($r) => ! in_array($r->stage, ['Live', 'On hold'], true) && $r->publish_at)->count() - $soon->count();
-    @endphp
-    <section class="card pad">
-        <div class="sh"><div><h3>Going live soon</h3><div class="small muted">The next brand tasks to publish.</div></div></div>
-        @forelse ($soon as $r)
-            @php $d = (int) today()->diffInDays($r->publish_at->copy()->startOfDay(), false); @endphp
-            <div class="gl-r"><span class="gl-d"><b>{{ $r->publish_at->format('d M') }}</b><small>{{ $r->publish_at->format('H:i') }}</small></span>
-                <span class="gl-t"><b>{{ $r->brand?->label() }}</b><small>{{ $r->feature?->name }} · {{ $r->stage }}</small></span>
-                <span class="chip sm {{ $d < 0 ? 'c-red' : ($d <= 2 ? 'c-amber' : 'c-gray') }}">{{ $d < 0 ? abs($d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'Today' : ($d === 1 ? 'Tomorrow' : "In {$d} days")) }}</span></div>
-        @empty
-            <div class="pv-empty">Nothing waiting to go live.</div>
-        @endforelse
-        @if ($soonMore > 0)<div class="xs muted gl-more">+ {{ $soonMore }} more in Brand tasks</div>@endif
-    </section>
-</div>
+<section class="card pad">
+    <div class="sh"><div><h3>Going live soon</h3><div class="small muted">The next brand tasks to publish.</div></div></div>
+    @forelse ($soon as $r)
+        @php $d = (int) today()->diffInDays($r->publish_at->copy()->startOfDay(), false); @endphp
+        <div class="gl-r"><span class="gl-d"><b>{{ $r->publish_at->format('d M') }}</b><small>{{ $r->publish_at->format('H:i') }}</small></span>
+            <span class="gl-t"><b>{{ $r->brand?->label() }}</b><small>{{ $r->feature?->name }} · {{ $r->stage }}</small></span>
+            <span class="chip sm {{ $d < 0 ? 'c-red' : ($d <= 2 ? 'c-amber' : 'c-gray') }}">{{ $d < 0 ? abs($d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'Today' : ($d === 1 ? 'Tomorrow' : "In {$d} days")) }}</span></div>
+    @empty
+        <div class="pv-empty">Nothing waiting to go live.</div>
+    @endforelse
+    @if ($soonMore > 0)<div class="xs muted gl-more">+ {{ $soonMore }} more in Brand tasks</div>@endif
+</section>

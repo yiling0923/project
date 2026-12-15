@@ -30,7 +30,14 @@
         $pastEnd = $c->isLive() && $leftD < 0 && $liveN < $all->count();
         $timeLeft = $c->isClosed() ? 'Closed' : ($startIn > 0 ? 'Starts in '.$days($startIn) : ($leftD < 0 ? $days(-$leftD).' late' : $days($leftD)));
         $clNames = $cols->map(fn ($b) => $b->client?->name)->filter()->unique()->values();
+        $canEditTeam = $a->canEdit($c) && ! $c->isClosed();
+        $roleIds = $c->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id');
+        $workerIds = $c->members->pluck('user_id')->merge($c->rollouts->flatMap(fn ($r) => $r->people->pluck('id')))->unique()->values();
+        $workers = \App\Models\User::with('employee.department')->whereIn('id', $workerIds)->get()->reject(fn ($u) => $roleIds->contains($u->id))->sortBy(fn ($u) => $workerIds->search($u->id))->values();
+        $groups = [['Project managers', $c->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $c->members->where('role', 'pic')->pluck('user')->filter()],
+            ['Designers', $c->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
     @endphp
+    <div class="phero-row">
     <section class="card pad phead phero">
         <div class="ptop">
             <div class="ring" style="--p:{{ $prog }}" data-tip="Share of brand tasks that are live"><span>{{ $prog }}%</span></div>
@@ -53,6 +60,16 @@
         </div>
         @if ($all->isNotEmpty() && $all->every(fn ($r) => $r->stage === 'Live'))<div class="alert ok" style="margin-top:10px"><x-ic name="party-popper" /><div><b>Campaign complete.</b> Every brand task is live.</div></div>@endif
     </section>
+    <section class="card pad pt-card">
+        <div class="sh"><div><h3>Project team</h3></div>
+            <div class="sh-r">@if ($canEditTeam)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
+        @foreach ($groups as [$label, $users])
+            @if ($users->isNotEmpty())
+                <div class="pt-r"><span class="pt-l">{{ $label }}</span><div class="pt-n">@foreach ($users as $u)<span data-tip="{{ WorkPeople::line($u) }}">{{ $u->name }}</span>@if (! $loop->last), @endif @endforeach</div></div>
+            @endif
+        @endforeach
+    </section>
+    </div>
 
     @if ($c->isShelved())
         <div class="alert gray"><x-ic name="archive" /><div><b>Archived on {{ $c->archived_on?->format('d/m/y') }}.</b> {{ $c->archive_category }}@if ($c->archive_note): {{ $c->archive_note }}@endif. Work is stopped. Use Restore to bring it back.</div></div>
