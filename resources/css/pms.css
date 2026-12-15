@@ -3216,3 +3216,13 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .tv-g>div{padding:6px 12px 6px 14px}
 .tv-g>div:nth-child(3n+1){padding-left:0}
 @media(max-width:640px){.tv-g>div:nth-child(3n+1){padding-left:14px}.tv-g>div:nth-child(2n+1){padding-left:0}}
+
+/* All form pop-ups (Request Extension, Flag, Submit For Review, …) (2026-12-15): same tight rhythm as the campaign form pop-ups */
+.modal:not(.ftk){gap:8px}
+.modal .fgrid{gap:8px 10px}
+.modal .fgrid>.note,.modal .fgrid .note.full{padding:6px 10px;gap:7px;font-size:12.5px;line-height:1.4;align-items:center}
+.modal .fgrid>.note svg.lucide{width:14px;height:14px;flex:none}
+.modal .fgrid label{margin-bottom:3px}
+.modal .fgrid textarea.input{min-height:52px}
+.modal .fgrid .hint,.modal .fgrid .xs.muted,.modal .fgrid>div>.small.muted{margin-top:2px;line-height:1.35}
+.modal .modal-f{margin-top:2px}

@@ -887,3 +887,6 @@ The blue frame around cells that differ from the default is removed. Show Only C
 
 ## 2026-12-15 — Stage bars as pills + arrows; task view one left line
 Project / Campaign / client Campaign stage bars now use numbered pills joined by thin arrows (same as the New Project wizard): teal done, blue current, red late / declined, amber on hold, grey next. In the task pop-up the Description and the detail grid no longer have a frame or left padding, so their text starts on the same left line as the chips and Progress. CSS only; no migration.
+
+## 2026-12-15 — All form pop-ups tighter
+Request Extension, Flag, Submit For Review and the other form pop-ups: 8px between parts, less padding on the blue info note, label and hint spacing closer. CSS only; no migration.
