@@ -3074,3 +3074,11 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .dr-tk{grid-template-columns:18px minmax(0,1fr) auto auto 26px}
 .dr-tk .icon-btn{width:24px;height:24px;border-radius:7px}
 .dr-tk .icon-btn svg.lucide{width:13px;height:13px}
+
+/* 2026-12-15: no status circle on task rows; brand pop-up header is tighter with a slightly bigger title */
+.ftk .ftk-hd,.ftk .ftk-r{grid-template-columns:minmax(120px,1fr) 146px 82px 82px 172px}
+@media(max-width:700px){.ftk .ftk-r{grid-template-columns:1fr}.ftk .ftk-r>*{grid-column:1!important}}
+.dr-tk{grid-template-columns:minmax(0,1fr) auto auto 26px}
+.drawer.dr-pop>.modal-h{padding:14px 20px 10px}
+.drawer.dr-pop .modal-h h3{font-size:19px;line-height:1.25}
+.drawer.dr-pop .modal-h .xs{margin-top:2px}

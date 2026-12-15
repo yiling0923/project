@@ -836,3 +836,6 @@ Actions that are only On or Off now use the same switch as the Pages tab (System
 
 ## 2026-12-15 — Brand pop-up: Add task / pencil per task
 In a brand box, each task row has a pencil that opens a pop-up with only that task (Edit Task); the button below is now "Add task" and opens only the add form (no list of other tasks). Saving closes the pop-up. Gaps in the Requirements / Details cards are tighter. The full task list pop-up still opens from the campaign grid. No migration.
+
+## 2026-12-15 — Task pop-ups: no status circle, Delete button, tighter brand header
+The round status circle is gone from task rows (brand box and task pop-up). The Edit Task pop-up has no X in its corner (Close stays at the bottom) and Delete is a button at the bottom left (asks first) instead of a trash icon on the row. The brand pop-up header has less space and a slightly bigger title (19px). No migration.

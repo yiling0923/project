@@ -1413,6 +1413,9 @@ class CampaignPage extends Component
             return;
         }
         $t->delete();
+        if (($this->f['mode'] ?? '') === 'edit') {
+            $this->closeModal();
+        }
         WorkLog::record($this->campaign, $this->me, 'Feature task removed', "{$fe->name} · {$t->name}");
         Notify::send([$t->created_by, $t->assignee_id], 'warn', "{$this->me->name} removed a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
         $this->afterChange();

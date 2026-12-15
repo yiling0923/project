@@ -29,15 +29,15 @@
     @elseif ($modal === 'ftasks' && ($fe = $c->features->firstWhere('id', (int) ($f['fid'] ?? 0))))
         @php $rid = (int) ($f['bid'] ?? 0); $rr = $rid ? $c->rollouts->firstWhere('id', $rid) : null; $ts = $rr ? $fe->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $rid)->values() : $fe->tasks; $mgT = $this->canManage() && $c->isLive(); $one = $f['mode'] ?? ''; if ($one === 'edit') { $ts = $ts->where('id', (int) ($f['eid'] ?? 0))->values(); } $opts = $mgT ? $this->featureTaskOptions() : collect(); @endphp
         <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
-            <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $one === 'add' ? 'Add Task' : ($one === 'edit' ? 'Edit Task' : 'Tasks') }} · {{ $fe->name }}@if ($rr) · {{ $rr->brand?->label() }}@endif</h3><div class="small muted">@if ($one){{ $c->name }}@else{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}@endif</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-            @if ($one !== 'add')<div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span></span><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
+            <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $one === 'add' ? 'Add Task' : ($one === 'edit' ? 'Edit Task' : 'Tasks') }} · {{ $fe->name }}@if ($rr) · {{ $rr->brand?->label() }}@endif</h3><div class="small muted">@if ($one){{ $c->name }}@else{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}@endif</div></div>@unless ($one)<x-ib icon="x" tip="Close" wire:click="closeModal" />@endunless</div>
+            @if ($one !== 'add')<div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
                 @php
                     $st = $t->st(); $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
                     $go = \App\Support\FeatureTaskFlow::canStart($t, $me); $sub = \App\Support\FeatureTaskFlow::canSubmit($t, $me); $rev = \App\Support\FeatureTaskFlow::canReview($t, $me, $mgT); $reo = \App\Support\FeatureTaskFlow::canReopen($t, $me, $mgT);
                     $ask = \App\Support\FeatureTaskFlow::canAskExtension($t, $me); $dex = \App\Support\FeatureTaskFlow::canDecideExtension($t, $me, $mgT); $flg = \App\Support\FeatureTaskFlow::canFlag($t, $me, $mgT); $clr = \App\Support\FeatureTaskFlow::canClearFlag($t, $me, $mgT);
                 @endphp
                 <div class="ftk-r {{ $t->isDone() ? 'done' : '' }}" wire:key="ft-{{ $t->id }}">
-                    <span class="ftk-st {{ $t->isDone() ? 'on' : '' }}" aria-hidden="true">@if ($t->isDone())<x-ic name="check" />@endif</span>
+                    
                     <div class="ftk-n"><div class="ftk-l"><b>{{ $t->name }}</b><span class="ftk-tag">{{ $t->rollout_id ? ($t->rollout?->brand?->label() ?? 'One brand') : 'All brands' }}</span></div>@if ($t->progress > 0 && ! $t->isDone())<span class="ftk-d">{{ (int) $t->progress }}% done</span>@endif @if ($t->isFlagged())<span class="ftk-d" style="color:var(--red)" data-tip="{{ $t->blocked_note }}">🚩 {{ $t->blocked_category }}</span>@endif @if ($t->hasExtension())<span class="ftk-d" style="color:var(--violet)" data-tip="{{ $t->ext_reason }}: {{ $t->ext_details }}">Asks for +{{ $t->ext_days }} {{ $t->ext_days === 1 ? 'day' : 'days' }} → {{ $t->ext_due->format('j M') }}</span>@endif@if ($t->description)<span class="ftk-d">{{ $t->description }}</span>@endif @if ($st === \App\Enums\TaskStatus::Rework && $t->return_note)<span class="ftk-d" data-tip="{{ $t->return_note }}">Returned: {{ $t->return_note }}</span>@endif
                         @if ($st === \App\Enums\TaskStatus::InReview && $t->submit_note)<span class="ftk-d" data-tip="{{ $t->submit_note }}">Delivered: {{ $t->submit_note }}</span>@foreach ((array) $t->submit_links as $lk)<a class="link xs" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#i', '', $lk), 48) }}</a>@endforeach @endif</div>
                     @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="ftk-wn">@if ($t->assignee)<span class="av sm" style="{{ $t->assignee->avatarStyle() }}">{{ $t->assignee->initials() }}</span><span class="ftk-wt">{{ $t->assignee->name }}</span>@else<span class="muted xs">Not assigned</span>@endif</span>@endif
@@ -52,7 +52,7 @@
                     @if ($flg)<x-ib icon="flag" tip="Flag" wire:click="askFeatureReason({{ $t->id }}, 'flag')" />@endif @if ($clr)<x-ib icon="flag-off" tip="Problem solved" tone="ok" wire:click="clearFeatureFlag({{ $t->id }})" />@endif
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
                     @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
-                    @if ($mgT)<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
+                    @if ($mgT && $one !== 'edit')<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                     </span>
                 </div>
                 @if (($f['rid'] ?? 0) === $t->id)
@@ -81,7 +81,7 @@
                 </div>
             @endif
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
-            <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button>@if ($mgT)<button type="submit" class="btn" wire:loading.attr="disabled">@if (! empty($f['eid']))<x-ic name="check" />Save @else<x-ic name="plus" />Add @endif</button>@endif</div>
+            <div class="modal-f">@if ($one === 'edit' && $mgT && ! empty($f['eid']))<button type="button" class="btn danger-o" style="margin-right:auto" wire:click="deleteFeatureTask({{ (int) $f['eid'] }})" wire:confirm="Remove this task?"><x-ic name="trash-2" />Delete</button>@endif<button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Close</button>@if ($mgT)<button type="submit" class="btn" wire:loading.attr="disabled">@if (! empty($f['eid']))<x-ic name="check" />Save @else<x-ic name="plus" />Add @endif</button>@endif</div>
         </{{ $mgT ? 'form' : 'div' }}>
     @elseif ($modal === 'history' && $r)
         @php $V = $r->requirements->values(); @endphp
