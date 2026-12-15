@@ -803,3 +803,6 @@ Person rows 1, 3, 5 … in the Time Report table have a light tint; rows 2, 4, 6
 
 ## 2026-12-15 — Time Report: tint stays when a row is opened
 A tinted person row keeps its colour when opened; the detail panel below it is plain white. CSS only; no migration.
+
+## 2026-12-15 — Task view: order toggle, flush lists, slimmer flag badge
+In the task pop-up, Progress updates and History each have a small "Newest first / Oldest first" toggle with an up/down arrow. The two lists no longer have the indented left line, so dates line up with the cards above. The red Flagged badge has less padding and spacing. No migration.

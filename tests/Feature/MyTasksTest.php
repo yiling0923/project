@@ -209,7 +209,7 @@ class MyTasksTest extends TestCase
         // View task: History is behind a switch that starts off
         $html = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'view', $t->id)->html();
         $this->assertStringContainsString('aria-label="Show history"', $html);
-        $this->assertMatchesRegularExpression('/<ol x-show="open" style="display:none/', $html);
+        $this->assertMatchesRegularExpression('/<div x-show="open" style="display:none/', $html);
 
         // Back = one level up (2026-11-24): a project page goes to Projects & Campaigns; menu pages have no Back
         $this->get(route('project', $t->project))->assertSee('class="icon-btn bd back-btn" href="'.route('work').'"', false);

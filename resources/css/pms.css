@@ -2991,3 +2991,14 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tbl.trt tr.trp.zb:hover{background:#dbe6f8}
 .tbl.trt tr.trp.zb:hover td{background:#dbe6f8}
 .tbl.trt tr.trd>td{background:#fff}
+
+/* Task view (2026-12-15): order toggle for Progress updates / History, flush-left lists, slimmer flag badge */
+.tv-lh{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tv-ord{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;color:#6b7c99;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;padding:2px 4px;border-radius:6px}
+.tv-ord:hover{background:var(--blue-xl);color:var(--blue)}
+.tv-ord>span{display:inline-flex;align-items:center}
+.tv-ord svg.lucide{width:13px;height:13px}
+.tv-l ol.rev{flex-direction:column-reverse}
+.tv-l li{border-left:0;padding-left:0}
+.tv .note.bad{padding:6px 10px;gap:7px;font-size:12.5px;line-height:1.4;align-items:flex-start}
+.tv .note.bad svg.lucide{width:14px;height:14px;margin-top:1px;flex:none}

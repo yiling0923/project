@@ -71,15 +71,16 @@
                     @if ($t->isFlagged())
                         <div class="note bad"><x-ic name="flag" /><span>Flagged on {{ $t->blocked_since?->format('d/m/y') }} by {{ $t->blocker?->name }}: {{ $t->blocked_category }}. {{ $t->blocked_note }}</span></div>
                     @endif
-                    <div class="tv-l"><span class="k">Progress updates</span>
+                    <div class="tv-l" x-data="{ old: false }"><div class="tv-lh"><span class="k">Progress updates</span>@if ($t->updates->count() > 1)<button type="button" class="tv-ord" x-on:click="old = !old" :aria-label="old ? 'Oldest first' : 'Newest first'"><span x-text="old ? 'Oldest first' : 'Newest first'"></span><span x-show="!old"><x-ic name="arrow-down" /></span><span x-show="old" style="display:none"><x-ic name="arrow-up" /></span></button>@endif</div>
                         @if ($t->updates->count())
-                            <ol>@foreach ($t->updates as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
+                            <ol :class="old ? 'rev' : ''">@foreach ($t->updates as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
                         @else<div class="small muted">No updates yet.</div>@endif
                     </div>
                     @if ($t->logs->count())
                         {{-- History is a drop-down, closed by default (user 2026-11-24) --}}
                         <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $t->logs->count()) }})</span><x-ic name="chevron-down" /></button>
-                            <ol x-show="open" style="display:none;margin-top:8px">@foreach ($t->logs->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $h->action }} · {{ $h->detail }}@if ($h->reason)<q>{{ $h->reason }}</q>@endif</div></li>@endforeach</ol></div>
+                            <div x-show="open" style="display:none;margin-top:6px" x-data="{ old: false }"><div class="tv-lh" style="justify-content:flex-end"><button type="button" class="tv-ord" x-on:click="old = !old" :aria-label="old ? 'Oldest first' : 'Newest first'"><span x-text="old ? 'Oldest first' : 'Newest first'"></span><span x-show="!old"><x-ic name="arrow-down" /></span><span x-show="old" style="display:none"><x-ic name="arrow-up" /></span></button></div>
+                            <ol :class="old ? 'rev' : ''">@foreach ($t->logs->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $h->action }} · {{ $h->detail }}@if ($h->reason)<q>{{ $h->reason }}</q>@endif</div></li>@endforeach</ol></div></div>
                     @endif
                 </div>
                 @break
