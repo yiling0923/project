@@ -881,3 +881,6 @@ The type badge (System, Work, Client, Employee, Group, Sign-in, Export, Other) n
 
 ## 2026-12-15 — Access Roles badges smaller
 The Always / All / Dept / Own / Off badges use a smaller word (10.5px, was 12px) and a slimmer pill. The blue frame on some cells is by design: it marks a cell that differs from the default (see the hint on Show Only Changes). No migration.
+
+## 2026-12-15 — Access Roles: no frame on changed cells
+The blue frame around cells that differ from the default is removed. Show Only Changes and Reset To Default still work; the hint on Show Only Changes now says what it does. No migration.

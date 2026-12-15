@@ -2710,7 +2710,7 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ar-rh b{font-size:10.5px;font-weight:700;letter-spacing:.05em}
 .ar-rh small{font-size:10.5px;font-weight:600;color:var(--blue);text-transform:none;letter-spacing:0}
 .tbl.ar th.hl,.tbl.ar td.hl{background:#f0f6ff}
-.tbl.ar td.chg{box-shadow:inset 0 0 0 1.5px #8fb4ee;border-radius:8px}
+.tbl.ar td.chg{box-shadow:none}   /* 2026-12-15: no frame on changed cells (owner chose A); Show Only Changes still filters */
 .tbl.ar td{padding-top:6px;padding-bottom:6px}
 .ar-none{text-align:center;color:var(--muted);padding:22px!important}
 .ar-legend{display:flex;flex-wrap:wrap;gap:6px 18px;padding:9px 16px;border-top:1px solid var(--line2);color:var(--muted);font-size:11.5px;align-items:center}

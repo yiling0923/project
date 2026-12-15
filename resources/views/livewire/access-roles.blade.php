@@ -62,7 +62,7 @@
     <section class="card ar-main">
         <div class="ar-tools">
             <div class="search"><x-ic name="search" /><input type="search" placeholder="Search page or action" wire:model.live.debounce.250ms="q" aria-label="Search page or action"></div>
-            <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}" data-tip="A blue frame marks a cell that differs from the default"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
+            <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}" data-tip="Show only the rows that differ from the default"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>
             @if ($edit)<button type="button" class="btn sm sec" wire:click="askReset('{{ $tab }}')"><x-ic name="rotate-ccw" />Reset to default</button>@endif
         </div>
         <div class="scroll mcards"><table class="tbl ar mcards"><thead><tr><th>@if ($tab === 'pages'){{ 'Page' }}@else<span data-tip="Dept = their own department · Own = their own tasks only">Action <x-ic name="info" /></span>@endif</th>
