@@ -821,3 +821,6 @@ The arrowhead is back on the timeline line (top = newest first, bottom = oldest 
 
 ## 2026-12-15 — Timeline dots centred on the line
 Dots in the task view timeline are now centred on the line, with room above the first dot for the arrow head. CSS only; no migration.
+
+## 2026-12-15 — Task view: Newest / Oldest toggle removed
+The Newest first / Oldest first buttons above Progress updates and History are gone; both lists always show newest first (arrow head at the top). No migration.
