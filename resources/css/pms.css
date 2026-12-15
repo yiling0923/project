@@ -3097,3 +3097,7 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .ftk.one .ftk-add textarea.input{height:auto;min-height:52px;padding:6px 10px;line-height:1.4}
 .ftk.one .modal-f{margin-top:2px}
 .ftk.one .modal-f .btn{height:32px;padding:0 14px;font-size:12.5px;font-weight:500}
+
+/* Single-task pop-ups: icon, summary, labels, fields and Delete all start on the pop-up's own left padding line */
+form.modal.ftk.one>.ftk-add{margin:0;padding:0}
+form.modal.ftk.one>.ftk-add>*{margin-left:0}

@@ -842,3 +842,6 @@ The round status circle is gone from task rows (brand box and task pop-up). The 
 
 ## 2026-12-15 — Edit Task / Add Task pop-up tidied
 The single-task pop-ups are narrower (600px). The task shows as one slim summary line (name, brand tag, status, actions) instead of a table, because the form below already has who and due date. Form fields and footer buttons use the smaller sizes. No migration.
+
+## 2026-12-15 — Edit Task pop-up: one left line
+The icon, summary line, labels, fields and Delete button now start on the same left edge (the fields were 4px left of the rest). CSS only; no migration.
