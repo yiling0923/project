@@ -3412,3 +3412,57 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .btn.sec:hover,.btn.sec.on:hover{border-color:var(--line-h)}
 .btn.danger-o:hover{border-color:#e08b8b}
 .icon-btn:hover{background:var(--blue-xl);color:var(--text)}
+/* My Profile (People mockup, owner 2026-12-15): one wide Employment card, Account and Security as a row of 3 cards */
+.pf-head{padding:24px 28px;margin-bottom:28px}
+.pf-who{flex:1;min-width:0}
+.pf-chips{margin-top:8px}
+.pf-pw{flex:none;align-self:flex-start}
+.pf-split{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:28px;align-items:start}   /* 60 / 40 (owner 2026-12-08, option 2) */
+.pf-main{display:flex;flex-direction:column;gap:28px;min-width:0}
+.pf-acc .pf-card{border-color:#cfe1ff}   /* Account and Security: a light blue edge, it matters */
+.pf-col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.pf-colh{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 -4px 4px}
+.pf-colh svg.lucide{width:15px;height:15px}
+.pf-split .pf-card{padding:22px 26px;gap:16px}
+.pf-ch{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700;padding-bottom:14px;border-bottom:1px solid var(--line2)}
+.pf-ch svg.lucide{width:18px;height:18px;color:var(--blue)}
+.pf-ch>.btn{flex:none}
+.pf-sub{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-top:6px}
+.pf-sub svg.lucide{width:16px;height:16px;color:var(--blue)}
+/* fields: label above value, two to a row */
+.pf-f{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:0}
+.pf-f>div{min-width:0}
+.pf-f>.w{grid-column:1 / -1}
+.pf-f dt{font-size:12.5px;color:var(--muted);margin-bottom:3px;display:flex;align-items:center;gap:4px}
+.pf-f dt svg.lucide{width:12px;height:12px}
+.pf-f dd{margin:0;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+.pf-li{font-size:14px;padding:12px 0;border-top:1px dashed var(--line2)}
+.pf-ch+.pf-li,.pf-sub+.pf-li{border-top:0;padding-top:0}
+.pf-li>.muted{display:block;font-size:12.5px;margin-top:3px}
+.pf-li small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.pf-lock{display:flex;align-items:center;gap:6px;margin:0}
+.pf-lock svg.lucide{width:13px;height:13px}
+.pf-det .ee-foot{margin-top:4px}
+.pf-form{display:flex;flex-direction:column;gap:14px;border-top:1px solid var(--line2);padding-top:18px}   /* About Me: the boxes under the HR details (owner 2026-12-08) */
+@media (max-width:1000px){.pf-split{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px){.pf-top{flex-wrap:wrap}.pf-pw{width:100%;justify-content:center}.pf-head,.pf-split .pf-card{padding:18px}.pf-f{grid-template-columns:minmax(0,1fr)}}
+.pf-split{grid-template-columns:minmax(0,1fr);gap:14px}
+.pf-main{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.pf-split .pf-card{padding:12px 16px;gap:10px}
+.pf-split .pf-main .pf-f{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px}
+.pf-split .pf-main .pf-f>.w{grid-column:auto}
+.pf-split .pf-acc .pf-f{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+.pf-f dt{margin-bottom:1px;font-size:12px}.pf-f dd{font-size:13.5px}
+.pf-merged{align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line2)}
+.pf-merged .pf-pw{margin-left:auto}
+.pf-av{width:44px;height:44px;font-size:15px}
+.pf-who h2{font-size:18px;margin:0}
+.pf-ch{padding-bottom:8px;font-size:14px}
+.pf-acc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+.pf-acc .pf-colh{grid-column:1 / -1;margin:0}
+.pf-acc .pf-card{gap:10px;padding:16px 20px 18px;margin:0}
+.pf-acc .pf-ch{padding-bottom:10px}
+.pf-acc .pf-card p{margin:0}
+.pf-lock{font-size:12px}
+@media (max-width:1100px){.pf-acc{grid-template-columns:minmax(0,1fr)}.pf-split .pf-main .pf-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.pf-split .pf-main .pf-f{grid-template-columns:minmax(0,1fr)}.pf-merged{flex-wrap:wrap}.pf-merged .pf-pw{margin-left:0;width:100%;justify-content:center}}

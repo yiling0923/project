@@ -520,7 +520,7 @@ class LoginSystemTest extends TestCase
         \App\Models\SystemSetting::put('two_factor_enabled', true);   // System Admin turned 2FA on (Global Settings)
         $gary = $this->user('gary');
         $this->actingAs($gary)->withSession(['auth.password_confirmed_at' => time()]);
-        $this->get(route('profile.edit'))->assertOk()->assertSee('Turn on two-factor authentication')->assertSee('Remembered devices');
+        $this->get(route('profile.edit'))->assertOk()->assertSee('Turn on two-factor authentication')->assertSee('Signed-in Devices');
 
         $this->post('/user/two-factor-authentication')->assertRedirect();
         $gary->refresh();

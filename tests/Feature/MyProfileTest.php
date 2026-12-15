@@ -33,13 +33,13 @@ class MyProfileTest extends TestCase
     {
         $u = $this->user('gan.siong.yi');
         $this->actingAs($u)->get(route('profile.edit'))->assertOk()
-            ->assertSee('My profile')->assertSee($u->name)
-            ->assertSee('Job')->assertSee($u->employee->staff_no)->assertSee($u->employee->position)
-            ->assertSee('Only HR (System Admin, C-Level, General Manager) can change these details.')
+            ->assertSee('My Profile')->assertSee($u->name)
+            ->assertSee('Employee No')->assertSee('Display Name (Nickname)')->assertSee('Account and Security')->assertSee($u->employee->staff_no)->assertSee($u->employee->position)
+            ->assertSee('Only HR can change these.')
             ->assertSee('Sign-in')->assertSee($u->username)->assertSee($u->role->name)
             ->assertDontSee("Livewire.dispatch('open-change-password')", false)   // no Change password in the page head (user 2026-11-24)
-            ->assertSee('wire:click="openPassword"', false)                       // only the one in the Sign-in card
-            ->assertSee('Remembered devices')->assertDontSee('Recent sign-ins')   // not shown on My profile (owner, 2026-11-22)
+            ->assertSee('wire:click="openPassword"', false)                       // the Change Password button in the top card
+            ->assertSee('Signed-in Devices')->assertDontSee('Recent sign-ins')   // not shown on My profile (owner, 2026-11-22)
             ->assertDontSee('wire:model="name"', false)->assertDontSee('wire:model="email"', false)   // only HR changes these (mock)
             ->assertDontSee('Delete account');
     }

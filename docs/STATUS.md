@@ -917,3 +917,6 @@ Third page of the People mockup. One board instead of the two tabs: bar with the
 
 ## 2026-12-15 — Buttons and hovers use the theme colours
 Owner: the buttons and their hover colours were not consistent. The CSS had 19 hover rules with their own hard-coded light blues (#f4f9ff, #eef5ff, #f9fbff, #f0f6ff, #f7fbff, #f6f9fe …), three border blues and separate dark red / green hovers. They now use the theme tokens: `--blue-xl` for every light hover, `--line-h` for hover borders, `--red-d` and `--green-d` for the dark danger / success hovers; the Success button (`.btn.ok`) uses the theme green. Button sets: primary blue → blue-d, secondary white → blue-xl with a blue border, danger red → red-d, outline danger → red-bg, icon buttons → blue-xl. No migration.
+
+## 2026-12-15 — My Profile follows the People mockup
+Last page of the People mockup. One wide Employment card (avatar, name, chips, Change Password, 12 fields four to a row incl. Display Name and Team) and a row of three Account and Security cards (Sign-in, Two-factor authentication, Signed-in Devices); see ui-standards #46. CSS from the mock added at the end of pms.css; the page title is "My Profile". No migration. Tests: only the 4 known date-dependent failures.

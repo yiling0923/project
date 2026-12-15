@@ -432,6 +432,6 @@ class MyProfile extends Component
                 'back' => route($home[0]),   // opened from the user menu, not the sidebar: Back goes home
                 // no "Change password" in the page head: the Sign-in card has it (user 2026-11-24)
             ])
-            ->title('My profile');
+            ->title('My Profile');
     }
 }

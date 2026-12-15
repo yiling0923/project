@@ -20,56 +20,57 @@
         <div class="alert warn" style="margin-bottom:16px" role="alert"><x-ic name="shield-alert" /><div><b>Your role must use two-factor authentication.</b> Press <b>Turn on two-factor authentication</b> below, scan the code with an authenticator app on your phone (for example Google Authenticator) and type the 6-digit code. Then you can use the system.</div></div>
     @endif
 
-    <div class="pf-wrap">
-        {{-- mock card 1: who you are + Job (read only) --}}
-        <section class="card pad pf-card">
-            <div class="pf-top"><span class="av pf-av" style="{{ $me->avatarStyle() }}">{{ $me->initials() }}</span><div><h2>{{ $me->name }}</h2><div class="small muted">{{ $me->posLine() }}</div>
-                @if (! $client && ($e?->status || $me->teamMember?->team))
-                    <div class="wc" style="margin-top:6px">@if ($e?->status)<span class="chip sm {{ \App\Models\Employee::STATUS_TONE[$e->status] ?? 'c-gray' }}">{{ $e->status }}</span>@endif @if ($me->teamMember?->team)<span class="chip sm c-sky"><x-ic name="users-round" />{{ $me->teamMember->team->name }}</span>@endif</div>
-                @endif
-            </div></div>
+    <div class="pf-split">
+        <div class="pf-main"><div class="pf-col">
             @if ($client)
-                <div class="sec-h"><x-ic name="briefcase" />Company</div>
-                <dl class="dl pf-dl">
-                    <dt>Company</dt><dd>{{ $dash($me->clientContact?->client?->name) }}</dd>
-                    <dt>Position</dt><dd>{{ $dash($me->clientContact?->title) }}</dd>
-                </dl>
-                <p class="xs muted"><x-ic name="lock" /> Only your account manager can change these details. Ask them if something is wrong.</p>
+                <section class="card pf-head"><div class="pf-top"><span class="av pf-av" style="{{ $me->avatarStyle() }}">{{ $me->initials() }}</span>
+                    <div class="pf-who"><h2>{{ $me->name }}</h2><div class="small muted">{{ $me->posLine() }}</div></div>
+                    <button type="button" class="btn sec pf-pw" wire:click="openPassword"><x-ic name="key-round" />Change Password</button></div></section>
+                <div class="pf-colh"><x-ic name="briefcase" />Company</div>
+                <section class="card pf-card"><dl class="pf-f">
+                    <div><dt>Company</dt><dd>{{ $dash($me->clientContact?->client?->name) }}</dd></div>
+                    <div><dt>Position</dt><dd>{{ $dash($me->clientContact?->title) }}</dd></div></dl>
+                    <p class="xs muted pf-lock"><x-ic name="lock" />Only your account manager can change these details. Ask them if something is wrong.</p></section>
             @else
-                <div class="sec-h"><x-ic name="briefcase" />Job</div>
-                <dl class="dl pf-dl">
-                    <dt>Staff no.</dt><dd>{{ $dash($e?->staff_no) }}</dd>
-                    <dt>Position</dt><dd>{{ $dash($e?->position) }}</dd>
-                    <dt>Designation</dt><dd>{{ $dash($e?->is_partner ? 'Partner' : (User::levels()[$e?->level] ?? null)) }}</dd>
-                    <dt>Department</dt><dd>{{ $dash($e?->is_partner ? $e?->company : $e?->department?->name) }}</dd>
-                    <dt>Reports to</dt><dd>{{ $dash($e?->reportsTo?->name) }}</dd>
-                    <dt>Employment type</dt><dd>{{ $dash($e?->employment_type) }}</dd>
-                    <dt>Started</dt><dd>{{ $dash($e?->joined_on?->format('d/m/y')) }}</dd>
-                </dl>
-                <p class="xs muted"><x-ic name="lock" /> Only HR (System Admin, C-Level, General Manager) can change these details. Ask them if something is wrong.</p>
+                @php $years = $e?->joined_on ? number_format(max(0, $e->joined_on->diffInDays(today())) / 365.25, 1).' yrs' : null; @endphp
+                <section class="card pf-card"><div class="pf-top pf-merged"><span class="av pf-av" style="{{ $me->avatarStyle() }}">{{ $me->initials() }}</span>
+                    <div class="pf-who"><h2>{{ $me->name }}</h2>
+                        @if ($e?->status || $e?->level || $me->teamMember?->is_lead)
+                            <div class="wc pf-chips">@if ($e?->status)<span class="chip sm {{ \App\Models\Employee::STATUS_TONE[$e->status] ?? 'c-gray' }}">{{ $e->status }}</span>@endif @if ($e?->level)<span class="chip sm c-sky">{{ User::levels()[$e->level] ?? $e->level }}</span>@endif @if ($me->teamMember?->is_lead)<span class="chip sm c-amber"><x-ic name="crown" />Team Lead</span>@endif</div>
+                        @endif</div>
+                    <button type="button" class="btn sec pf-pw" wire:click="openPassword"><x-ic name="key-round" />Change Password</button></div>
+                    <dl class="pf-f">
+                        <div><dt>Employee No</dt><dd>{{ $dash($e?->staff_no) }}</dd></div>
+                        <div><dt>Full Name</dt><dd>{{ $me->name }}</dd></div>
+                        <div><dt>Display Name (Nickname)</dt><dd>{{ $dash($e?->display_name) }}</dd></div>
+                        <div><dt>Username (Login)</dt><dd>{{ $me->username }}</dd></div>
+                        <div class="w"><dt>Work Email</dt><dd>{{ $dash($me->email) }}</dd></div>
+                        <div><dt>Position Title</dt><dd>{{ $dash($e?->position) }}</dd></div>
+                        <div><dt>Designation</dt><dd>{{ $dash($e?->is_partner ? 'Partner' : (User::levels()[$e?->level] ?? null)) }}</dd></div>
+                        <div><dt>Department</dt><dd>{{ $dash($e?->is_partner ? $e?->company : $e?->department?->name) }}</dd></div>
+                        <div><dt>Team</dt><dd>{{ $dash($me->teamMember?->team?->name) }}</dd></div>
+                        <div><dt>Reports To</dt><dd>{{ $dash($e?->reportsTo?->name) }}</dd></div>
+                        <div><dt>Status</dt><dd>{{ $dash($e?->status) }}</dd></div>
+                        <div><dt>Employment Start Date</dt><dd>{{ $dash($e?->joined_on?->format('d/m/y')) }}@if ($years) <span class="muted">· {{ $years }}</span>@endif</dd></div>
+                    </dl>
+                    <p class="xs muted pf-lock"><x-ic name="lock" />Only HR can change these.</p></section>
             @endif
-        </section>
+        </div></div>
 
-        {{-- mock card 2: Sign-in --}}
-        <section class="card pad pf-card">
-            <div class="sec-h" style="border-top:0;padding-top:0"><x-ic name="key-round" />Sign-in</div>
-            <dl class="dl pf-dl">
-                <dt>Username</dt><dd><b>{{ $me->username }}</b></dd>
-                <dt>Work email</dt><dd>{{ $dash($me->email) }}</dd>
-                <dt>Access role</dt><dd>{{ $dash($me->role?->name) }}</dd>
-                <dt>Last sign-in</dt><dd>{{ $me->last_login_at ? $me->last_login_at->format('d/m/y H:i') : '—' }}</dd>
-                <dt>Password</dt><dd>{{ $me->password_changed_at ? 'changed '.$me->password_changed_at->format('d/m/y') : ($me->must_change_password ? 'Set by someone else' : '—') }}</dd>
-            </dl>
-            <div><button type="button" class="btn" wire:click="openPassword"><x-ic name="key-round" />Change password</button></div>
-            <p class="xs muted">{{ \App\Models\SystemSetting::passwordRule() }} Every change is saved to the Audit log.</p>
-        </section>
-    </div>
-
-    <div class="pf-wrap">
-        {{-- not in the mock: Two-factor authentication --}}
-        <section class="card pad pf-card" id="security">
-            <div class="sec-h" style="border-top:0;padding-top:0"><x-ic name="shield-check" />Two-factor authentication</div>
-            @if (! $this->canManageTwoFactor)
+        <aside class="pf-col pf-acc">
+            <div class="pf-colh"><x-ic name="shield-check" />Account and Security</div>
+            <section class="card pf-card"><div class="pf-ch"><x-ic name="key-round" />Sign-in</div><dl class="pf-f">
+                @if ($client)
+                    <div><dt>Username</dt><dd><b>{{ $me->username }}</b></dd></div>
+                @endif
+                <div><dt>Access Role</dt><dd>{{ $dash($me->role?->name) }}</dd></div>
+                @if ($client)
+                    <div class="w"><dt>Company Email</dt><dd>{{ $dash($me->email) }}</dd></div>
+                @endif
+                <div><dt>Last Sign-in</dt><dd>{{ $me->last_login_at ? $me->last_login_at->format('d/m/y H:i') : '—' }}</dd></div>
+            </dl></section>
+            <section class="card pf-card" id="security"><div class="pf-ch"><x-ic name="shield-check" />Two-factor authentication</div>
+@if (! $this->canManageTwoFactor)
                 <p class="small muted">Two-factor authentication is switched off for everyone (System › Global Settings).</p>
             @elseif ($me->hasEnabledTwoFactorAuthentication())
                 <div class="wc" style="margin:0"><span class="chip c-green"><x-ic name="check" />On</span>@if ($me->two_factor_confirmed_at)<span class="small muted" style="align-self:center">since {{ \Illuminate\Support\Carbon::parse($me->two_factor_confirmed_at)->format('d/m/y') }}</span>@endif</div>
@@ -88,12 +89,9 @@
                 <p class="small muted">Sign-in also asks for a 6-digit code from an authenticator app on your phone (for example Google Authenticator), so a stolen password alone is not enough.</p>
                 <div><button type="button" class="btn" wire:click="startSetup"><x-ic name="shield-check" />Turn on two-factor authentication</button></div>
             @endif
-        </section>
-
-        {{-- not in the mock: Remember me devices (each one can be signed out; all expire after 30 days) --}}
-        <section class="card pad pf-card">
-            <div class="sec-h" style="border-top:0;padding-top:0"><x-ic name="monitor-smartphone" />Remembered devices</div>
-            <p class="small muted">Browsers where you ticked "Remember me". They stay signed in for up to 30 days.</p>
+            </section>
+            <section class="card pf-card"><div class="pf-ch"><x-ic name="monitor-smartphone" />Signed-in Devices</div>
+<p class="small muted">Browsers that stay signed in (Remember me), up to 30 days.</p>
             <div class="dl-list">
                 @forelse ($this->devices as $d)
                     <div class="dl-i" wire:key="dev-{{ $d->id }}">
@@ -104,8 +102,9 @@
                     <p class="small muted">No remembered devices.</p>
                 @endforelse
             </div>
-            <div><button type="button" class="btn sec" wire:click="signOutOtherDevices"><x-ic name="log-out" />Sign out of all other devices</button></div>
-        </section>
+            <div><button type="button" class="btn sec" wire:click="signOutOtherDevices"><x-ic name="log-out" />Sign Out Of All Other Devices</button></div>
+            </section>
+        </aside>
     </div>
 
     {{-- ================= popups (mock openForm / confirmBox), centred ================= --}}
