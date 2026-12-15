@@ -48,13 +48,11 @@
     $hl = fn ($k) => $this->focus === $k ? ' hl' : '';
 @endphp
 <div>
+<nav class="ptabs" role="tablist" aria-label="Access Roles" style="margin-bottom:16px">
+        <button type="button" role="tab" aria-selected="{{ $tab === 'pages' ? 'true' : 'false' }}" class="ptab {{ $tab === 'pages' ? 'on' : '' }}" wire:click="$set('tab', 'pages')"><x-ic name="layout-grid" />Pages <span class="n">{{ $nPages }}</span></button>
+        <button type="button" role="tab" aria-selected="{{ $tab === 'actions' ? 'true' : 'false' }}" class="ptab {{ $tab === 'actions' ? 'on' : '' }}" wire:click="$set('tab', 'actions')"><x-ic name="mouse-pointer-click" />Actions <span class="n">{{ $nActs }}</span></button>
+    </nav>
     <section class="card ar-main">
-        <div class="ar-bar">
-            <div class="tabs">
-                <button type="button" class="tab {{ $tab === 'pages' ? 'on' : '' }}" wire:click="$set('tab', 'pages')">Pages <span class="n">{{ $nPages }}</span></button>
-                <button type="button" class="tab {{ $tab === 'actions' ? 'on' : '' }}" wire:click="$set('tab', 'actions')">Actions <span class="n">{{ $nActs }}</span></button>
-            </div>
-        </div>
         <div class="ar-tools">
             <div class="search"><x-ic name="search" /><input type="search" placeholder="Search page or action" wire:model.live.debounce.250ms="q" aria-label="Search page or action"></div>
             <label class="btn sm sec ar-chg {{ $this->changed ? 'on' : '' }}" data-tip="A blue frame marks a cell that differs from the default"><input type="checkbox" class="cb" wire:model.live="changed">Show only changes</label>

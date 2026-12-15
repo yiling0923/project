@@ -2842,3 +2842,6 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .au-it .chip{flex:none}
 .au-it .small{overflow:hidden;text-overflow:ellipsis;max-width:320px}
 @media(min-width:761px){.au-it{min-width:230px}}
+
+/* Owner 2026-12-15: every page with tabs uses the Global Settings pill bar (Templates, Access Roles); the old underline tabs are gone from them */
+.ar-main .ar-tools{border-top:0}
