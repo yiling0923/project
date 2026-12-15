@@ -777,3 +777,7 @@ DB_PASSWORD=
 ## 2026-12-15 — Project and Campaign pages: team option C, Requirements under Prerequisites
 - Project team card (option C): the manager(s) in a highlighted block, then PIC / Designers / Members as quiet lines.
 - Overview tab: Prerequisites with Requirements under it on the left; on the right, Staging And Live Links (project) or Going Live Soon (campaign). CSS `.pv-split`, `.pv-left`, `.pt-lead`. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Project / New Campaign: line + arrow between steps, tighter body
+- The step cards are joined by a line with an arrow head (green after a finished step, grey otherwise); the gap between cards is 16px.
+- Less space between the section title, its note, the People & Roles summary box (7px padding) and the people list (6px gaps). CSS only. No migration. Run `npm run build`, then Ctrl+F5.

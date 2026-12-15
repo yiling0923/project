@@ -2914,3 +2914,23 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .pv-two.pv-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
 .pv-left{display:flex;flex-direction:column;gap:12px;min-width:0}
 @media(max-width:900px){.pv-two.pv-split{grid-template-columns:1fr}}
+
+/* Owner 2026-12-15: the step cards are joined by a line with an arrow head; the pop-up body is tighter (title → note → box → list) */
+.np-steps,.np-steps.wz6{gap:16px}
+.np-steps li+li::before{left:-16px;top:50%;width:16px;height:2px;border:0;background:#aebfdc;transform:translateY(-50%)}
+.np-steps li+li::after{content:"";position:absolute;left:-8px;top:50%;width:6px;height:6px;border-top:2px solid #aebfdc;border-right:2px solid #aebfdc;transform:translateY(-50%) rotate(45deg)}
+.np-steps li.done+li::before{background:#12a594}
+.np-steps li.done+li::after{border-color:#12a594}
+.np-steps li.now::before{border:0;background:#12a594}
+.np-steps li.now::after{border-color:#12a594}
+.np-steps li.now+li::before{background:#aebfdc}
+.np-steps li.now+li::after{border-color:#aebfdc}
+.np-steps li:first-child::before,.np-steps li:first-child::after{display:none}
+.np-steps.wz6 li{padding:6px 7px}
+.modal.xl .np-body{gap:6px}
+.modal .np-body>.sec-h{padding-top:6px}
+.modal .np-body>.sec-h+p,.modal .np-body>.sec-h+.xs,.modal .np-body>.sec-h+.small{margin-top:-2px!important}
+.rp{gap:6px}
+.rp-sum{padding:7px 12px;gap:8px}
+.rp-sum .rp-chips{margin-top:2px}
+.rp-sum>div>.xs{font-size:11px}
