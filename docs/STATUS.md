@@ -911,3 +911,9 @@ Owner feedback with screenshots. (1) By Team: department arrow, team arrows, hea
 
 ## 2026-12-15 — Pop-up chips readable, Password row tidied
 Owner: grey and sky chips in the Employees pop-ups were too pale (darker text and background now); in Add / Edit Employee the Generate and Copy buttons crowded the footer, so they are now small links on the Password label line and the input has the full width; footer has more space above it. No migration.
+
+## 2026-12-15 — Organization Chart follows the People mockup
+Third page of the People mockup. One board instead of the two tabs: bar with the Team Lead note and head count, zoom (Fit / Reset View, drag, wheel), Download PNG / JPG / PDF; CEO → GM at the top; one card per department with the Head of Department row, people in no team, then each team; the chart picks the column count that fits (`fitOrg`, `resetOrg` in pms.js). The Reporting Lines tree and its legend are removed (ui-standards #45). The Head of Department row uses Departments › Head. No migration. Tests: only the 4 known date-dependent failures; the chart test was rewritten.
+
+## 2026-12-15 — Buttons and hovers use the theme colours
+Owner: the buttons and their hover colours were not consistent. The CSS had 19 hover rules with their own hard-coded light blues (#f4f9ff, #eef5ff, #f9fbff, #f0f6ff, #f7fbff, #f6f9fe …), three border blues and separate dark red / green hovers. They now use the theme tokens: `--blue-xl` for every light hover, `--line-h` for hover borders, `--red-d` and `--green-d` for the dark danger / success hovers; the Success button (`.btn.ok`) uses the theme green. Button sets: primary blue → blue-d, secondary white → blue-xl with a blue border, danger red → red-d, outline danger → red-bg, icon buttons → blue-xl. No migration.

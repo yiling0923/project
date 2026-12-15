@@ -234,17 +234,27 @@ addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
    Zoom, fit to width, drag to move, mouse wheel to zoom. Export PNG / JPG / PDF: the libraries load only when Export is pressed. */
 window.OC = window.OC || { zoom: 1 };
 window.fitOrg = () => {
-    const el = document.getElementById('tree'), box = document.getElementById('org-scroll');
+    const el = document.getElementById('oc-fit'), box = document.getElementById('oc-view');
     if (!el || !box) return;
+    box.style.height = Math.max(320, innerHeight - (box.getBoundingClientRect().top + scrollY) - 24) + 'px';
     el.style.zoom = 1;
-    const w = el.scrollWidth, cw = box.clientWidth, fit = cw > 200 && w > cw - 40 ? (cw - 40) / w : 1;
-    el.style.zoom = (fit * OC.zoom).toFixed(3);
+    const cw = box.clientWidth, ch = box.clientHeight;
+    let best = { s: 0, n: 4 };
+    for (let n = 1; n <= 10; n++) {   // the number of columns that makes the whole chart fit best
+        el.style.setProperty('--cols', n);
+        const s = Math.min(cw / el.scrollWidth, ch / el.scrollHeight);
+        if (s > best.s + .001) best = { s, n };
+    }
+    el.style.setProperty('--cols', best.n);
+    el.style.zoom = (Math.min(1, best.s) * OC.zoom).toFixed(3);
+    box.classList.toggle('zoomed', OC.zoom > 1);
     const zl = document.getElementById('oc-zl'); if (zl) zl.textContent = OC.zoom === 1 ? 'Fit' : Math.round(OC.zoom * 100) + '%';
 };
-window.zoomOrg = d => { OC.zoom = Math.min(2.5, Math.max(.4, +(OC.zoom + d).toFixed(2))); fitOrg(); };
-addEventListener('resize', () => { if (document.getElementById('tree')) fitOrg(); });
+window.zoomOrg = d => { OC.zoom = Math.min(3, Math.max(.5, +(OC.zoom + d).toFixed(2))); fitOrg(); };
+window.resetOrg = () => { OC.zoom = 1; fitOrg(); const box = document.getElementById('oc-view'); if (box) box.scrollTo(0, 0); };
+addEventListener('resize', () => { if (document.getElementById('oc-fit')) fitOrg(); });
 window.orgPanZoom = () => {
-    const box = document.getElementById('org-scroll');
+    const box = document.getElementById('oc-view');
     if (!box || box.dataset.pz) return;
     box.dataset.pz = 1; let drag = null;
     box.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button,a,input,select')) return; drag = { x: e.clientX, y: e.clientY, l: box.scrollLeft, t: box.scrollTop }; box.setPointerCapture(e.pointerId); box.classList.add('drag'); });
@@ -252,9 +262,9 @@ window.orgPanZoom = () => {
     const end = () => { drag = null; box.classList.remove('drag'); };
     box.addEventListener('pointerup', end); box.addEventListener('pointercancel', end);
     box.addEventListener('wheel', e => {
-        const el = document.getElementById('tree'); if (!el) return; e.preventDefault();
+        const el = document.getElementById('oc-fit'); if (!el) return; e.preventDefault();
         const z0 = +el.style.zoom || 1, r = box.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, cx = (box.scrollLeft + mx) / z0, cy = (box.scrollTop + my) / z0;
-        OC.zoom = Math.min(2.5, Math.max(.4, +(OC.zoom * Math.exp(-e.deltaY * .0015)).toFixed(3))); fitOrg();
+        OC.zoom = Math.min(3, Math.max(.5, +(OC.zoom * Math.exp(-e.deltaY * .0015)).toFixed(3))); fitOrg();
         const z1 = +el.style.zoom || 1; box.scrollLeft = cx * z1 - mx; box.scrollTop = cy * z1 - my;
     }, { passive: false });
 };
@@ -266,7 +276,7 @@ function exportResult(title, inner, href, file, label) {
     <div class="modal-f"><button type="button" class="btn sec" onclick="closeJsModal()">${svg('x')}Close</button><a class="btn" href="${href}" download="${escHtml(file)}">${svg('download')}${escHtml(label)}</a></div></div></div>`;
 }
 window.exportOrg = async (kind = 'png') => {
-    const el = document.getElementById('tree');
+    const el = document.getElementById('oc-fit');
     if (!el) return;
     document.querySelectorAll('details.mm[open]').forEach(d => d.removeAttribute('open'));
     toast(`Making the ${kind.toUpperCase()}…`, 'loader');
@@ -285,7 +295,7 @@ window.exportOrg = async (kind = 'png') => {
         Livewire.dispatch('org-exported', { kind });   // Audit log: "Export org chart"
         if (kind === 'pdf') {
             const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' }), pw = 297, ph = 210, m = 10, top = 18;
-            pdf.setFontSize(12); pdf.text(`${company} · Reporting lines`, m, m + 3);
+            pdf.setFontSize(12); pdf.text(`${company} · Organization Chart`, m, m + 3);
             pdf.setFontSize(8); pdf.setTextColor(120); pdf.text(`As of ${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}`, pw - m, m + 3, { align: 'right' });
             const sc = Math.min((pw - 2 * m) / w, (ph - top - m) / h);
             pdf.addImage(url, 'JPEG', (pw - w * sc) / 2, top, w * sc, h * sc);

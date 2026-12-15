@@ -66,23 +66,26 @@ class TeamsOrgChartTest extends TestCase
         $this->assertNotContains('IN', $levels);
     }
 
-    public function test_org_chart_both_views_and_export_is_audited(): void
+    public function test_org_chart_board_and_export_is_audited(): void
     {
         TeamMember::where('user_id', $this->user('gary')->id)->delete();
+        $gan = $this->user('gan.siong.yi');
+        \App\Models\Department::whereKey($gan->employee->department_id)->update(['head_id' => $gan->id]);
         $this->actingAs($this->user('gary'))->get('/org-chart')->assertOk()
-            ->assertSee('Chief Executive Officer')->assertSee('Not in a group')->assertSee('departments')
-            // 2026-11-24: no "Head of department" box and no "Team lead" pill; team leads get a crown from their group
-            ->assertDontSee('Head of department')->assertDontSee('<span class="pic">Team lead</span>', false)
-            ->assertSee('<span class="crown" data-tip="Team lead"', false);
+            ->assertSee('Ah Fa')->assertSee('Every reporting line in one view')->assertSee('Reset View')->assertSee('Download')
+            ->assertSee('Head of Department')->assertDontSee('Not in a group')->assertDontSee('Reporting lines')
+            // team leads get a crown from their team; no "Team lead" pill
+            ->assertDontSee('<span class="pic">Team lead</span>', false)
+            ->assertSee('<span class="crown" data-tip="Team Lead"', false);
 
         $this->actingAs($this->user('tang'));
-        $c = Livewire::test(OrgChart::class)->call('show', 'tree')->assertSet('view', 'tree')
-            ->assertSeeHtml('class="org-node"')->assertSeeHtml('class="org-stack"')->assertSee('Fit to width')->assertSee('PDF (A4 landscape)');
+        $c = Livewire::test(OrgChart::class)->assertSeeHtml('id="oc-fit"')->assertSeeHtml('class="oc-hod"')->assertSee('PDF (A4 Landscape)');
         $html = $c->html();
-        $this->assertSame(1, substr_count($html, '>Ah Fa<'));             // everyone once
+        $this->assertSame(1, substr_count($html, '>Ah Fa<'));             // everyone once (the CEO is in the top box only)
         $this->assertSame(1, substr_count($html, '>Gary<'));
+        // the head of a department sits in the highlighted row, not twice
+        $this->assertSame(1, substr_count($html, '>'.$gan->name.'<'));
         $c->call('logExport', 'png')->call('logExport', 'exe');
         $this->assertSame(1, DB::table('audit_logs')->where('action', 'Export org chart')->count());
-        $c->call('show', 'nonsense')->assertSet('view', 'dept');
     }
 }
