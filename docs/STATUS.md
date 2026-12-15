@@ -781,3 +781,6 @@ DB_PASSWORD=
 ## 2026-12-15 — New Project / New Campaign: line + arrow between steps, tighter body
 - The step cards are joined by a line with an arrow head (green after a finished step, grey otherwise); the gap between cards is 16px.
 - Less space between the section title, its note, the People & Roles summary box (7px padding) and the people list (6px gaps). CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Requirement rows smaller
+- Rows in Requirements (project, campaign, New Campaign pop-up): 6px/10px padding, 26px icon, 12.5px title, 12px link, 11px "Added by" line. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
