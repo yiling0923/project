@@ -2864,3 +2864,16 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 /* Owner 2026-12-15: less space between the "Tasks" heading and its tab row */
 .tl>.pad>.sh{margin-bottom:0}
 .tl>.tabs{padding-top:0}
+
+/* Owner 2026-12-15: step cards are joined by a small arrow; less space under the step bar and between sections in New Project / New Campaign */
+.np-steps{gap:12px;margin:0 0 6px}
+.np-steps li{position:relative}
+.np-steps li+li::before{content:"";position:absolute;left:-9px;top:50%;width:6px;height:6px;border-top:2px solid #aebfdc;border-right:2px solid #aebfdc;transform:translateY(-50%) rotate(45deg)}
+.np-steps li.done+li::before,.np-steps li.now::before{border-color:#12a594}
+.np-steps li.now+li::before{border-color:#aebfdc}
+.np-steps.wz6{gap:12px}
+.np-steps.wz6 li{padding:6px 7px;gap:5px}
+.modal.xl .np-body{gap:12px}
+.modal .np-body>.sec-h:first-child,.modal .np-body>.wz-rq:first-child .sec-h{padding-top:8px}
+.modal .np-body .sec-h{padding-top:8px}
+.modal .np-body>p.small,.modal .np-body>p.xs{margin:0}

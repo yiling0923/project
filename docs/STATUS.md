@@ -759,3 +759,7 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Tasks list: heading closer to its tabs
 - The gap between "Tasks" and the quick-filter tabs (All / Overdue / …) is smaller: the heading's 16px bottom margin and the tab row's top padding are removed (CSS only). No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Project / New Campaign: step arrows and tighter spacing
+- The step cards are joined by a small arrow (green after a finished step, grey after the others) so the order reads left to right.
+- Less space under the step bar and between sections: pop-up body gap 12px (was 16px), section titles have 8px top padding (was 14px), the note lines under titles have no extra margin. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
