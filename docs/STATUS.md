@@ -839,3 +839,6 @@ In a brand box, each task row has a pencil that opens a pop-up with only that ta
 
 ## 2026-12-15 — Task pop-ups: no status circle, Delete button, tighter brand header
 The round status circle is gone from task rows (brand box and task pop-up). The Edit Task pop-up has no X in its corner (Close stays at the bottom) and Delete is a button at the bottom left (asks first) instead of a trash icon on the row. The brand pop-up header has less space and a slightly bigger title (19px). No migration.
+
+## 2026-12-15 — Edit Task / Add Task pop-up tidied
+The single-task pop-ups are narrower (600px). The task shows as one slim summary line (name, brand tag, status, actions) instead of a table, because the form below already has who and due date. Form fields and footer buttons use the smaller sizes. No migration.

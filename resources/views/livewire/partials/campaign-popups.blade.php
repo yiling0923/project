@@ -28,7 +28,7 @@
         </div>
     @elseif ($modal === 'ftasks' && ($fe = $c->features->firstWhere('id', (int) ($f['fid'] ?? 0))))
         @php $rid = (int) ($f['bid'] ?? 0); $rr = $rid ? $c->rollouts->firstWhere('id', $rid) : null; $ts = $rr ? $fe->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $rid)->values() : $fe->tasks; $mgT = $this->canManage() && $c->isLive(); $one = $f['mode'] ?? ''; if ($one === 'edit') { $ts = $ts->where('id', (int) ($f['eid'] ?? 0))->values(); } $opts = $mgT ? $this->featureTaskOptions() : collect(); @endphp
-        <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
+        <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk {{ $one ? 'one' : '' }}" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $one === 'add' ? 'Add Task' : ($one === 'edit' ? 'Edit Task' : 'Tasks') }} · {{ $fe->name }}@if ($rr) · {{ $rr->brand?->label() }}@endif</h3><div class="small muted">@if ($one){{ $c->name }}@else{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}@endif</div></div>@unless ($one)<x-ib icon="x" tip="Close" wire:click="closeModal" />@endunless</div>
             @if ($one !== 'add')<div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
                 @php
@@ -42,7 +42,7 @@
                         @if ($st === \App\Enums\TaskStatus::InReview && $t->submit_note)<span class="ftk-d" data-tip="{{ $t->submit_note }}">Delivered: {{ $t->submit_note }}</span>@foreach ((array) $t->submit_links as $lk)<a class="link xs" href="{{ $lk }}" target="_blank" rel="noopener noreferrer">{{ \Illuminate\Support\Str::limit(preg_replace('#^https?://#i', '', $lk), 48) }}</a>@endforeach @endif</div>
                     @if ($mgT && ! $t->isDone())<x-pick class="ftk-who" :id="'ftw-'.$t->id" :options="$opts" :model="'ftw.'.$t->id" :live="true" placeholder="Not assigned" />@else<span class="ftk-wn">@if ($t->assignee)<span class="av sm" style="{{ $t->assignee->avatarStyle() }}">{{ $t->assignee->initials() }}</span><span class="ftk-wt">{{ $t->assignee->name }}</span>@else<span class="muted xs">Not assigned</span>@endif</span>@endif
                     <span class="chip sm {{ $st->chip() }}">{{ $st->value }}</span>
-                    <span class="chip {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
+                    <span class="chip ftk-due {{ $late ? 'c-red' : 'c-gray' }}">{{ $t->due_date ? $t->due_date->format('j M Y') : 'No due date' }}</span>
                     <span class="ftk-ac">
                     @if ($go)<x-ib icon="play" :tip="$st === \App\Enums\TaskStatus::Rework ? 'Start the rework' : 'Start'" tone="pri" wire:click="startFeatureTask({{ $t->id }})" />@endif
                     @if ($sub)<x-ib icon="send" tip="Submit the work for review" tone="ok" wire:click="askFeatureReason({{ $t->id }}, 'submit')" />@endif
@@ -51,7 +51,7 @@
                     @if ($dex)<x-ib icon="calendar-check" tip="Approve the extra time" tone="ok" wire:click="decideFeatureExtension({{ $t->id }}, true)" /><x-ib icon="calendar-x" tip="Reject the extra time" wire:click="decideFeatureExtension({{ $t->id }}, false)" />@endif
                     @if ($flg)<x-ib icon="flag" tip="Flag" wire:click="askFeatureReason({{ $t->id }}, 'flag')" />@endif @if ($clr)<x-ib icon="flag-off" tip="Problem solved" tone="ok" wire:click="clearFeatureFlag({{ $t->id }})" />@endif
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
-                    @if ($mgT && ! $t->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
+                    @if ($mgT && ! $t->isDone() && $one !== 'edit')<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT && $one !== 'edit')<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                     </span>
                 </div>

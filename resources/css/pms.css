@@ -3082,3 +3082,18 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .drawer.dr-pop>.modal-h{padding:14px 20px 10px}
 .drawer.dr-pop .modal-h h3{font-size:19px;line-height:1.25}
 .drawer.dr-pop .modal-h .xs{margin-top:2px}
+
+/* Single-task pop-ups (2026-12-15): narrower, the task shows as one slim summary line (the form already has who and due), tighter form */
+.modal.ftk.one{width:min(600px,100%);gap:10px}
+.ftk.one .ftk-list{border:0;background:transparent;overflow:visible}
+.ftk.one .ftk-hd{display:none}
+.ftk.one .ftk-r{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:7px 10px;background:#f4f8fe;border:1px solid var(--line2);border-radius:10px}
+.ftk.one .ftk-r .ftk-who,.ftk.one .ftk-r .ftk-wn,.ftk.one .ftk-r .ftk-due{display:none}
+.ftk.one .ftk-r .ftk-n{flex:1 1 auto;min-width:0}
+.ftk.one .ftk-r .ftk-ac{margin-left:auto}
+.ftk.one .ftk-add{gap:8px 10px;margin:0}
+.ftk.one .ftk-add label{font-size:11.5px;font-weight:500;margin-bottom:3px}
+.ftk.one .ftk-add .input,.ftk.one .ftk-add .cs-b{height:32px;min-height:32px;padding:0 10px;font-size:12.5px;border-radius:8px}
+.ftk.one .ftk-add textarea.input{height:auto;min-height:52px;padding:6px 10px;line-height:1.4}
+.ftk.one .modal-f{margin-top:2px}
+.ftk.one .modal-f .btn{height:32px;padding:0 14px;font-size:12.5px;font-weight:500}
