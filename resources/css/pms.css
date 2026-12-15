@@ -3226,3 +3226,10 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .modal .fgrid textarea.input{min-height:52px}
 .modal .fgrid .hint,.modal .fgrid .xs.muted,.modal .fgrid>div>.small.muted{margin-top:2px;line-height:1.35}
 .modal .modal-f{margin-top:2px}
+
+/* Flag / Request Extension / Submit pop-ups: a little closer still (2026-12-15) */
+.modal .fgrid{gap:6px 10px}
+.modal .fgrid>.note,.modal .fgrid .note.full{padding:5px 10px;gap:6px;line-height:1.35;margin-top:0}
+.modal .fgrid>.note+*,.modal .fgrid>*+.note{margin-top:0}
+.modal .modal-f{margin-top:0}
+.modal .fgrid label{margin-bottom:2px}
