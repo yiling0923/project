@@ -827,3 +827,6 @@ The Newest first / Oldest first buttons above Progress updates and History are g
 
 ## 2026-12-15 — Brand pop-up: arrow steps, smaller buttons, flat cards, no Activity
 The steps 1–5 are joined by arrows (teal once passed). Round buttons and the small action buttons are smaller with lighter text. The Details / Requirements / Tasks cards lose their box and left padding, so everything sits on the same left line as the title and steps. The Activity drop-down is removed (the log still goes to the audit log). No migration.
+
+## 2026-12-15 — Task view: tighter description and detail cells
+Less space under the Description text and under each detail cell (padding and line height), and 8px between blocks. CSS only; no migration.
