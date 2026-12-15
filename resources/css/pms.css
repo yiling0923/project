@@ -3377,3 +3377,20 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .et-dh{margin-left:0;margin-right:0;padding-left:15px}
 .et-dt{padding:4px 0;margin:-4px 0}
 .et-h{padding-left:14px}
+/* Pop-ups: readable chips, tidy password row (owner 2026-12-15) */
+.modal .wc .chip.c-gray,.modal .vw-grid .chip.c-gray{background:#e3e9f2;color:#34445f}
+.modal .wc .chip.c-sky{background:#d3e9f7;color:#0b5a87}
+.modal .rp-row{flex-wrap:nowrap;gap:8px}
+.modal .rp-row .pw-wrap{flex:1 1 0;min-width:0}
+.modal .rp-row .btn{flex:none;white-space:nowrap}
+.modal .rp-row+.ferr,.modal .rp-row+.xs{margin-top:6px}
+#ee-pw{margin:0}
+.modal-f{margin-top:18px}
+@media(max-width:600px){.modal .rp-row{flex-wrap:wrap}.modal .rp-row .pw-wrap{flex:1 1 100%}}
+.pwl{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;padding:0;margin:0 0 4px;border:0}
+.pwl label{margin:0}
+.pw-act{display:flex;gap:14px}
+.pw-act .link{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:500;color:var(--blue);cursor:pointer}
+.pw-act .link svg.lucide{width:14px;height:14px}
+.pw-act .link:hover{text-decoration:underline}
+.pwl+.pw-wrap{margin-top:4px}

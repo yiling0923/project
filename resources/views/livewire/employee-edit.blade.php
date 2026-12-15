@@ -50,15 +50,15 @@
                                 </select>@if ($err('sys'))<div class="ferr">{{ $err('sys') }}</div>@endif</div>
                         @endif
                         @if ($new || $this->canReset)
-                            <div class="full"><label for="ee-pw">{{ $new ? 'Password' : 'Reset Password' }}</label>
-                                <div class="rp-row"><div class="pw-wrap"><input class="input" id="ee-pw" type="password" autocomplete="new-password" placeholder="{{ $new ? 'Blank to let the system make one' : 'Blank to keep current password' }}" wire:model="pw" {!! $pwBlock !!}><x-pw-eye for="ee-pw" /></div>
-                                    <button type="button" class="btn sec" x-on:click="const p = pmsStrongPassword(); $wire.set('pw', p, false); document.getElementById('ee-pw').value = p; togglePw('ee-pw', true)"><x-ic name="wand-sparkles" />Generate</button>
-                                    <button type="button" class="btn sec" x-on:click="const v = document.getElementById('ee-pw').value; if (v) navigator.clipboard.writeText(v).then(() => toast('Password copied', 'check'))"><x-ic name="copy" />Copy</button></div>
+                            <div class="full"><div class="pwl"><label for="ee-pw">{{ $new ? 'Password' : 'Reset Password' }}</label>
+                                <span class="pw-act"><button type="button" class="link" x-on:click="const p = pmsStrongPassword(); $wire.set('pw', p, false); document.getElementById('ee-pw').value = p; togglePw('ee-pw', true)"><x-ic name="wand-sparkles" />Generate</button>
+                                    <button type="button" class="link" x-on:click="const v = document.getElementById('ee-pw').value; if (v) navigator.clipboard.writeText(v).then(() => toast('Password copied', 'check'))"><x-ic name="copy" />Copy</button></span></div>
+                                <div class="pw-wrap"><input class="input" id="ee-pw" type="password" autocomplete="new-password" placeholder="{{ $new ? 'Blank to let the system make one' : 'Blank to keep current password' }}" wire:model="pw" {!! $pwBlock !!}><x-pw-eye for="ee-pw" /></div>
                                 @if ($err('pw'))<div class="ferr">{{ $err('pw') }}</div>@endif</div>
                         @endif
                     </div>
                 </div>
-                <div class="modal-f"><button type="button" class="btn sec" wire:click="close"><x-ic name="x" />Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
+                <div class="modal-f" style="margin-top:20px"><button type="button" class="btn sec" wire:click="close"><x-ic name="x" />Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
             </form>
         </div>
     @endif

@@ -908,3 +908,6 @@ Owner: "for employee part, pop up like this". `EmployeeEdit` is now an embedded 
 
 ## 2026-12-15 — Employees pop-ups on one line, quick view as a pop-up, Password on Add Employee
 Owner feedback with screenshots. (1) By Team: department arrow, team arrows, header and row checkboxes and the empty-team text now start on the same x. (2) Quick view is a centred pop-up like Edit Employee, with smaller buttons and tighter spacing (ui-standards #44). (3) Reset Password pop-up and the Password row: no inner box, everything on one left line. (4) Add Employee: placeholders from the mockup ("As per IC / passport", "Preferred name", "e.g. Graphic Designer"), "Assigned by the system", and a Password row (blank = system makes one, shown once; typed = used). No migration. Tests: 4 known date-dependent failures only; 1 new test.
+
+## 2026-12-15 — Pop-up chips readable, Password row tidied
+Owner: grey and sky chips in the Employees pop-ups were too pale (darker text and background now); in Add / Edit Employee the Generate and Copy buttons crowded the footer, so they are now small links on the Password label line and the input has the full width; footer has more space above it. No migration.
