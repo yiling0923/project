@@ -707,3 +707,7 @@ DB_PASSWORD=
 - Step 1 Details now holds name, description, dates and Requirements. Step 2 Team holds People & Roles, then Team Members under it (the team list is built from the PICs picked just above). Still 6 steps.
 - The "pick at least one Project Manager" rule now checks on step 2 (`NewCampaign::check`), and still runs again before saving.
 - New test `test_the_project_manager_is_asked_for_on_the_team_step_not_on_details`. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign step cards on one line
+- "Who Gets What" no longer wraps: the six step cards stay on one row, sized by their text (CSS only, `.np-steps.wz6`). On phones (under 700px) they wrap to two rows again.
+- No migration. Run `npm run build`, then Ctrl+F5.

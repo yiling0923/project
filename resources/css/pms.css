@@ -2791,3 +2791,8 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .np-steps.wz6 li{min-width:0;flex:1 1 0}
 @media(max-width:700px){.np-steps.wz6 li{flex:1 1 30%}}
 .fgrid.wz-f{row-gap:16px}
+/* New Campaign: all six step names on one line; cards share the row by their text length */
+.np-steps.wz6{gap:5px;flex-wrap:nowrap}
+.np-steps.wz6 li{flex:1 1 auto;gap:6px;padding:6px 8px;white-space:nowrap}
+.np-steps.wz6 .t{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){.np-steps.wz6{flex-wrap:wrap}.np-steps.wz6 li{flex:1 1 30%}}
