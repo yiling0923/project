@@ -67,7 +67,7 @@
                     <tr class="rlink mrow {{ $e['result'] === 'Failed' ? 'fail' : '' }}" tabindex="0" wire:key="au-{{ $e['key'] }}" wire:click="view('{{ $e['key'] }}')" x-on:keydown.enter="$wire.view('{{ $e['key'] }}')">
                         <td><b>{{ $e['action'] }}</b><div class="xs muted au-story">@if (mb_strlen($e['story']) > 160)<span data-tip="{{ $e['story'] }}">{{ mb_substr($e['story'], 0, 160) }}…</span>@else{{ $e['story'] }}@endif</div></td>
                         <td>{!! $chip($e) !!}</td>
-                        <td><span class="chip sm c-gray">{{ $e['type'] }}</span><div class="small">{{ $e['item'] !== '' ? $e['item'] : '—' }}</div></td>
+                        <td><div class="au-it"><span class="chip sm c-gray">{{ $e['type'] }}</span><span class="small" @if (mb_strlen($e['item']) > 40) data-tip="{{ $e['item'] }}" @endif>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div></td>
                         <td><span class="who-c"><span class="av sm0" style="{{ $avStyle($e['who']) }}">{{ $initials($e['who']) }}</span><span><b>{{ $e['who'] }}</b><small>{{ $e['pos'] }}</small></span></span></td>
                         <td class="nowrap small">{{ $e['at']?->format('d/m/y H:i') }}</td>
                         {{-- phones only: the same row as a card --}}

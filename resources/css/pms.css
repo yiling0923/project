@@ -2836,3 +2836,9 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .rv-c.sky{--rc:#2b8fd6;--rc-l:#c6e2f8;--rc-b:#eef7fe}
 .rv-c.vio{--rc:#7a5af0;--rc-l:#dcd2fb;--rc-b:#f4f1ff}
 .rv-c.teal{--rc:#12a594;--rc-l:#bfe8e2;--rc-b:#ecf9f7}
+
+/* Owner 2026-12-15: Audit log › Item is one line: the type chip, then the item name (long names are cut with … and show in full on hover) */
+.au-it{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.au-it .chip{flex:none}
+.au-it .small{overflow:hidden;text-overflow:ellipsis;max-width:320px}
+@media(min-width:761px){.au-it{min-width:230px}}

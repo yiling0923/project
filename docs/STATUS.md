@@ -741,3 +741,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — New Campaign › Review cards coloured by type
 - Each summary card has a small icon and a coloured left edge: Campaign navy, Dates sky, Project managers / PICs / Designers / Members violet, Clients teal (CSS `.rv-c`). Same text and data as before. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Audit log: Item on one line
+- The type chip (Client, Other, Sign-In …) and the item name sit on one line; names longer than the column are cut with "…" and show in full on hover. CSS and one Blade line. No migration. Run `npm run build`, then Ctrl+F5.
