@@ -3186,3 +3186,33 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 
 /* Access Roles badges (Always / All / Dept / Own / Off): smaller word and pill (2026-12-15) */
 .tbl.ar .pc{min-width:38px;height:20px;padding:0 8px;font-size:10.5px;font-weight:600}
+
+/* Stage bars (Project / Campaign / client Campaign), option D (2026-12-15): numbered pills joined by thin arrows, like the New Project wizard.
+   The circle sits inside the left end of the pill; the connector (line ::after + chevron ::before) follows each pill. */
+.stp{align-items:center;padding-bottom:2px;overflow-y:hidden}
+.stp .st{flex:1 1 auto;min-width:0;flex-direction:row;align-items:center;gap:0}
+.stp .st:last-child{flex:0 0 auto}
+.stp .st .stt{order:1;display:flex;flex-direction:row;align-items:center;background:#f0f5fd;border-radius:999px;padding:4px 12px 4px 29px;margin-left:-23px;gap:0;white-space:nowrap}
+.stp .st .stt b{font-size:12px;font-weight:600;color:#6b7c99;line-height:1.5}
+.stp .st .sd{order:0;flex:none;width:20px;height:20px;font-size:10.5px;font-weight:700;margin-left:3px;border-width:1px}
+.stp .st .sd svg.lucide{width:11px;height:11px}
+.stp .st::after{content:"";order:2;display:block!important;flex:1 1 0;min-width:14px;height:1.5px;margin:0 9px 0 6px;background:#b8c6e0;border-radius:1px;position:static;top:auto;left:auto;right:auto}
+.stp .st::before{content:"";order:3;display:block!important;width:6px;height:6px;margin-left:-15px;margin-right:9px;border-top:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc;transform:rotate(45deg);position:static;background:transparent;border-radius:0;flex:none}
+.stp .st:last-child::after,.stp .st:last-child::before{display:none!important}
+.stp .st.done::after{background:#12a594}.stp .st.done::before{border-color:#12a594}
+/* status colours */
+.stp .st.done .stt{background:#e1f5ef}.stp .st.done .stt b{color:#0f7a6b}.stp .st.done .sd{background:#12a594;border-color:#12a594;color:#fff}
+.stp .st.now .stt{background:#e3eeff}.stp .st.now .stt b{color:#1a56b8}.stp .st.now .sd{background:#fff;border:2px solid var(--blue);color:var(--blue)}
+.stp .st.bad .stt,.stp .st.bad2 .stt,.stp .st.late .stt{background:#fdecec}.stp .st.bad .stt b,.stp .st.bad2 .stt b,.stp .st.late .stt b{color:#c43d3d}
+.stp .st.hold .stt{background:#fff3df}.stp .st.hold .stt b{color:#9a5a0b}
+.stp .st.skip .stt{background:#f4f6fa}.stp .st.skip .stt b{color:#9aa8bf}
+.stp .st.next.late .sd{background:#fff!important;color:#d94a4a!important;border-color:#d94a4a!important}
+.stp .stc{margin-left:5px;padding:0 6px;font-size:10.5px}
+@media(max-width:760px){.stp{flex-wrap:wrap;row-gap:6px}.stp .st,.stp .st:last-child{flex:0 0 auto}.stp .st::after,.stp .st::before{display:none!important}.stp .st{margin-right:8px}}
+
+/* Task view (2026-12-15): Description and the detail grid lose their frame / left padding, so their text starts on the same left line as the chips, Progress and the lists */
+.tv-d{border:0;background:transparent;padding:4px 0 2px;border-radius:0}
+.tv-g{border:0;border-radius:0;background:transparent;overflow:visible}
+.tv-g>div{padding:6px 12px 6px 14px}
+.tv-g>div:nth-child(3n+1){padding-left:0}
+@media(max-width:640px){.tv-g>div:nth-child(3n+1){padding-left:14px}.tv-g>div:nth-child(2n+1){padding-left:0}}

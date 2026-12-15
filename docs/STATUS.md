@@ -884,3 +884,6 @@ The Always / All / Dept / Own / Off badges use a smaller word (10.5px, was 12px)
 
 ## 2026-12-15 — Access Roles: no frame on changed cells
 The blue frame around cells that differ from the default is removed. Show Only Changes and Reset To Default still work; the hint on Show Only Changes now says what it does. No migration.
+
+## 2026-12-15 — Stage bars as pills + arrows; task view one left line
+Project / Campaign / client Campaign stage bars now use numbered pills joined by thin arrows (same as the New Project wizard): teal done, blue current, red late / declined, amber on hold, grey next. In the task pop-up the Description and the detail grid no longer have a frame or left padding, so their text starts on the same left line as the chips and Progress. CSS only; no migration.
