@@ -18,6 +18,13 @@
     };
     $levelChip = function ($r, $p) use ($tone, $short, $edit) {
         [$key, , $label, $kind] = $p;
+        // On / Off actions are switches, the same as the Pages tab; actions with levels (All / Dept / Own) keep the small menu (user 2026-12-15)
+        if ($kind === 'onoff') {
+            $sys = $r->key === 'sysadmin'; $on = $sys || $this->level($r->key, $key) === 1; $fixed = $sys || ! $edit;
+            $tip = $sys ? 'System Admin always has this' : ($edit ? ($on ? 'On · click to switch off' : 'Off · click to switch on') : ($on ? 'On' : 'Off'));
+            return '<button type="button" class="switch '.($on ? 'on' : '').'" role="switch" aria-checked="'.($on ? 'true' : 'false').'" aria-label="'.e($label).' for '.e($r->name).'" data-tip="'.e($tip).'"'
+                .($fixed ? ' disabled' : '').' wire:click="setLevel(\''.$r->key.'\', \''.$key.'\', \''.($on ? '0' : '1').'\')"><i></i></button>';
+        }
         if ($r->key === 'sysadmin') return '<span class="pc all" data-tip="System Admin always has this">Always</span>';
         $v = $this->level($r->key, $key); $vl = Access::label($key, $v);
         if (! $edit) return '<span class="pc '.$tone($v).'" data-tip="'.e($vl).'">'.e($short($kind, $v)).'</span>';

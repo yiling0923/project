@@ -830,3 +830,6 @@ The steps 1–5 are joined by arrows (teal once passed). Round buttons and the s
 
 ## 2026-12-15 — Task view: tighter description and detail cells
 Less space under the Description text and under each detail cell (padding and line height), and 8px between blocks. CSS only; no migration.
+
+## 2026-12-15 — Access Roles Actions: On/Off as switches
+Actions that are only On or Off now use the same switch as the Pages tab (System Admin shows a locked On switch). Actions with levels (All / Dept / Own) keep their small drop-down because a switch cannot show three levels. No migration.
