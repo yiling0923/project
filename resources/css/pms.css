@@ -3256,3 +3256,107 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .tbl.dp .tact{flex-wrap:nowrap;gap:4px}
 .tbl.dp th:last-child,.tbl.dp td:nth-last-child(2){width:128px}
 .tbl.dp th .th-sort{text-align:left}
+
+/* Employees › By Team and List (People mockup, owner 2026-12-15, ui-standards #42): taken from the mockup stylesheet */
+.seg button{display:inline-flex;align-items:center;gap:6px}.seg button svg.lucide{width:15px;height:15px}
+.et-sw{flex:none}
+.et-wrap{padding:4px 16px 16px}
+.et-box{border:1px solid var(--line);border-radius:14px;background:var(--panel);margin:0 0 10px;overflow:hidden}
+.et-box .scroll{border-top:1px solid var(--line2)}
+.et-top .scroll,.et-own .scroll{border-top:0}
+.tbl.et{table-layout:fixed;width:100%}
+.tbl.et .et-c0{width:44px}.tbl.et .et-c1{width:32%}.tbl.et .et-c2{width:14%}.tbl.et .et-c3{width:16%}.tbl.et .et-c4{width:12%}.tbl.et .et-c5{width:9%}.tbl.et .et-c6{width:150px}
+.tbl.et td{overflow-wrap:anywhere}
+.tbl.et tr.et-lead>td{background:#fff8e6}
+.et-nt{font-style:normal;color:var(--muted)}
+.et-empty{margin:0;padding:6px 0}
+.et-h{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--blue-xl)}
+.et-tg{display:flex;align-items:center;gap:8px;flex:1;min-width:0;border:0;background:none;padding:2px 0;cursor:pointer;color:inherit;text-align:left;font:inherit}
+.et-tg>svg.lucide{width:16px;height:16px;color:var(--muted);flex:none;transition:transform .15s}
+
+.et-tg b{font-size:14px;white-space:nowrap}
+.et-bdg{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;padding:0 6px;border-radius:8px;color:#fff;font-size:11.5px;font-weight:700;flex:none}
+.et-m{font-size:12.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.et-m .crown{margin:0 3px 0 0}
+.et-r{display:flex;align-items:center;gap:4px;flex:none}
+.et-dh{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.et-dh b{color:var(--text);font-weight:700}
+.et-dc{text-transform:none;letter-spacing:0}
+.et-ln{flex:1;height:1px;background:var(--line)}
+.et-dh .btn{text-transform:none;letter-spacing:0}
+/* department heading opens / closes its teams (ui-standards #60): the arrow swaps, never turns */
+.et-dt{display:flex;align-items:center;gap:8px;min-width:0;border:0;background:none;padding:4px 6px;margin:-4px 0 -4px -6px;border-radius:8px;cursor:pointer;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-align:left}
+.et-dt:hover{background:var(--blue-xl)}
+.et-dt>svg.lucide{width:16px;height:16px;color:var(--muted);flex:none}
+.et-dh.open .et-dt>svg.lucide{color:var(--blue)}
+.et-none{margin:0 2px 10px}
+.icon-btn.et-cr{color:#c9ced8}.icon-btn.et-cr.on{color:#d39b18}.icon-btn.et-cr:not(:disabled):hover{color:#d39b18}
+@media(max-width:1279px){
+  .et-wrap{padding:4px 12px 12px}
+  .et-box .tbl.mcards tbody{padding:10px 10px 0}
+  .tbl.et.mcards tr.mrow.et-lead{background:#fff8e6}
+}
+@media(max-width:767px){.et-sw{width:100%}.et-sw button{flex:1;justify-content:center}.et-h{flex-wrap:wrap}.et-r{width:100%;justify-content:flex-end}}
+.et-wrap{padding:4px 14px 14px}
+.et-box{margin:0 0 10px;border-radius:10px}
+.et-h{padding:8px 12px;gap:8px}
+.et-tg{padding:0}
+.et-bdg{min-width:22px;height:22px;font-size:10.5px;border-radius:6px}
+.et-tg b{font-size:13.5px}
+.et-dh{margin:20px 2px 8px}
+.et-dh:first-child{margin-top:8px}
+.et-none{margin:0 2px 10px}
+.et-r .btn.sm{height:28px;padding:0 10px}
+.et-r .icon-btn,.tbl.et .icon-btn{width:28px;height:28px;border-radius:7px}
+.et-r .icon-btn svg.lucide,.tbl.et .icon-btn svg.lucide{width:16px;height:16px}
+.tbl.et th{padding:8px 12px}
+.tbl.et td{padding:7px 12px;vertical-align:middle;line-height:1.45;font-size:13px}   /* Designation, Reports To ...: smaller (owner 2026-12-09) */
+.tbl.et .av.sm0{width:26px;height:26px;font-size:10px}
+.tbl.et .emp-n small{line-height:1.2}
+.tbl.et .tact{flex-wrap:nowrap;gap:2px}
+.tbl.et .et-c6{width:156px}
+@media (min-width:1280px){
+  .emp-tb{flex-wrap:nowrap;gap:8px}
+  .emp-tb>.search{flex:1 1 150px;min-width:130px}
+  .emp-tb>.input.sel{flex:0 1 auto;min-width:96px;max-width:190px;padding-left:10px;text-overflow:ellipsis}
+  .emp-tb>.btn{flex:none;white-space:nowrap}
+  .emp-tb>.et-sw{flex:none}
+}
+/* By team: the action icons sit in fixed slots so they line up from table to table (owner 2026-12-03) */
+.tbl.et{table-layout:fixed}
+.tbl.et .et-c6{width:164px}
+.et-act{justify-content:flex-start}
+@media (min-width:1280px){.emp-tb{gap:10px}}
+.et-wrap{padding:6px 16px 16px}
+.et-dh{margin:22px 2px 10px}
+.et-dh b{font-size:14.5px}
+/* team rows smaller than the department heading, so the two are told apart (owner 2026-12-09) */
+.et-tg b{font-size:12.5px}.et-bdg{min-width:18px;height:18px;padding:0 4px;font-size:9px;border-radius:5px}.et-m{font-size:11.5px}.et-tg>svg.lucide{width:14px;height:14px}   /* department name 2-3px bigger than the team name (13.5px) (owner 2026-12-09) */
+.et-dh:first-child{margin-top:10px}
+.et-box{margin:0 0 12px}
+.et-h{padding:10px 14px;gap:10px}
+.tbl.et th{padding:10px 14px}
+.tbl.et td{padding:9px 14px}
+.tbl.et .av.sm0{width:28px;height:28px;font-size:10px}
+.tbl.et .tact{gap:4px}
+.tbl.et .icon-btn,.et-r .icon-btn{width:30px;height:30px}
+.tbl.et .et-c6{width:164px}   /* 3 icons + the ... menu (owner 2026-12-09) */
+@media (min-width:641px){
+  .emp-tb>.input.sel.f-dept,.emp-tb>.input.sel.f-team{flex:0 0 172px;width:172px;min-width:0;max-width:none;text-overflow:ellipsis}
+  .emp-tb>.input.sel.f-lv{flex:0 0 184px;width:184px;min-width:0;max-width:none;text-overflow:ellipsis}
+  .emp-tb>.input.sel.f-st{flex:0 0 140px;width:140px;min-width:0;max-width:none;text-overflow:ellipsis}
+}
+@media (min-width:1280px) and (max-width:1440px){
+  .emp-tb>.input.sel.f-dept,.emp-tb>.input.sel.f-team{flex-basis:156px;width:156px}
+  .emp-tb>.input.sel.f-lv{flex-basis:164px;width:164px}
+  .emp-tb>.input.sel.f-st{flex-basis:128px;width:128px}
+}
+.tbl.et .et-c1{width:auto}
+.tbl.et .et-c2{width:11%}.tbl.et .et-ce{width:17%}.tbl.et .et-c3{width:11%}.tbl.et .et-cp{width:14%}.tbl.et .et-c4{width:9%}.tbl.et .et-c5{width:90px}
+.tbl.et .et-c6{width:164px}   /* columns: Employee · Designation · Work Email · Reports To · Position Title · Status · Account · Actions (owner 2026-12-09) */
+/* Employees tables: room for the status chip and the five action icons (a team lead has the crown and Remove too) */
+.tbl.et .chip,.tbl.emp .chip{white-space:nowrap}
+.tbl.et .et-c1{width:auto}.tbl.et .et-c2{width:11%}.tbl.et .et-ce{width:16%}.tbl.et .et-c3{width:10%}.tbl.et .et-cp{width:13%}.tbl.et .et-c4{width:104px}.tbl.et .et-c5{width:84px}.tbl.et .et-c6{width:204px}
+.tbl.emp .tact{flex-wrap:nowrap;gap:4px}
+@media(min-width:768px){.tbl.emp:not(.et) th:last-child,.tbl.emp:not(.et) td:nth-last-child(2){width:128px}.emp-tb .m-only{display:none}}
+.tbl.et .et-c5{width:100px}.tbl.emp th{white-space:nowrap}

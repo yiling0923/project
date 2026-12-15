@@ -6,6 +6,7 @@
     use App\Livewire\MyProfile;
     use App\Models\Employee;
     use App\Models\User;
+    use App\Support\Org;
     $me = $this->me;
     $acc = $this->canAccounts;
     $total = $this->list->count();
@@ -25,12 +26,13 @@
     $statuses = array_filter(Employee::STATUSES, fn ($s) => $this->people->contains(fn ($u) => $u->employee?->status === $s));
     $lastIn = fn (User $u) => $u->last_login_at ? 'Last in '.$u->last_login_at->format('d/m/y') : 'Not signed in yet';
     $chips = array_filter(['fDept' => $fDept !== '' ? ($this->departments[$fDept] ?? null) : null, 'fLv' => $fLv !== '' ? (User::levels()[$fLv] ?? null) : null,
+        'fTeam' => $fTeam !== '' ? ($fTeam === 'none' ? 'Not in a Team' : ($this->teams->firstWhere('id', (int) $fTeam)?->name)) : null,
         'fStatus' => $fStatus !== '' ? $fStatus : null,
         'fAcc' => $fAcc !== '' ? ['on' => 'Account on', 'off' => 'Account off', 'never' => 'Not signed in yet'][$fAcc] ?? null : null]);
     $switch = fn (User $u) => '<button type="button" class="switch '.($u->is_active ? 'on' : '').'" role="switch" aria-checked="'.($u->is_active ? 'true' : 'false').'" aria-label="Account for '.e($u->name).'"'
         .($u->id === $me->id ? ' disabled' : '').' data-tip="'.($u->id === $me->id ? 'You cannot switch off your own account' : ($u->is_active ? 'Account on · click to switch off' : 'Account off · click to switch on')).'"'
         .' wire:click="toggleAccount('.$u->id.', '.($u->is_active ? 'false' : 'true').')"><i></i></button>';
-    $crown = fn (User $u) => $u->teamMember?->is_lead ? '<span class="crown" data-tip="Team lead">'.\App\Support\Icon::svg('crown').'</span>' : '';
+    $crown = fn (User $u) => ($u->teamMember?->is_lead && $u->id !== $u->employee?->department?->head_id) ? '<span class="crown" data-tip="Team lead">'.\App\Support\Icon::svg('crown').'</span>' : '';
     $status = fn (User $u) => $u->employee?->status ? '<span class="chip sm '.(Employee::STATUS_TONE[$u->employee->status] ?? 'c-gray').'">'.e($u->employee->status).'</span>' : '—';
     $pwBlock = 'oncopy="return false" oncut="return false" ondragstart="return false"';
     // phones: the column headers are hidden, so sorting is a select (value "key:direction")
@@ -41,7 +43,10 @@
     $onPage = $pageIds->intersect($sel)->count();
     $allOn = $pageIds->isNotEmpty() && $onPage === $pageIds->count();
     $someOn = $onPage > 0 && ! $allOn;
-    $cols = ($acc ? 8 : 6);
+    $cols = ($acc ? 9 : 7);
+    $view = $this->mode;
+    $teamOpts = $this->teams->when($this->fDept !== '', fn ($c) => $c->where('department_id', (int) $this->fDept))->groupBy(fn ($t) => \App\Support\Org::departments()[$t->department_id] ?? 'No Department')
+        ->sortBy(fn ($ts, $d) => array_search($d, array_values(\App\Support\Org::departments()->all()), true));
 @endphp
 <div>
     @unless ($this->seesAll)
@@ -49,33 +54,40 @@
     @endunless
 
     <section class="card">
-        <div class="toolbar">
+        <div class="toolbar emp-tb">
+            <div class="seg et-sw" role="group" aria-label="View">
+                <button type="button" aria-pressed="{{ $view === 'team' ? 'true' : 'false' }}" wire:click="setView('team')"><x-ic name="users-round" />By Team</button>
+                <button type="button" aria-pressed="{{ $view === 'list' ? 'true' : 'false' }}" wire:click="setView('list')"><x-ic name="list" />List</button>
+            </div>
             <div class="search"><x-ic name="search" />
-                <input wire:model.live.debounce.150ms="q" placeholder="Search name, staff no. or email" aria-label="Search employees" autocomplete="off">
+                <input wire:model.live.debounce.150ms="q" placeholder="Search Staff No, Name, Email ..." aria-label="Search employees" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <x-filter-pop :count="count($chips)" clear="clearFilters">
-            <div class="flp-r"><label>Department</label><select class="input sel {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
-                <option value="">All departments</option>
+            <select class="input sel f-dept {{ $fDept !== '' ? 'on' : '' }}" aria-label="All departments" wire:model.live="fDept">
+                <option value="">All Departments</option>
                 @foreach ($this->departments as $id => $name)<option value="{{ $id }}">{{ $name }}</option>@endforeach
-            </select></div>
-            <div class="flp-r"><label>Designation</label><select class="input sel {{ $fLv !== '' ? 'on' : '' }}" aria-label="All designations" wire:model.live="fLv">
-                <option value="">All designations</option>
-                @foreach ($levels as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
-            </select></div>
-            <div class="flp-r"><label>Status</label><select class="input sel {{ $fStatus !== '' ? 'on' : '' }}" aria-label="All statuses" wire:model.live="fStatus">
-                <option value="">All statuses</option>
-                @foreach ($statuses as $s)<option value="{{ $s }}">{{ $s }}</option>@endforeach
-            </select></div>
-            @if ($acc)
-                <div class="flp-r"><label>Account</label><select class="input sel {{ $fAcc !== '' ? 'on' : '' }}" aria-label="All accounts" wire:model.live="fAcc">
-                    <option value="">All accounts</option><option value="on">Account on</option><option value="off">Account off</option><option value="never">Not signed in yet</option>
-                </select></div>
-            @endif
-            </x-filter-pop>
-            <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
-                @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
             </select>
+            <select class="input sel f-team {{ $fTeam !== '' ? 'on' : '' }}" aria-label="All teams" wire:model.live="fTeam">
+                <option value="">All Teams</option>
+                @foreach ($teamOpts as $deptName => $ts)
+                    @if ($fDept !== '')@foreach ($ts as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach
+                    @else<optgroup label="{{ $deptName }}">@foreach ($ts as $t)<option value="{{ $t->id }}">{{ $t->name }}</option>@endforeach</optgroup>@endif
+                @endforeach
+                <option value="none">Not in a Team</option>
+            </select>
+            <select class="input sel f-lv {{ $fLv !== '' ? 'on' : '' }}" aria-label="All designations" wire:model.live="fLv">
+                <option value="">All Designations</option>
+                @foreach ($levels as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
+            </select>
+            <select class="input sel f-st {{ $fStatus !== '' ? 'on' : '' }}" aria-label="All statuses" wire:model.live="fStatus">
+                <option value="">All Statuses</option>
+                @foreach ($statuses as $s)<option value="{{ $s }}">{{ $s }}</option>@endforeach
+            </select>
+            @if ($view === 'list')
+                <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
+                    @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
+                </select>
+            @endif
             <button type="button" class="btn sec" wire:click="exportCsv(false)"><x-ic name="download" />Export CSV</button>
         </div>
         @if ($chips)
@@ -89,16 +101,17 @@
         @if ($acc && ($n = $this->selected->count()))
             <div class="bulk" role="region" aria-label="Bulk actions"><b>{{ $n }} selected</b>
                 <button type="button" class="btn sm sec" wire:click="exportCsv(true)"><x-ic name="download" />Export CSV</button>
-                <button type="button" class="btn sm sec" wire:click="bulkAccount(true)"><x-ic name="circle-check" />Account on</button>
-                <button type="button" class="btn sm danger-o" wire:click="bulkAccount(false)"><x-ic name="circle-slash" />Account off</button>
-                <button type="button" class="btn sm sec end" wire:click="clearSelection"><x-ic name="x" />Clear selection</button>
+                <button type="button" class="btn sm sec" wire:click="bulkAccount(true)"><x-ic name="circle-check" />Account On</button>
+                <button type="button" class="btn sm danger-o" wire:click="bulkAccount(false)"><x-ic name="circle-slash" />Account Off</button>
+                <button type="button" class="btn sm sec end" wire:click="clearSelection"><x-ic name="x" />Clear Selection</button>
             </div>
         @endif
 
+        @if ($view === 'list')
         <div class="scroll mcards"><table class="tbl emp mcards">
             <thead><tr>
                 @if ($acc)<th class="cbcol"><input type="checkbox" class="cb" @checked($allOn) data-mixed="{{ $someOn ? '1' : '0' }}" aria-label="Select all on this page" wire:click="selectPage($event.target.checked)"></th>@endif
-                {!! $th('name', 'Employee') !!}{!! $th('title', 'Position') !!}{!! $th('desig', 'Designation') !!}{!! $th('dept', 'Department') !!}{!! $th('status', 'Status') !!}@if ($acc){!! $th('last', 'Account') !!}@endif<th>Actions</th>
+                {!! $th('name', 'Employee') !!}{!! $th('title', 'Position') !!}{!! $th('desig', 'Designation') !!}{!! $th('team', 'Team') !!}{!! $th('dept', 'Department') !!}{!! $th('status', 'Status') !!}@if ($acc){!! $th('last', 'Account') !!}@endif<th>Actions</th>
             </tr></thead>
             <tbody>
                 @forelse ($this->rows as $u)
@@ -108,6 +121,7 @@
                         <td><button type="button" class="who-c emp-n" wire:click="view({{ $u->id }})" aria-label="Quick view {{ $u->name }}"><span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><span><b>{{ $u->name }}{!! $crown($u) !!}</b><small>{{ $e?->staff_no ?? '—' }} · {{ $u->email ?? '—' }}</small></span></button></td>
                         <td>{{ $e?->position ?? '—' }}</td>
                         <td class="nowrap">{{ User::levels()[$e?->level] ?? '—' }}</td>
+                        <td>{{ $u->teamMember?->team?->name ?? '—' }}</td>
                         <td class="nowrap">{{ $e?->department?->name ?? '—' }}</td>
                         <td>{!! $status($u) !!}</td>
                         @if ($acc)
@@ -158,6 +172,59 @@
                 </span>
             </div>
         </div>
+        @else
+            @php $g = $this->groups; @endphp
+            <div class="et-wrap">
+                @if ($g['top']->isNotEmpty())
+                    <div class="et-box et-top">@include('livewire.partials.emp-team-table', ['rows' => $g['top'], 'gkey' => 'top', 'team' => null, 'own' => false, 'canCrown' => false])</div>
+                @endif
+                @foreach ($g['depts'] as [$did, $dname, $teams, $own, $headId])
+                    @php
+                        $np = $teams->sum(fn ($p) => $p[1]->count()) + $own->count();
+                        $nt = $teams->count();
+                        $dOpen = ! in_array($did, $this->closedDepts, true);
+                    @endphp
+                    <div class="et-dh {{ $dOpen ? 'open' : '' }}" wire:key="dh-{{ $did }}">
+                        <button type="button" class="et-dt" wire:click="toggleDept({{ $did }})" aria-expanded="{{ $dOpen ? 'true' : 'false' }}" aria-label="{{ $dOpen ? 'Close' : 'Open' }} {{ $dname }}"><x-ic name="{{ $dOpen ? 'chevron-down' : 'chevron-right' }}" /><i class="dp-dot" style="background:{{ Org::color($dname) }}"></i><b>{{ $dname }}</b><span class="et-dc">· {{ $nt }} {{ $nt === 1 ? 'team' : 'teams' }} · {{ $np }} {{ $np === 1 ? 'person' : 'people' }}</span></button>
+                        <span class="et-ln"></span>
+                        @if ($this->canTeam($did))<button type="button" class="btn sm sec" wire:click="$dispatch('team-new', { dept: {{ $did }} })"><x-ic name="plus" />New Team</button>@endif
+                    </div>
+                    @if ($dOpen)
+                        @if ($own->isNotEmpty())
+                            <div class="et-box et-own">@include('livewire.partials.emp-team-table', ['rows' => $own, 'gkey' => 'd'.$did, 'team' => null, 'own' => true, 'canCrown' => false])</div>
+                        @endif
+                        @if ($teams->isEmpty() && $own->isEmpty())<p class="xs muted et-none">No teams yet.</p>@endif
+                        @foreach ($teams as [$t, $trows])
+                            @php
+                                $isOpen = ! in_array($t->id, $this->closed, true);
+                                $leads = $trows->filter(fn ($u) => $u->teamMember?->is_lead && $u->id !== $headId)->pluck('name');
+                                $mg = $this->canTeam($did) && ! $t->is_locked;
+                                $cnt = $trows->count();
+                                $badge = mb_strtoupper(collect(preg_split('/\s+/', trim($t->name)))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->implode('')) ?: '?';
+                                $tones = ['#534AB7', '#0F6E56', '#993C1D', '#185FA5', '#854F0B', '#993556', '#3B6D11', '#5F5E5A'];
+                            @endphp
+                            <div class="et-box {{ $isOpen ? 'open' : '' }}" wire:key="tb-{{ $t->id }}">
+                                <div class="et-h">
+                                    <button type="button" class="et-tg" wire:click="toggleTeam({{ $t->id }})" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" aria-label="{{ $isOpen ? 'Close' : 'Open' }} {{ $t->name }}"><x-ic name="{{ $isOpen ? 'chevron-down' : 'chevron-right' }}" /><span class="et-bdg" style="background:{{ $tones[$t->id % count($tones)] }}">{{ $badge }}</span><b>{{ $t->name }}</b><span class="et-m">@if ($leads->isNotEmpty())· <span class="crown" aria-hidden="true"><x-ic name="crown" /></span>{{ $leads->implode(', ') }} @endif· {{ $cnt }} {{ $cnt === 1 ? 'person' : 'people' }}</span></button>
+                                    <span class="et-r">
+                                        @if ($t->is_locked)<span class="chip sm c-gray" data-tip="Fixed team: it cannot be edited or deleted"><x-ic name="lock" />Fixed Team</span>
+                                        @elseif ($mg)
+                                            <button type="button" class="btn sm sec" wire:click="$dispatch('team-edit', { id: {{ $t->id }} })"><x-ic name="user-plus" />Add People</button>
+                                            <x-ib icon="square-pen" tip="Edit Team" wire:click="$dispatch('team-edit', { id: {{ $t->id }} })" />
+                                            <x-ib icon="trash-2" tip="Delete Team" tone="bd dng" wire:click="$dispatch('team-delete', { tid: {{ $t->id }} })" />
+                                        @endif
+                                    </span>
+                                </div>
+                                @if ($isOpen)@include('livewire.partials.emp-team-table', ['rows' => $trows, 'gkey' => (string) $t->id, 'team' => $t, 'own' => false, 'canCrown' => $mg])@endif
+                            </div>
+                        @endforeach
+                    @endif
+                @endforeach
+                @if ($g['top']->isEmpty() && $g['depts'] === [])
+                    <div class="empty"><span class="big"><x-ic name="search-x" /></span><h3>No one matches</h3><p class="muted small">Try clearing the search or a filter.</p></div>
+                @endif
+            </div>
+        @endif
     </section>
 
     {{-- ================= quick view (mock viewEmp slide-over) ================= --}}
@@ -254,4 +321,5 @@
     @if ($this->canImport)
         <livewire:employee-import />
     @endif
+    <livewire:teams />
 </div>

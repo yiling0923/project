@@ -32,7 +32,7 @@ class EmployeesTest extends TestCase
     public function test_who_can_open_the_page_and_whom_they_see(): void
     {
         foreach (['tang', 'ahfa', 'leon.ong'] as $boss) {
-            $this->actingAs($this->user($boss))->get('/employees')->assertOk()->assertSee('Gary')->assertSee('Ivan')->assertSee('All accounts');
+            $this->actingAs($this->user($boss))->get('/employees')->assertOk()->assertSee('Gary')->assertSee('Ivan')->assertSee('All Teams')->assertSee('By Team');
         }
         // Head of Dept (Back End): only their own department, no account controls
         // (the "Today" card already shown, so its list of waiting work — which may name Ivan — is not on the page)
@@ -70,7 +70,7 @@ class EmployeesTest extends TestCase
     public function test_phone_cards_and_sort_select(): void
     {
         $this->actingAs($this->user('tang'));
-        $c = Livewire::test(Employees::class);
+        $c = Livewire::test(Employees::class)->call('setView', 'list');
         $html = $c->html();
         $this->assertStringContainsString('class="tbl emp mcards"', $html);
         $this->assertSame($c->instance()->rows->count(), substr_count($html, '<td class="mc"'));
@@ -321,5 +321,72 @@ class EmployeesTest extends TestCase
     {
         $this->actingAs($this->user('tang'))->get('/employees')->assertSee('Import CSV')->assertSee('Add employee');
         $this->actingAs($this->user('gan.siong.yi'))->get('/employees')->assertDontSee('Import CSV')->assertSee('Add employee');
+    }
+
+    /* People mockup (owner 2026-12-15): By Team and List, one-row filter bar, team boxes */
+    public function test_by_team_is_the_default_view_and_the_choice_is_kept(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $c = Livewire::test(Employees::class)->assertSet('mode', 'team')->assertSee('New Team')->assertSee('Add People');
+        $c->call('setView', 'list')->assertSet('mode', 'list')->assertDontSee('New Team');
+        Livewire::test(Employees::class)->assertSet('mode', 'list');   // remembered in the session
+        Livewire::test(Employees::class)->call('setView', 'team')->assertSet('mode', 'team');
+    }
+
+    public function test_by_team_groups_people_into_their_team_with_the_lead_first(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $g = Livewire::test(Employees::class)->get('groups');
+        $everyone = collect($g['top'])->merge(collect($g['depts'])->flatMap(fn ($d) => collect($d[3])->merge($d[2]->flatMap(fn ($p) => $p[1]))));
+        $this->assertSame($everyone->count(), $everyone->pluck('id')->unique()->count());   // nobody twice
+        $team = collect($g['depts'])->flatMap(fn ($d) => $d[2])->first(fn ($p) => $p[1]->contains(fn ($u) => $u->teamMember->is_lead) && $p[1]->count() > 1);
+        $this->assertNotNull($team);
+        $this->assertTrue($team[1]->first()->teamMember->is_lead);   // the team lead sits on top of the team
+        // CEO and GM work across departments: they are in the top table, not in a team
+        $this->assertTrue(collect($g['top'])->contains(fn ($u) => $u->employee->level === 'CEO'));
+    }
+
+    public function test_team_filter_and_filters_hide_empty_teams(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $team = \App\Models\Team::whereHas('members')->firstOrFail();
+        $c = Livewire::test(Employees::class)->set('fTeam', (string) $team->id);
+        $names = $c->get('list')->pluck('name')->sort()->values()->all();
+        $this->assertSame($team->members->map(fn ($m) => $m->user->name)->sort()->values()->all(), $names);
+        $shown = collect($c->get('groups')['depts'])->flatMap(fn ($d) => $d[2])->map(fn ($p) => $p[0]->id)->all();
+        $this->assertSame([$team->id], $shown);   // while filtering, the other teams are not shown
+        $c->call('clearFilters')->assertSet('fTeam', '');
+        $none = Livewire::test(Employees::class)->set('fTeam', 'none')->get('list');
+        $this->assertTrue($none->every(fn ($u) => ! $u->teamMember));
+    }
+
+    public function test_teams_and_departments_can_be_closed_and_opened(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $t = \App\Models\Team::firstOrFail();
+        Livewire::test(Employees::class)->call('toggleTeam', $t->id)->assertSet('closed', [$t->id])->call('toggleTeam', $t->id)->assertSet('closed', [])
+            ->call('toggleDept', $t->department_id)->assertSet('closedDepts', [$t->department_id]);
+        Livewire::test(Employees::class)->assertSet('closedDepts', [$t->department_id]);   // departments are remembered
+    }
+
+    public function test_the_team_editor_opens_from_the_page_and_changes_the_team(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $dept = \App\Models\Department::where('name', 'General')->firstOrFail();
+        $c = Livewire::test(\App\Livewire\Teams::class)->dispatch('team-new', dept: $dept->id)->assertSet('modal', 'edit')->assertSet('dept', (string) $dept->id)
+            ->set('name', 'Mock Team')->call('save')->assertSet('modal', null)->assertDispatched('employees-changed');
+        $team = \App\Models\Team::where('name', 'Mock Team')->firstOrFail();
+        $this->assertSame($dept->id, $team->department_id);
+        $c->dispatch('team-delete', tid: $team->id)->assertSet('modal', 'del')->call('deleteTeam')->assertSet('modal', null);
+        $this->assertNull(\App\Models\Team::find($team->id));
+    }
+
+    public function test_only_team_managers_see_new_team(): void
+    {
+        $this->actingAs($this->user('gan.siong.yi'));   // Head of Dept: own department only
+        $c = Livewire::test(Employees::class);
+        $own = $this->user('gan.siong.yi')->employee->department_id;
+        $this->assertTrue($c->instance()->canTeam($own));
+        $this->assertFalse($c->instance()->canTeam($own + 1000));
     }
 }

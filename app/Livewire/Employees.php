@@ -46,6 +46,17 @@ class Employees extends Component
 
     public string $fStatus = '';
 
+    /** Team filter: '' = all, 'none' = people in no team, else a team id. */
+    public string $fTeam = '';
+
+    /** 'team' = By Team (the top table, then each department and its teams), 'list' = one flat table. Kept in the session. */
+    public string $mode = 'team';
+
+    /** Teams and departments the person has closed in By Team (ids). Departments are kept in the session. */
+    public array $closed = [];
+
+    public array $closedDepts = [];
+
     /** Selected rows (user ids as strings), for the bulk bar. */
     public array $sel = [];
 
@@ -74,6 +85,8 @@ class Employees extends Component
      */
     public function mount(?User $user = null, ?\App\Models\Department $department = null, ?string $lv = null): void
     {
+        $this->mode = session('emp.view') === 'list' ? 'list' : 'team';
+        $this->closedDepts = array_map('intval', (array) session('emp.closedDepts', []));
         if ($user?->exists) {
             $this->view($user->id);
         }
@@ -159,10 +172,11 @@ class Employees extends Component
         $q = mb_strtolower(trim($this->q));
         $deptOrder = $this->departments->keys()->flip();
 
-        $list = $this->people->filter(fn (User $u) => ($q === '' || str_contains(mb_strtolower(implode(' ', [$u->name, $u->employee?->staff_no, $u->email])), $q))
+        $list = $this->people->filter(fn (User $u) => ($q === '' || str_contains(mb_strtolower(implode(' ', [$u->name, $u->employee?->staff_no, $u->email, $u->teamMember?->team?->name])), $q))
             && ($this->fDept === '' || (string) $u->employee?->department_id === $this->fDept)
             && ($this->fLv === '' || $u->employee?->level === $this->fLv)
             && ($this->fStatus === '' || $u->employee?->status === $this->fStatus)
+            && ($this->fTeam === '' || ($this->fTeam === 'none' ? ! $u->teamMember : (string) $u->teamMember?->team_id === $this->fTeam))
             && ($this->fAcc === '' || ! $this->canAccounts || match ($this->fAcc) {
                 'on' => $u->is_active, 'off' => ! $u->is_active, 'never' => $u->last_login_at === null, default => true,
             }));
@@ -171,6 +185,7 @@ class Employees extends Component
         $cmp = match ($this->sort) {
             'title' => fn ($a, $b) => strnatcasecmp((string) $a->employee?->position, (string) $b->employee?->position) ?: strnatcasecmp($a->name, $b->name),
             'desig' => fn ($a, $b) => ($lv($a) <=> $lv($b)) ?: strnatcasecmp($a->name, $b->name),
+            'team' => fn ($a, $b) => (($a->teamMember ? 0 : 1) <=> ($b->teamMember ? 0 : 1)) ?: strnatcasecmp((string) $a->teamMember?->team?->name, (string) $b->teamMember?->team?->name) ?: ($lv($a) <=> $lv($b)),
             'dept' => fn ($a, $b) => (($deptOrder[$a->employee?->department_id] ?? 99) <=> ($deptOrder[$b->employee?->department_id] ?? 99)) ?: ($lv($a) <=> $lv($b)),
             'status' => fn ($a, $b) => ((array_search($a->employee?->status, Employee::STATUSES, true) === false ? 99 : array_search($a->employee?->status, Employee::STATUSES, true)) <=> (array_search($b->employee?->status, Employee::STATUSES, true) === false ? 99 : array_search($b->employee?->status, Employee::STATUSES, true))) ?: strnatcasecmp($a->name, $b->name),
             'last' => fn ($a, $b) => ($b->last_login_at?->timestamp ?? 0) <=> ($a->last_login_at?->timestamp ?? 0),
@@ -215,7 +230,7 @@ class Employees extends Component
 
     public function updated($name): void
     {
-        if (in_array($name, ['q', 'fDept', 'fLv', 'fAcc', 'fStatus', 'size'], true)) {
+        if (in_array($name, ['q', 'fDept', 'fLv', 'fAcc', 'fStatus', 'fTeam', 'size'], true)) {
             $this->page = 1;
         }
         if ($name === 'size' && ! in_array($this->size, self::SIZES, true)) {
@@ -225,7 +240,7 @@ class Employees extends Component
 
     public function sortBy(string $key): void
     {
-        if (! in_array($key, ['name', 'title', 'desig', 'dept', 'status', 'last'], true)) {
+        if (! in_array($key, ['name', 'title', 'desig', 'team', 'dept', 'status', 'last'], true)) {
             return;
         }
         $this->dir = $this->sort === $key ? -$this->dir : 1;
@@ -236,7 +251,7 @@ class Employees extends Component
     public function sortPick(string $value): void
     {
         [$key, $dir] = array_pad(explode(':', $value, 2), 2, '1');
-        if (! in_array($key, ['name', 'title', 'desig', 'dept', 'status', 'last'], true)) {
+        if (! in_array($key, ['name', 'title', 'desig', 'team', 'dept', 'status', 'last'], true)) {
             return;
         }
         $this->sort = $key;
@@ -251,7 +266,99 @@ class Employees extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('q', 'fDept', 'fLv', 'fAcc', 'fStatus', 'page');
+        $this->reset('q', 'fDept', 'fLv', 'fAcc', 'fStatus', 'fTeam', 'page');
+    }
+
+    public function setView(string $v): void
+    {
+        $this->mode = $v === 'list' ? 'list' : 'team';
+        session(['emp.view' => $this->mode]);
+        $this->page = 1;
+    }
+
+    public function toggleTeam(int $id): void
+    {
+        $this->closed = in_array($id, $this->closed, true) ? array_values(array_diff($this->closed, [$id])) : [...$this->closed, $id];
+    }
+
+    public function toggleDept(int $id): void
+    {
+        $this->closedDepts = in_array($id, $this->closedDepts, true) ? array_values(array_diff($this->closedDepts, [$id])) : [...$this->closedDepts, $id];
+        session(['emp.closedDepts' => $this->closedDepts]);
+    }
+
+    /** The box in a team table's header: tick or untick everyone in that table. */
+    public function selectGroup(array $ids, bool $on): void
+    {
+        $ids = array_map('strval', $ids);
+        $this->sel = array_values($on ? array_unique([...$this->sel, ...$ids]) : array_diff($this->sel, $ids));
+    }
+
+    /** "Manage groups and team leads" (Access Roles): 1 = every team, 'dept' = own department, 0 = view only. */
+    public function canTeam(?int $deptId): bool
+    {
+        $l = $this->me->actionLevel('teams');
+
+        return $l === 1 || ($l === 'dept' && $deptId !== null && $deptId === $this->me->employee?->department_id);
+    }
+
+    /** Is any search or filter on? Then By Team hides the teams nobody matches. */
+    #[Computed]
+    public function filtering(): bool
+    {
+        return trim($this->q) !== '' || $this->fDept !== '' || $this->fLv !== '' || $this->fTeam !== '' || $this->fStatus !== '' || $this->fAcc !== '';
+    }
+
+    /** Every team, newest first inside its department (the Team filter and By Team). */
+    #[Computed]
+    public function teams(): Collection
+    {
+        return \App\Models\Team::orderByDesc('id')->get();
+    }
+
+    /**
+     * By Team (People mockup, owner 2026-12-15): `top` = company-wide people (CEO, GM) and people in no listed department;
+     * `depts` = [id, name, [[Team, rows]…], own rows] in the saved department order. Own rows = people of that department in
+     * no team: the Head of Department first, then by designation.
+     */
+    #[Computed]
+    public function groups(): array
+    {
+        $wide = array_flip(\App\Models\Designation::codes('company_wide'));
+        $orgDepts = Org::departments();   // id => name, in the saved order
+        $lv = fn (User $u) => \App\Models\Designation::order($u->employee?->level);
+        $cmp = fn (array $a, array $b) => $a <=> $b;
+        $top = $this->list->filter(fn (User $u) => isset($wide[$u->employee?->level]) || (! $u->teamMember && ! $orgDepts->has($u->employee?->department_id)))
+            ->sort(fn ($a, $b) => $cmp([isset($wide[$a->employee?->level]) ? 0 : 1, $lv($a), $a->name], [isset($wide[$b->employee?->level]) ? 0 : 1, $lv($b), $b->name]))->values();
+        $inTeam = [];
+        $direct = [];
+        foreach ($this->list as $u) {
+            if (isset($wide[$u->employee?->level])) {
+                continue;
+            }
+            if ($u->teamMember) {
+                $inTeam[$u->teamMember->team_id][] = $u;
+            } elseif ($orgDepts->has($u->employee?->department_id)) {
+                $direct[$u->employee->department_id][] = $u;
+            }
+        }
+        $heads = \App\Models\Department::pluck('head_id', 'id');
+        $depts = [];
+        foreach ($orgDepts as $id => $name) {
+            if ($this->fDept !== '' && (string) $id !== $this->fDept) {
+                continue;
+            }
+            $teams = $this->teams->where('department_id', $id)->map(fn ($t) => [$t, collect($inTeam[$t->id] ?? [])
+                ->sort(fn ($a, $b) => $cmp([$a->teamMember->is_lead ? 0 : 1, $lv($a), $a->name], [$b->teamMember->is_lead ? 0 : 1, $lv($b), $b->name]))->values()])
+                ->filter(fn ($p) => ! $this->filtering || $p[1]->isNotEmpty())->values();
+            $own = collect($direct[$id] ?? [])->sort(fn ($a, $b) => $cmp([$heads[$id] === $a->id ? 0 : 1, $lv($a), $a->name], [$heads[$id] === $b->id ? 0 : 1, $lv($b), $b->name]))->values();
+            if ($teams->isEmpty() && $own->isEmpty() && $this->filtering) {
+                continue;
+            }
+            $depts[] = [$id, $name, $teams, $own, $heads[$id] ?? null];
+        }
+
+        return ['top' => $top, 'depts' => $depts];
     }
 
     /* ===================== popups ===================== */
@@ -449,7 +556,7 @@ class Employees extends Component
     #[On('employees-changed')]
     public function refreshList(): void
     {
-        unset($this->people, $this->list, $this->rows, $this->target, $this->selected);
+        unset($this->people, $this->list, $this->rows, $this->target, $this->selected, $this->teams, $this->groups);
     }
 
     /* ===================== helpers ===================== */
@@ -465,7 +572,7 @@ class Employees extends Component
     private function done(string $message, string $icon = 'check'): void
     {
         $this->closeModal();
-        unset($this->people, $this->list, $this->rows, $this->target, $this->selected);
+        unset($this->people, $this->list, $this->rows, $this->target, $this->selected, $this->teams, $this->groups);
         $this->dispatch('toast', message: $message, icon: $icon);
     }
 
