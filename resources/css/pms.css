@@ -3385,7 +3385,6 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .modal .rp-row .btn{flex:none;white-space:nowrap}
 .modal .rp-row+.ferr,.modal .rp-row+.xs{margin-top:6px}
 #ee-pw{margin:0}
-.modal-f{margin-top:18px}
 @media(max-width:600px){.modal .rp-row{flex-wrap:wrap}.modal .rp-row .pw-wrap{flex:1 1 100%}}
 .pwl{display:flex;align-items:center;justify-content:space-between;gap:10px;background:none;padding:0;margin:0 0 4px;border:0}
 .pwl label{margin:0}

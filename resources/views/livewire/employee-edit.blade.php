@@ -58,7 +58,7 @@
                         @endif
                     </div>
                 </div>
-                <div class="modal-f" style="margin-top:20px"><button type="button" class="btn sec" wire:click="close"><x-ic name="x" />Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
+                <div class="modal-f" style="margin-top:4px"><button type="button" class="btn sec" wire:click="close"><x-ic name="x" />Close</button><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
             </form>
         </div>
     @endif
