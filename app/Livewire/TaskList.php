@@ -1198,6 +1198,15 @@ class TaskList extends Component
             : view('livewire.task-list');
     }
 
+    /** Reset: no employee / status filter, empty search, default order. */
+    public function resetAll(): void
+    {
+        $this->reset('fWho', 'fStatus', 'q');
+        $this->sort = 'def';
+        $this->dir = 1;
+        $this->page = 1;
+    }
+
     public function clearFilters(): void
     {
         $this->reset('fWho', 'fStatus');

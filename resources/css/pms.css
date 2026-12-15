@@ -2959,3 +2959,24 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .np-steps.wz6 li:not(.cn){padding:5px 8px;gap:5px;font-size:12px}
 .np-steps.wz6 .n{width:19px;height:19px;font-size:10.5px}
 .np-steps.wz6 li.cn{margin:0 5px 0 3px}
+
+/* Owner 2026-12-15: task list filters are two buttons (each opens a short list) + Reset; there is no Sort drop-down */
+.fb{position:relative;flex:none}
+.fb-b{gap:6px}.fb-b.on{border-color:#9ec1f7;background:#eaf2ff;color:var(--blue-t)}
+.fb-b svg.lucide:last-child{width:14px;height:14px;opacity:.7}
+.fb-p{position:absolute;z-index:40;top:calc(100% + 6px);left:0;min-width:190px;max-height:280px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -12px rgba(20,35,63,.35);padding:5px}
+.fb-o{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:6px 10px;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--text)}
+.fb-o:hover{background:var(--blue-xl)}.fb-o.on{color:var(--blue-t);font-weight:600}
+.fb-o svg.lucide{width:14px;height:14px;color:var(--blue)}
+.fb-reset{flex:none}
+
+/* Owner 2026-12-15: scroll bars everywhere use the system's colours: slim, rounded, soft blue-grey, no arrows (Chrome / Edge / Safari); Firefox gets the thin version */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c3d1ea;border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#9fb4d9;background-clip:padding-box;border:2px solid transparent}
+::-webkit-scrollbar-button{display:none;width:0;height:0}
+::-webkit-scrollbar-corner{background:transparent}
+.sidebar ::-webkit-scrollbar-thumb,.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,.28);background-clip:padding-box}
+.sidebar ::-webkit-scrollbar-thumb:hover,.sidebar::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.45);background-clip:padding-box}
+@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:#c3d1ea transparent}.sidebar,.sidebar *{scrollbar-color:rgba(255,255,255,.3) transparent}}

@@ -787,3 +787,7 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Wizard steps follow the design image
 - The step cards are compact (as wide as their text) and joined by long lines with an arrow head that use the free width; the line is green after a finished step and grey otherwise. Both pop-ups now have a small connector item between the steps (`li.cn`). On phones (under 760px) the connectors are hidden and the cards wrap. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Task list filters as buttons + Reset; system scroll bars
+- Task list (My Tasks, project Tasks tab): the Filters panel and the Sort drop-down are gone. Employee and Status are two buttons, each opens a short list (the chosen value shows on the button, blue when on); a Reset button appears when a filter, the search or a sort is on and puts the list back to default (`TaskList::resetAll`). Sorting is by the column headers (phones have no column headers, so no sort there).
+- Scroll bars in the whole system: slim 8px, rounded, soft blue-grey thumb on a clear track, darker on hover, no arrow buttons; light thumb on the dark sidebar; Firefox gets thin + the same colour. CSS only. No migration. Run `npm run build`, then Ctrl+F5.

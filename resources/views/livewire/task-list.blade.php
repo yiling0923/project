@@ -48,27 +48,27 @@
             <input wire:model.live.debounce.150ms="q" placeholder="{{ $hideWho ? 'Search by task, project or person' : 'Search by task or person' }}" aria-label="Search tasks" autocomplete="off">
             <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="clearSearch"><x-ic name="x" /></button>
         </div>
-        <x-filter-pop :count="(($fWho !== '' ? 1 : 0) + ($fStatus !== '' ? 1 : 0))" clear="clearFilters">
+        {{-- two filter buttons (each opens a short list) and Reset (owner 2026-12-15; the Sort drop-down is gone: sort by the column headers) --}}
         @unless ($hideWho)
-            <div class="flp-r"><label>Employee</label><select class="input sel" aria-label="Filter by employee" wire:model.live="fWho">
-                <option value="">All employees</option>
-                @foreach ($people as $p)<option value="{{ $p->id }}">{{ $p->name }}</option>@endforeach
-            </select></div>
+            @php $whoName = $fWho !== '' ? $people->firstWhere('id', (int) $fWho)?->name : null; @endphp
+            <div class="fb" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
+                <button type="button" class="btn sec fb-b {{ $fWho !== '' ? 'on' : '' }}" x-on:click="open = ! open" :aria-expanded="open.toString()"><x-ic name="user" />{{ $whoName ?? 'Employee' }}<x-ic name="chevron-down" /></button>
+                <div class="fb-p" x-show="open" x-cloak style="display:none">
+                    <button type="button" class="fb-o {{ $fWho === '' ? 'on' : '' }}" wire:click="$set('fWho', '')" x-on:click="open = false">All employees @if ($fWho === '')<x-ic name="check" />@endif</button>
+                    @foreach ($people as $p)<button type="button" class="fb-o {{ (string) $fWho === (string) $p->id ? 'on' : '' }}" wire:click="$set('fWho', '{{ $p->id }}')" x-on:click="open = false">{{ $p->name }} @if ((string) $fWho === (string) $p->id)<x-ic name="check" />@endif</button>@endforeach
+                </div>
+            </div>
         @endunless
-        <div class="flp-r"><label>Status</label><select class="input sel" aria-label="Filter by status" wire:model.live="fStatus">
-            <option value="">All statuses</option>
-            @foreach ($stats as $s)<option value="{{ $s->value }}">{{ $s->value }}</option>@endforeach
-        </select></div>
-        </x-filter-pop>
-        {{-- phones: the column headers are hidden, so sorting is a select (value "key:direction") --}}
-        @php
-            $sorts = ['def:1' => 'Sort: Default', 'due:1' => 'Sort: Due date (soonest)', 'due:-1' => 'Sort: Due date (latest)', 'name:1' => 'Sort: Task A–Z']
-                + ($hideWho ? [] : ['who:1' => 'Sort: Employee'])
-                + ['prog:1' => 'Sort: Progress (low to high)', 'prog:-1' => 'Sort: Progress (high to low)', 'status:1' => 'Sort: Status', 'created:-1' => 'Sort: Newest first', 'id:1' => 'Sort: ID'];
-        @endphp
-        <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
-            @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
-        </select>
+        <div class="fb" x-data="{ open: false }" x-on:keydown.escape.window="open = false" x-on:click.outside="open = false">
+            <button type="button" class="btn sec fb-b {{ $fStatus !== '' ? 'on' : '' }}" x-on:click="open = ! open" :aria-expanded="open.toString()"><x-ic name="list-filter" />{{ $fStatus !== '' ? $fStatus : 'Status' }}<x-ic name="chevron-down" /></button>
+            <div class="fb-p" x-show="open" x-cloak style="display:none">
+                <button type="button" class="fb-o {{ $fStatus === '' ? 'on' : '' }}" wire:click="$set('fStatus', '')" x-on:click="open = false">All statuses @if ($fStatus === '')<x-ic name="check" />@endif</button>
+                @foreach ($stats as $st)<button type="button" class="fb-o {{ $fStatus === $st->value ? 'on' : '' }}" wire:click="$set('fStatus', '{{ $st->value }}')" x-on:click="open = false">{{ $st->value }} @if ($fStatus === $st->value)<x-ic name="check" />@endif</button>@endforeach
+            </div>
+        </div>
+        @if ($fWho !== '' || $fStatus !== '' || $q !== '' || $sort !== 'def')
+            <button type="button" class="btn sec fb-reset" wire:click="resetAll" data-tip="Back to the default view"><x-ic name="rotate-ccw" />Reset</button>
+        @endif
     </div>
 
     {{-- bulk bar (shows when something is selected) --}}

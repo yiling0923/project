@@ -64,10 +64,12 @@ class MyTasksTest extends TestCase
         $html = $c->html();
         $this->assertStringContainsString('class="scroll mcards"', $html);
         $this->assertSame($c->get('rows')->count(), substr_count($html, '<td class="mc"'));   // one card per row
-        $this->assertStringContainsString('class="input sel m-only" aria-label="Sort"', $html);
+        $this->assertStringNotContainsString('aria-label="Sort"', $html);   // no Sort drop-down any more
+        $this->assertStringNotContainsString('fb-reset', $html);            // Reset only shows once something is set
 
         $c->call('sortPick', 'due:-1')->assertSet('sort', 'due')->assertSet('dir', -1)->assertSet('page', 1);
         $c->call('sortPick', 'password:1')->assertSet('sort', 'due');   // unknown keys are ignored
+        $c->assertSee('fb-reset', false)->call('resetAll')->assertSet('sort', 'def')->assertSet('fStatus', '')->assertDontSee('fb-reset', false);
     }
 
     public function test_an_update_at_100_percent_can_send_the_task_for_review(): void
