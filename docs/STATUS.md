@@ -920,3 +920,6 @@ Owner: the buttons and their hover colours were not consistent. The CSS had 19 h
 
 ## 2026-12-15 — My Profile follows the People mockup
 Last page of the People mockup. One wide Employment card (avatar, name, chips, Change Password, 12 fields four to a row incl. Display Name and Team) and a row of three Account and Security cards (Sign-in, Two-factor authentication, Signed-in Devices); see ui-standards #46. CSS from the mock added at the end of pms.css; the page title is "My Profile". No migration. Tests: only the 4 known date-dependent failures.
+
+## 2026-12-15 — No underline on hover
+Owner: the underline on hovered words (for example the Projects stage "In progress") looked ugly. Every hover underline is removed (Employees names, popover titles, "more" links, stage names, the Password Generate / Copy links) and `a`, `button`, `.link` and `summary` never underline on hover; the colour changes instead. CSS only, no migration.

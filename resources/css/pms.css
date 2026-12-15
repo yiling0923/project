@@ -1059,7 +1059,7 @@ a.ov-tile{cursor:pointer}a.ov-tile:hover{background:var(--blue-xl)}
 .tbl.emp{min-width:980px}
 .tbl.emp td{vertical-align:middle}
 .emp-n{background:none;border:0;padding:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.emp-n:hover b{color:var(--blue);text-decoration:underline}
+.emp-n:hover b{color:var(--blue)}
 .emp-n:focus-visible{outline:3px solid #b9d6ff;border-radius:8px}
 .input.sel.on{border-color:var(--blue);background:var(--blue-xl)}
 .accc{display:flex;align-items:center;gap:10px;line-height:1.3}
@@ -1674,7 +1674,7 @@ td.mc,.m-only{display:none}
 .pop-ic svg.lucide{width:16px;height:16px}
 .pop-b{flex:1;min-width:0;text-align:left;background:none;border:0;padding:0;cursor:pointer;color:inherit;font:inherit;display:flex;flex-direction:column;gap:2px}
 .pop-b b{font-size:13.5px;line-height:1.3}.pop-b small{font-size:12px;color:var(--muted);line-height:1.35}
-.pop-b:hover b{color:#1f4e9c;text-decoration:underline}
+.pop-b:hover b{color:#1f4e9c}
 .pop-t{font-size:11px;color:var(--muted)}
 .pop-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;background:none;border-radius:6px;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 .pop-x:hover{background:var(--gray-bg);color:#14233f}.pop-x svg.lucide{width:14px;height:14px}
@@ -1804,7 +1804,7 @@ td.mc,.m-only{display:none}
 .fwdbar>div:not(.fwd-a){flex:1;min-width:220px}.fwdbar b{display:block;color:#1f4e9c;font-size:14px}.fwdbar span{font-size:13px;color:#33507e}
 .fwdbar .rdyi{background:#1f6fe0;color:#fff}.fwd-a{display:flex;gap:8px;flex-wrap:wrap}
 /* Overview Reminders: "+N more" opens the full list (user 2026-11-25) */
-.ov-more{align-self:flex-start;background:none;border:0;padding:6px 2px 0;color:#1f4e9c;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ov-more:hover{text-decoration:underline}
+.ov-more{align-self:flex-start;background:none;border:0;padding:6px 2px 0;color:#1f4e9c;font:inherit;font-size:13px;font-weight:600;cursor:pointer}.ov-more:hover{color:var(--blue)}
 .rem-all{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow-y:auto;padding:2px}
 
 /* header Start project (user 2026-11-25): the Waiting to start chip is a button for the PM / PIC / Designer */
@@ -2433,7 +2433,7 @@ td.idcol .idtag{font-weight:500}
 
 /* Feature tasks: a small to-do list inside each feature (owner 2026-12-10) */
 .cgrid .ftl{background:none;border:0;padding:0;font:inherit;color:var(--blue-t);cursor:pointer;font-weight:500}
-.cgrid .ftl:hover{text-decoration:underline}
+.cgrid .ftl:hover{color:var(--blue)}
 .ftk-list{display:flex;flex-direction:column;border:1px solid var(--line2);border-radius:10px;margin:4px 0 10px;overflow:hidden}
 .ftk-r{display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--line2)}
 .ftk-r:last-child{border-bottom:0}
@@ -2447,7 +2447,7 @@ td.idcol .idtag{font-weight:500}
 
 /* Campaign stages: a step with brand tasks opens Brand tasks filtered to it (owner 2026-12-10) */
 .st.clk{cursor:pointer;border-radius:10px}
-.st.clk:hover .stt b{color:var(--blue-t);text-decoration:underline}
+.st.clk:hover .stt b{color:var(--blue-t)}
 .st.clk:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 .stp .stc{font-style:normal;font-size:11px;font-weight:700;color:var(--blue-t);background:var(--blue-xl);border-radius:99px;padding:1px 7px;margin-left:6px;vertical-align:1px}
 
@@ -3392,7 +3392,7 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .pw-act{display:flex;gap:14px}
 .pw-act .link{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:0;font:inherit;font-size:12.5px;font-weight:500;color:var(--blue);cursor:pointer}
 .pw-act .link svg.lucide{width:14px;height:14px}
-.pw-act .link:hover{text-decoration:underline}
+.pw-act .link:hover{color:var(--blue-d)}
 .pwl+.pw-wrap{margin-top:4px}
 /* Organization Chart (People mockup, owner 2026-12-15): one board with a bar, zoom and download */
 .oc-wrap{padding:0;overflow:hidden}
@@ -3466,3 +3466,5 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .pf-lock{font-size:12px}
 @media (max-width:1100px){.pf-acc{grid-template-columns:minmax(0,1fr)}.pf-split .pf-main .pf-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.pf-split .pf-main .pf-f{grid-template-columns:minmax(0,1fr)}.pf-merged{flex-wrap:wrap}.pf-merged .pf-pw{margin-left:0;width:100%;justify-content:center}}
+/* Hover never underlines words (owner 2026-12-15): the colour changes instead */
+a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
