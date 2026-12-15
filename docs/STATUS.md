@@ -797,3 +797,6 @@ New Project / New Campaign step bar: connectors are now a thin, even-length line
 
 ## 2026-12-15 — Reason lists reworded
 Return-the-work reasons are now: Incomplete deliverables, Does not meet the requirements, Defects found, Quality below standard, Other. Hold and Archive lists end with a plain "Other" (no "explain in the note"). The placeholder reads "Select a reason". Old history entries keep their original text. No migration, no build needed.
+
+## 2026-12-15 — Time Report striped rows
+Person rows 1, 3, 5 … in the Time Report table have a light tint; rows 2, 4, 6 … stay white. Opening a person does not change the pattern. CSS/Blade only; no migration.

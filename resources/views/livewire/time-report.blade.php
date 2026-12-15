@@ -87,7 +87,7 @@
                             $s['blk'] ? 'Flagged '.$s['blk'].' d' : null,
                         ])->filter()->implode(' · ');
                     @endphp
-                    <tr class="rlink trp mrow {{ $isOpen ? 'open' : '' }}" tabindex="0" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" wire:key="tr-{{ $r['uid'] }}" wire:click="toggle({{ $r['uid'] }})" x-on:keydown.enter="$wire.toggle({{ $r['uid'] }})">
+                    <tr class="rlink trp mrow {{ $loop->odd ? 'zb' : '' }} {{ $isOpen ? 'open' : '' }}" tabindex="0" aria-expanded="{{ $isOpen ? 'true' : 'false' }}" wire:key="tr-{{ $r['uid'] }}" wire:click="toggle({{ $r['uid'] }})" x-on:keydown.enter="$wire.toggle({{ $r['uid'] }})">
                         <td><span class="who-c">{!! $chev !!}<span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><span class="trn"><b>{{ $r['n'] }}</b><small>{{ $u->personLine() }}</small></span></span></td>
                         <td><div class="trch">{!! $chips !!}</div></td>
                         <td>@if ($s['n'])<b data-tip="{{ WorkTime::tip($s['usedFin']) }}">{{ $fmt($s['usedFin']) }}</b>@else–@endif @if ($s['open'] && $s['usedOpen'] > 0)<div class="xs muted">+ {{ $fmt($s['usedOpen']) }} so far</div>@endif</td>
