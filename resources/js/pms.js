@@ -319,7 +319,7 @@ window.pmsBellExpanded = open => {
     document.querySelectorAll('.bell').forEach(b => b.setAttribute('aria-expanded', String(open)));
     // the panel sits 6px under the bell that is on screen (not a fixed top), so there is no gap
     const bell = [...document.querySelectorAll('.bell')].find(b => b.offsetParent), np = document.getElementById('np');
-    if (open && bell && np) np.style.top = Math.round(bell.getBoundingClientRect().bottom + 6) + 'px';
+    if (open && bell && np) np.style.top = Math.max(8, Math.round(bell.getBoundingClientRect().bottom + 6)) + 'px';
 };
 window.pmsBellCount = c => document.querySelectorAll('.bell').forEach(b => {
     const bn = b.querySelector('.bn');
