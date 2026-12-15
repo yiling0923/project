@@ -62,6 +62,11 @@ class NewCampaign extends Component
 
     public string $newFeat = '';
 
+    /** Optional details for a feature typed here (name => text); saved with the feature, and with the library if it is kept. */
+    public string $newDesc = '';
+
+    public array $featDesc = [];
+
     /** Who gets what: [featureKey-bid => false] for unticked boxes; go-live per feature: [featureKey => ['d', 't']] */
     public array $pick = [];
 
@@ -278,8 +283,11 @@ class NewCampaign extends Component
         if (! $known && ! in_array($name, $this->extra, true)) {
             $this->extra[] = $name;
             $this->ask = $name;
+            if (trim($this->newDesc) !== '') {
+                $this->featDesc[$name] = mb_substr(trim($this->newDesc), 0, 2000);
+            }
         }
-        $this->newFeat = '';
+        $this->newFeat = $this->newDesc = '';
         unset($this->library);
     }
 
@@ -448,9 +456,10 @@ class NewCampaign extends Component
                 $c->campaignBrands()->create(['brand_id' => (int) $b, 'go_live_at' => $this->dt($b, 'live'), 'deadline_at' => $this->dt($b, 'due')]);
             }
             foreach ($T as [$name, $ms]) {
-                $feat = $c->features()->create(['name' => $name]);
+                $desc = ($this->featDesc[$name] ?? null) ?: LibraryFeature::whereRaw('LOWER(name) = ?', [mb_strtolower($name)])->value('description');
+                $feat = $c->features()->create(['name' => $name, 'description' => $desc ?: null]);
                 foreach ($ms as $b) {
-                    $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => (int) $b, 'title' => $name, 'stage' => 'To do',
+                    $r = $c->rollouts()->create(['campaign_feature_id' => $feat->id, 'brand_id' => (int) $b, 'title' => $name, 'stage' => 'To do', 'description' => $feat->description,
                         'publish_at' => $this->featureGoLive($name) ?? $this->dt($b, 'live')]);
                     RolloutLog::create(['rollout_id' => $r->id, 'user_id' => $me->id, 'text' => 'Created with the campaign wizard']);
                 }
@@ -472,7 +481,7 @@ class NewCampaign extends Component
             }
             foreach ($this->keep as $n) {
                 if (in_array($n, $this->feats, true) && ! LibraryFeature::whereRaw('LOWER(name) = ?', [mb_strtolower($n)])->exists()) {
-                    LibraryFeature::create(['name' => mb_substr($n, 0, 100), 'created_by' => $me->id, 'created_on' => today()]);
+                    LibraryFeature::create(['name' => mb_substr($n, 0, 100), 'description' => $this->featDesc[$n] ?? null, 'created_by' => $me->id, 'created_on' => today()]);
                 }
             }
 

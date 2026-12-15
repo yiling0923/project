@@ -76,7 +76,7 @@ class CampaignTest extends TestCase
             ->set("mdates.{$neko->id}.ld", '2027-02-01')->set("mdates.{$neko->id}.dd", '2027-02-05')->call('go', 1)
             ->assertSet('err', 'Neko89 (VN): the deadline is after its go-live. The deadline is when everything must be ready, so it comes first.')
             ->set("mdates.{$neko->id}.dd", '2027-01-28')->call('go', 1)->assertSet('step', 3)
-            ->call('toggleFeat', 'Lucky Spin', true)->set('newFeat', 'Red Envelope Rain')->call('addFeat')->assertSet('ask', 'Red Envelope Rain')->call('keepFeat', true)
+            ->call('toggleFeat', 'Lucky Spin', true)->set('newFeat', 'Red Envelope Rain')->set('newDesc', 'Daily red envelopes for every brand.')->call('addFeat')->assertSet('newDesc', '')->assertSet('ask', 'Red Envelope Rain')->call('keepFeat', true)
             ->call('go', 1)->assertSet('step', 4)
             ->call('setPick', 'Red Envelope Rain', (string) $eu9->id, false)->call('go', 1)->assertSet('err', 'Fill in "Go-live" for Lucky Spin.')   // required (2026-11-25)
             ->set('dates.'.NewCampaign::fkey('Lucky Spin').'.d', '2027-02-01')->set('dates.'.NewCampaign::fkey('Red Envelope Rain').'.d', '2027-02-01')
@@ -90,6 +90,9 @@ class CampaignTest extends TestCase
         $this->assertSame('2027-02-01', $camp->end_date->toDateString());   // no end date: the latest brand go-live
         $this->assertSame(3, $camp->prerequisites()->count());
         $this->assertTrue(LibraryFeature::where('name', 'Red Envelope Rain')->exists());
+        $this->assertSame('Daily red envelopes for every brand.', LibraryFeature::where('name', 'Red Envelope Rain')->value('description'));   // kept: the details go to Templates too
+        $this->assertSame('Daily red envelopes for every brand.', $camp->features()->where('name', 'Red Envelope Rain')->value('description'));
+        $this->assertSame('Daily red envelopes for every brand.', $camp->rollouts()->where('title', 'Red Envelope Rain')->first()->description);
         $this->assertTrue($camp->members()->where('user_id', $joe->id)->where('role', 'pm')->exists());
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
     }

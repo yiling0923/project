@@ -715,3 +715,8 @@ DB_PASSWORD=
 ## 2026-12-15 — New Campaign: Requirements is a button until clicked
 - Step 1 shows the Requirements title, the short note and an "Add Requirement" button. The Note / Type / Link form opens only after the click, with Add and Cancel. After a successful Add the form closes again; requirements already added stay listed.
 - Nothing about what is saved has changed. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign › Features: optional Details for a new feature
+- Typing a new feature name opens an optional "Details" box (same wording as the Add Feature pop-up). Press Add and the text is saved with the feature (`featDesc`), copied into each of its brand tasks, and saved to Templates when "Keep it" is chosen.
+- A feature picked from Templates now also brings its Templates description into the campaign and its brand tasks (before, only the name was copied).
+- The campaign wizard test now checks the description in all three places. No migration. Run `npm run build`, then Ctrl+F5.

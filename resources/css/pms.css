@@ -2800,3 +2800,4 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .wz-rq{display:flex;flex-direction:column;gap:16px}
 .wz-rq>.btn{align-self:flex-start}
 .wz-rq>.req-add .btn+.btn{margin-left:6px}
+.wz-new{display:flex;flex-direction:column;gap:10px}.wz-desc .desc{min-height:64px}
