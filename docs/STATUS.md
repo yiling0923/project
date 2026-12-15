@@ -806,3 +806,6 @@ A tinted person row keeps its colour when opened; the detail panel below it is p
 
 ## 2026-12-15 — Task view: order toggle, flush lists, slimmer flag badge
 In the task pop-up, Progress updates and History each have a small "Newest first / Oldest first" toggle with an up/down arrow. The two lists no longer have the indented left line, so dates line up with the cards above. The red Flagged badge has less padding and spacing. No migration.
+
+## 2026-12-15 — Task view lists tighter
+Entries in Progress updates and History sit closer together (3px gap, no extra padding), and the quote under an entry sits 1px below its line. CSS only; no migration.

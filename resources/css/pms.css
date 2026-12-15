@@ -3002,3 +3002,9 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-l li{border-left:0;padding-left:0}
 .tv .note.bad{padding:6px 10px;gap:7px;font-size:12.5px;line-height:1.4;align-items:flex-start}
 .tv .note.bad svg.lucide{width:14px;height:14px;margin-top:1px;flex:none}
+
+/* Task view lists (2026-12-15): tighter, even spacing between entries and under each quote */
+.tv-l ol{gap:3px;margin-top:4px}
+.tv-l li{padding:0;line-height:1.4}
+.tv-l li>span{line-height:1.4}
+.tv-l q{margin-top:1px;padding:2px 8px;line-height:1.35}
