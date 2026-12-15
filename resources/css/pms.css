@@ -2796,3 +2796,7 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .np-steps.wz6 li{flex:1 1 auto;gap:6px;padding:6px 8px;white-space:nowrap}
 .np-steps.wz6 .t{overflow:hidden;text-overflow:ellipsis}
 @media(max-width:700px){.np-steps.wz6{flex-wrap:wrap}.np-steps.wz6 li{flex:1 1 30%}}
+/* New Campaign › Requirements: only a button until someone clicks it, then the form opens */
+.wz-rq{display:flex;flex-direction:column;gap:16px}
+.wz-rq>.btn{align-self:flex-start}
+.wz-rq>.req-add .btn+.btn{margin-left:6px}

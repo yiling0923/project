@@ -18,14 +18,18 @@
                     <div><label for="wz-s">Starts</label><input class="input" id="wz-s" type="date" wire:model="f.start"></div>
                     <div><label for="wz-e">Ends</label><input class="input" id="wz-e" type="date" wire:model="f.end"></div>
                 </div>
+                <div class="wz-rq" x-data="{ open: false }">
                 <div class="sec-h"><x-ic name="file-text" />Requirements</div>
                 <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
                 @if ($reqs)
                     <div class="req-list">@foreach ($reqs as $i => $r)<div class="req-row" wire:key="wq-{{ $i }}-{{ count($reqs) }}"><span class="req-ic"><x-ic :name="$r['kind'] === 'link' ? 'link' : 'file'" /></span><div class="req-txt">@if ($r['note'])<b>{{ $r['note'] }}</b>@endif @if ($r['kind'] === 'link')<a class="link small" href="{{ $r['url'] }}" target="_blank" rel="noopener noreferrer">{{ $r['url'] }}</a>@else<span class="small muted">{{ $r['name'] }}</span>@endif</div><x-ib icon="x" tip="Remove" wire:click="removeReq({{ $i }})" /></div>@endforeach</div>
                 @endif
-                <div class="req-add">@include('livewire.partials.req-form')
+                <button type="button" class="btn sm sec" x-show="! open" x-on:click="open = true"><x-ic name="plus" />Add Requirement</button>
+                <div class="req-add" x-show="open" x-cloak>@include('livewire.partials.req-form')
                     @if ($rqErr)<div class="err" role="alert">{{ $rqErr }}</div>@endif
-                    <button type="button" class="btn sm sec" wire:click="addReq" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button></div>
+                    <button type="button" class="btn sm sec" x-on:click="$wire.addReq().then(() => { if (! $wire.rqErr) open = false })" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button>
+                    <button type="button" class="btn sm sec" x-on:click="open = false">Cancel</button></div>
+                </div>
 
             @elseif ($step === 1)
                 <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>

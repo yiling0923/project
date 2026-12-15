@@ -711,3 +711,7 @@ DB_PASSWORD=
 ## 2026-12-15 — New Campaign step cards on one line
 - "Who Gets What" no longer wraps: the six step cards stay on one row, sized by their text (CSS only, `.np-steps.wz6`). On phones (under 700px) they wrap to two rows again.
 - No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign: Requirements is a button until clicked
+- Step 1 shows the Requirements title, the short note and an "Add Requirement" button. The Note / Type / Link form opens only after the click, with Add and Cancel. After a successful Add the form closes again; requirements already added stay listed.
+- Nothing about what is saved has changed. No migration. Run `npm run build`, then Ctrl+F5.
