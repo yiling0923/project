@@ -27,8 +27,8 @@
                 <button type="button" class="btn sm sec" x-show="! open" x-on:click="open = true"><x-ic name="plus" />Add Requirement</button>
                 <div class="req-add" x-show="open" x-cloak>@include('livewire.partials.req-form')
                     @if ($rqErr)<div class="err" role="alert">{{ $rqErr }}</div>@endif
-                    <button type="button" class="btn sm sec" x-on:click="$wire.addReq().then(() => { if (! $wire.rqErr) open = false })" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button>
-                    <button type="button" class="btn sm sec" x-on:click="open = false">Cancel</button></div>
+                    <div class="wz-rqb"><button type="button" class="btn sm sec" x-on:click="$wire.addReq().then(() => { if (! $wire.rqErr) open = false })" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button>
+                    <button type="button" class="btn sm sec" x-on:click="open = false">Cancel</button></div></div>
                 </div>
 
             @elseif ($step === 1)

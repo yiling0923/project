@@ -720,3 +720,9 @@ DB_PASSWORD=
 - Typing a new feature name opens an optional "Details" box (same wording as the Add Feature pop-up). Press Add and the text is saved with the feature (`featDesc`), copied into each of its brand tasks, and saved to Templates when "Keep it" is chosen.
 - A feature picked from Templates now also brings its Templates description into the campaign and its brand tasks (before, only the name was copied).
 - The campaign wizard test now checks the description in all three places. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Small polish: New Campaign buttons, Access Roles tabs and group rows
+- New Campaign › Requirements: Add to Requirements and Cancel sit side by side.
+- New Campaign › Features: the Keep it / Only this campaign question has two buttons of the same size (32px, 12.5px) and a smaller bar.
+- Access Roles: the Pages / Actions tabs are smaller (13.5px); the group rows (Overview, Work, Company …) are darker blue with a blue edge and heavier text so they stand out from the page rows.
+- CSS and one Blade line only. No migration. Run `npm run build`, then Ctrl+F5.
