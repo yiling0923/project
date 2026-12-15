@@ -8,7 +8,6 @@ use App\Http\Controllers\SyncController;
 use App\Http\Controllers\WorkFileController;
 use App\Livewire\AccessRoles;
 use App\Livewire\Departments;
-use App\Livewire\Designations;
 use App\Livewire\AuditLogPage;
 use App\Livewire\CampaignPage;
 use App\Livewire\ClientCampaign;
@@ -22,7 +21,6 @@ use App\Livewire\MyTasks;
 use App\Livewire\OrgChart;
 use App\Livewire\ProjectPage;
 use App\Livewire\RequirementsForm;
-use App\Livewire\Teams;
 use App\Livewire\Templates;
 use App\Livewire\TimeReport;
 use App\Livewire\WorkList;
@@ -103,7 +101,6 @@ Route::middleware(['auth', 'usable'])->group(function () {
         Route::get('employees/{user}/edit', EmployeeEdit::class)->middleware('permission:employees')->where('user', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9]+')->name('employees.edit');
 
         // People › Teams (everyone with the page sees the groups; "Manage groups and team leads" may change them)
-        Route::get('teams', Teams::class)->middleware('permission:teams')->name('teams');
 
         // People › Organization Chart (read only): by department, and reporting lines
         Route::get('org-chart', OrgChart::class)->middleware('permission:orgchart')->name('org-chart');
@@ -115,7 +112,6 @@ Route::middleware(['auth', 'usable'])->group(function () {
         Route::get('access-roles', AccessRoles::class)->middleware('permission:access')->name('access-roles');
         // Organization › Departments and Designations (Meridian mockup, user 2026-11-24)
         Route::get('departments', Departments::class)->middleware('permission:departments')->name('departments');
-        Route::get('designations', Designations::class)->middleware('permission:designations')->name('designations');
 
         // Menu pages that are built in later phases (mock "placeholder" card)
         Route::get('later/{page}', function (string $page) {

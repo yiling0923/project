@@ -13,9 +13,9 @@ return [
         ['Overview', [['overview', 'layout-dashboard', 'Overview']]],
         ['Work', [['work', 'folder-kanban', 'Projects & Campaigns'], ['mytasks', 'list-todo', 'My tasks'], ['time', 'timer', 'Time report'], ['clients', 'building-2', 'Clients']]],
         ['Company', [['templates', 'copy', 'Templates']]],
-        ['People', [['employees', 'users', 'Employees'], ['teams', 'users-round', 'Teams'], ['orgchart', 'network', 'Organization Chart']]],
+        ['People', [['employees', 'users', 'Employees'], ['orgchart', 'network', 'Organization Chart']]],
         // Meridian mockup (user 2026-11-24)
-        ['Organization', [['departments', 'building', 'Departments'], ['designations', 'layers', 'Designations']]],
+        ['Organization', [['departments', 'building', 'Departments']]],
         ['System', [['access', 'shield-check', 'Access Roles'], ['audit', 'scroll-text', 'Audit log'], ['settings', 'sliders-horizontal', 'Global Settings']]],
     ],
 
@@ -29,8 +29,8 @@ return [
 
     // Pages that already exist (page key => route name)
     'built' => ['overview' => 'overview', 'work' => 'work', 'mytasks' => 'my-tasks', 'time' => 'time-report', 'clients' => 'clients', 'templates' => 'templates', 'portal' => 'portal', 'cwork' => 'client.work', 'settings' => 'global-settings', 'employees' => 'employees',
-        'teams' => 'teams', 'orgchart' => 'org-chart', 'audit' => 'audit-log', 'access' => 'access-roles',
-        'departments' => 'departments', 'designations' => 'designations'],
+        'orgchart' => 'org-chart', 'audit' => 'audit-log', 'access' => 'access-roles',
+        'departments' => 'departments'],
 
     /*
      * Teams and Organization Chart (mock js/org.js DEPT_C and js/data.js ORG order).
@@ -73,12 +73,12 @@ return [
         'every_minutes' => (int) env('DEPLOY_EVERY_MINUTES', 15),
     ],
     'page_defaults' => [
-        'ceo' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'teams', 'orgchart', 'audit', 'departments', 'designations'],
-        'gm' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'teams', 'orgchart', 'audit', 'departments', 'designations'],
-        'prod' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'teams', 'orgchart'],
-        'head' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'teams', 'orgchart'],
+        'ceo' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'orgchart', 'audit', 'departments'],
+        'gm' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'orgchart', 'audit', 'departments'],
+        'prod' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'orgchart'],
+        'head' => ['overview', 'work', 'mytasks', 'time', 'clients', 'templates', 'employees', 'orgchart'],
         'partner' => ['overview', 'work', 'mytasks'],
-        'staff' => ['overview', 'work', 'mytasks', 'time', 'teams', 'orgchart'],
+        'staff' => ['overview', 'work', 'mytasks', 'time', 'orgchart'],
     ],
     // [key, group, label, kind, defaults]
     'perms' => [

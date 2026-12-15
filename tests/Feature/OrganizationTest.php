@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Livewire\Departments;
-use App\Livewire\Designations;
 use App\Livewire\Employees;
 use App\Models\Department;
 use App\Models\Project;
@@ -40,12 +39,10 @@ class OrganizationTest extends TestCase
         $this->actingAs($this->user('tang'))->get('/departments')->assertOk()
             ->assertSee('Head of department')->assertSee('Groups (team leads)')->assertSee('Headcount')->assertSee('Back End')
             ->assertSee("Livewire.dispatch('dept-new')", false);
-        $this->get('/designations')->assertOk()->assertSee('Level')->assertSee('Senior 2')->assertSee('L7');
 
         // the GM looks but does not change; staff do not open it
         $this->actingAs($this->gm())->get('/departments')->assertOk()->assertDontSee("Livewire.dispatch('dept-new')", false)->assertDontSee('Edit department');
         $this->actingAs($this->user('gary'))->get('/departments')->assertForbidden();
-        $this->actingAs($this->user('gary'))->get('/designations')->assertForbidden();
         $this->actingAs($this->gm());
         Livewire::test(Departments::class)->call('openEdit', Department::first()->id)->assertSet('modal', null);
     }
@@ -104,24 +101,5 @@ class OrganizationTest extends TestCase
         $this->get('/employees/designation/NOPE')->assertNotFound();
         $this->assertSame((string) $back->id, Livewire::test(Employees::class, ['department' => $back])->get('fDept'));
         $this->assertSame('S2', Livewire::test(Employees::class, ['lv' => 'S2'])->get('fLv'));
-    }
-
-    public function test_designations_rename_only_and_the_name_shows_everywhere(): void
-    {
-        $this->actingAs($this->user('tang'));
-        $c = Livewire::test(Designations::class);
-        $this->assertSame(['CEO', 7], array_slice($c->get('rows')->first(), 0, 2));
-        $this->assertSame(['IN', 0], array_slice($c->get('rows')->last(), 0, 2));
-
-        $c->call('openRename', 'S2')->set('name', 'Senior 1')->call('save')->assertSet('err', 'Another designation already has this name.')
-            ->set('name', 'Lead Engineer')->call('save')->assertSet('modal', null);
-        \Illuminate\Support\Once::flush();
-        $this->assertSame('Lead Engineer', User::levelName('S2'));
-        $this->assertDatabaseHas('audit_logs', ['action' => 'Designation renamed', 'detail' => 'Senior 2 → Lead Engineer']);
-        $this->get('/employees')->assertSee('Lead Engineer');           // shown on other pages too
-
-        // the GM can look, not rename
-        $this->actingAs($this->gm());
-        Livewire::test(Designations::class)->call('openRename', 'S1')->assertSet('modal', null)->assertDontSee('Rename designation');
     }
 }

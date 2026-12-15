@@ -56,7 +56,7 @@ php artisan serve         # local; the author uses port 8001
   and import, or it is lost on the next reset. `PmsDemoSeeder` is for the automated tests only.
 - **Designations are rows in the `designations` table, not code** (`App\Models\Designation`). Never write a level code like
   `'HEAD'` or `'S2'` in a rule: ask the row (`Designation::of($code)?->can_lead`, `Designation::codes('company_wide')`,
-  `Designation::order($code)` for sorting). A new rule = a new column + a switch on Organization › Designations + DataPackage.
+  `Designation::order($code)` for sorting). A new rule = a new column + DataPackage (the Designations page was removed 2026-12-15, so there is no screen to edit them any more).
 - Export files contain password hashes: never commit one (`storage/app/private/` is git-ignored).
 
 ## Known gaps

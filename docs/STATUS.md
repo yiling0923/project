@@ -890,3 +890,7 @@ Project / Campaign / client Campaign stage bars now use numbered pills joined by
 
 ## 2026-12-15 — All form pop-ups tighter
 Request Extension, Flag, Submit For Review and the other form pop-ups: 8px between parts, less padding on the blue info note, label and hint spacing closer. CSS only; no migration.
+
+## 2026-12-15 — Teams and Designations pages removed
+Owner asked to remove the Teams and Designations pages. Removed: the two menu items, the two routes, `App\Livewire\Teams` / `Designations` and their views, and the tests that only covered them (DesignationLadderTest, TeamLeadRoleTest, 5 Teams-page tests in TeamsOrgChartTest, the Designations parts of OrganizationTest). The page keys `teams` / `designations` are gone from `config/pms.php` (menu, built pages, default pages per role), so they no longer show in Access Roles › Pages. Kept: the `teams` and `designations` tables, models, Data export / import, and the Access Roles action "Manage groups and team leads". No migration. Full suite: 4 failures that already failed before (date-dependent ClientWorkTest ×3, DataTransferTest christmas sample).
+❓ Pending: pulling Departments, Employees, Organization Chart and Profile from branch `ppms` of the owner's other repository — that repository was not reachable from this session (no GitHub access), so nothing was pulled.

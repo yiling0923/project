@@ -91,14 +91,14 @@ class LoginSystemTest extends TestCase
     {
         $this->actingAs($this->user('gary'));             // staff
         $this->get('/later/audit')->assertForbidden();
-        $this->get('/later/teams')->assertOk();
+        $this->get('/later/orgchart')->assertOk();
 
         $this->actingAs($this->user('tang'));             // System Admin
         $this->get('/later/audit')->assertOk();
         $this->get('/later/settings')->assertOk();
 
         $this->actingAs($this->user('designer.a'));       // partner
-        $this->get('/later/teams')->assertForbidden();
+        $this->get('/later/orgchart')->assertForbidden();
         $this->get('/my-tasks')->assertOk();
     }
 
@@ -569,7 +569,7 @@ class LoginSystemTest extends TestCase
         $this->get('/overview')->assertOk()->assertSee('Waiting for your review');
         $this->get('/settings/profile')->assertOk();
         $this->get('/employees')->assertOk();   // built 2026-11-22 (minimal version)
-        foreach (['work', 'time', 'clients', 'templates', 'teams', 'orgchart'] as $p) {
+        foreach (['work', 'time', 'clients', 'templates', 'orgchart'] as $p) {
             $this->get('/later/'.$p)->assertOk();
         }
     }
