@@ -1114,13 +1114,19 @@ class CampaignPage extends Component
     /* ===================== Feature tasks: a small to-do list inside each feature (owner 2026-12-10) ===================== */
 
     /** $rid = opened from one brand box: shows that brand's tasks and the shared ones, and new tasks default to that brand (owner 2026-12-11). */
-    public function openFeatureTasks(int $fid, ?int $rid = null): void
+    public function openFeatureTasks(int $fid, ?int $rid = null, string $mode = '', int $tid = 0): void
     {
         $fe = $this->campaign->features->firstWhere('id', $fid);
         if ($fe && ! $this->me->isClient()) {
             $rid = $rid && $this->campaign->rollouts->where('campaign_feature_id', $fid)->contains('id', $rid) ? $rid : null;
-            $this->openPopup('ftasks', [], ['fid' => $fid, 'bid' => $rid ?? '', 'scope' => $rid ? 'brand' : 'all', 'name' => '', 'desc' => '', 'who' => '', 'd' => '']);
+            $this->openPopup('ftasks', [], ['fid' => $fid, 'bid' => $rid ?? '', 'scope' => $rid ? 'brand' : 'all', 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'mode' => in_array($mode, ['add', 'edit'], true) ? $mode : '']);
             $this->syncFtw();
+            if ($mode === 'edit') {   // the pencil on one task: only that task's form opens (owner 2026-12-15)
+                $this->editFeatureTask($tid);
+                if (empty($this->f['eid'])) {
+                    $this->closeModal();
+                }
+            }
         }
     }
 
@@ -1174,6 +1180,9 @@ class CampaignPage extends Component
         Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
         $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
         $this->err = null;
+        if (($this->f['mode'] ?? '') === 'add') {   // opened with "Add task": one task, then back to the brand box
+            $this->closeModal();
+        }
         $this->afterChange();
     }
 
@@ -1197,13 +1206,18 @@ class CampaignPage extends Component
         if (! $t || $t->isDone() || ! $this->canManage() || ! $this->campaign->isLive()) {
             return;
         }
-        $this->f = ['fid' => $t->campaign_feature_id, 'eid' => $t->id, 'name' => $t->name, 'desc' => (string) $t->description, 'who' => (string) $t->assignee_id, 'd' => $t->due_date?->toDateString() ?? ''];
+        $this->f = ['fid' => $t->campaign_feature_id, 'eid' => $t->id, 'name' => $t->name, 'desc' => (string) $t->description, 'who' => (string) $t->assignee_id, 'd' => $t->due_date?->toDateString() ?? '', 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
         $this->err = null;
     }
 
     public function cancelFeatureTaskEdit(): void
     {
-        $this->f = ['fid' => $this->f['fid'] ?? 0, 'name' => '', 'desc' => '', 'who' => '', 'd' => ''];
+        if (($this->f['mode'] ?? '') === 'edit') {   // opened from one task's pencil: done or cancelled means close
+            $this->closeModal();
+
+            return;
+        }
+        $this->f = ['fid' => $this->f['fid'] ?? 0, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
         $this->err = null;
     }
 

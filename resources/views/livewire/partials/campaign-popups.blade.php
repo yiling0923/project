@@ -27,10 +27,10 @@
             <div class="modal-f"><button type="button" class="btn sec" wire:click="closeModal"><x-ic name="x" />Cancel</button><button type="button" class="btn" wire:click="saveRoles" wire:loading.attr="disabled"><x-ic name="check" />Save</button></div>
         </div>
     @elseif ($modal === 'ftasks' && ($fe = $c->features->firstWhere('id', (int) ($f['fid'] ?? 0))))
-        @php $rid = (int) ($f['bid'] ?? 0); $rr = $rid ? $c->rollouts->firstWhere('id', $rid) : null; $ts = $rr ? $fe->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $rid)->values() : $fe->tasks; $mgT = $this->canManage() && $c->isLive(); $opts = $mgT ? $this->featureTaskOptions() : collect(); @endphp
+        @php $rid = (int) ($f['bid'] ?? 0); $rr = $rid ? $c->rollouts->firstWhere('id', $rid) : null; $ts = $rr ? $fe->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $rid)->values() : $fe->tasks; $mgT = $this->canManage() && $c->isLive(); $one = $f['mode'] ?? ''; if ($one === 'edit') { $ts = $ts->where('id', (int) ($f['eid'] ?? 0))->values(); } $opts = $mgT ? $this->featureTaskOptions() : collect(); @endphp
         <{{ $mgT ? 'form' : 'div' }} class="modal wide ftk" role="dialog" aria-modal="true" aria-labelledby="cp-title" @if ($mgT) wire:submit="addFeatureTask" novalidate @endif>
-            <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">Tasks · {{ $fe->name }}@if ($rr) · {{ $rr->brand?->label() }}@endif</h3><div class="small muted">{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-            <div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span></span><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
+            <div class="modal-h"><span class="modal-ico"><x-ic name="list-checks" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $one === 'add' ? 'Add Task' : ($one === 'edit' ? 'Edit Task' : 'Tasks') }} · {{ $fe->name }}@if ($rr) · {{ $rr->brand?->label() }}@endif</h3><div class="small muted">@if ($one){{ $c->name }}@else{{ $ts->whereNotNull('done_at')->count() }} of {{ $ts->count() }} done · {{ $c->name }}@endif</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+            @if ($one !== 'add')<div class="ftk-list">@if ($ts->isNotEmpty())<div class="ftk-hd"><span></span><span>Task</span><span>Assigned to</span><span>Status</span><span>Due</span><span></span></div>@endif @forelse ($ts as $t)
                 @php
                     $st = $t->st(); $late = ! $t->isDone() && $t->due_date && $t->due_date->isPast() && ! $t->due_date->isToday();
                     $go = \App\Support\FeatureTaskFlow::canStart($t, $me); $sub = \App\Support\FeatureTaskFlow::canSubmit($t, $me); $rev = \App\Support\FeatureTaskFlow::canReview($t, $me, $mgT); $reo = \App\Support\FeatureTaskFlow::canReopen($t, $me, $mgT);
@@ -69,10 +69,10 @@
                         @endif
                         <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review', 'flag' => 'Flag it', 'ext' => 'Send request'][$rm] ?? 'Return' }}</button></div></div>
                 @endif
-            @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>
+            @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>@endif
             @if ($mgT)
                 <div class="fgrid ftk-add">
-                    @if (! empty($f['eid']))<div class="note full"><x-ic name="pencil" /><span>Editing this task. Change what you need and press Save. <button type="button" class="link" wire:click="cancelFeatureTaskEdit">Cancel edit</button></span></div>@endif
+                    @if (! empty($f['eid']) && ! $one)<div class="note full"><x-ic name="pencil" /><span>Editing this task. Change what you need and press Save. <button type="button" class="link" wire:click="cancelFeatureTaskEdit">Cancel edit</button></span></div>@endif
                     <div class="full"><label for="ft-n">Task name {!! $req !!}</label><input class="input" id="ft-n" maxlength="200" placeholder="e.g. Design the wheel artwork" wire:model="f.name"></div>
                     <div class="full"><label for="ft-d">Description {!! $req !!}</label><textarea class="input" id="ft-d" rows="2" maxlength="1000" placeholder="What has to be done" wire:model="f.desc"></textarea></div>
                     <div><label for="ft-w">Assign to {!! $req !!}</label><x-pick id="ft-w" :options="$opts" model="f.who" placeholder="Choose a person" /></div>

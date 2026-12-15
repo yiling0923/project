@@ -833,3 +833,6 @@ Less space under the Description text and under each detail cell (padding and li
 
 ## 2026-12-15 — Access Roles Actions: On/Off as switches
 Actions that are only On or Off now use the same switch as the Pages tab (System Admin shows a locked On switch). Actions with levels (All / Dept / Own) keep their small drop-down because a switch cannot show three levels. No migration.
+
+## 2026-12-15 — Brand pop-up: Add task / pencil per task
+In a brand box, each task row has a pencil that opens a pop-up with only that task (Edit Task); the button below is now "Add task" and opens only the add form (no list of other tasks). Saving closes the pop-up. Gaps in the Requirements / Details cards are tighter. The full task list pop-up still opens from the campaign grid. No migration.

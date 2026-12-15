@@ -433,4 +433,22 @@ class CampaignTest extends TestCase
         $c->members()->create(['user_id' => $syndy->id, 'role' => 'member']);
         $this->actingAs($syndy)->get(route('campaign', $c))->assertOk();   // a Member sees the campaign
     }
+
+    /* 2026-12-15: in a brand box, "Add task" opens only the add form; the pencil on a task opens only that task */
+    public function test_the_brand_box_adds_one_task_and_edits_one_task_in_its_own_popup(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->get()->first();
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid']);
+        $who = (string) $p->instance()->featureTaskPeople()->first()->id;
+        $p->call('openFeatureTasks', $r->campaign_feature_id, $r->id, 'add')->assertSet('modal', 'ftasks')->assertSee('Add Task')->assertDontSee('Assigned to')
+            ->set('f.name', 'Only this one')->set('f.desc', 'Do it')->set('f.who', $who)->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null)->assertSet('modal', null);
+        $t = \App\Models\FeatureTask::where('name', 'Only this one')->firstOrFail();
+
+        $p->call('openFeatureTasks', $r->campaign_feature_id, $r->id, 'edit', $t->id)->assertSet('modal', 'ftasks')->assertSet('f.eid', $t->id)->assertSee('Edit Task')
+            ->assertSet('f.name', 'Only this one')
+            ->set('f.name', 'Only this one, renamed')->call('addFeatureTask')->assertSet('err', null)->assertSet('modal', null);
+        $this->assertSame('Only this one, renamed', $t->fresh()->name);
+    }
 }

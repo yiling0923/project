@@ -3062,3 +3062,15 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-g .k,.tv .k{margin-bottom:1px}
 .tv-g b{line-height:1.3}
 .tv-g small{margin-top:0;line-height:1.3}
+
+/* Brand pop-up (2026-12-15): tighter gaps; a task row has its own pencil */
+.dr-pop .dr-card{gap:6px}
+.dr-pop .dr-card>.small,.dr-pop .dr-card>p{margin:0;line-height:1.35}
+.dr-pop .dr-card .wc{gap:6px;margin-top:2px}
+.dr-pop .rf{row-gap:6px}
+.dr-pop .rf .btn.sm{margin-top:0}
+.dr-pop .rf>.full.wc{margin-top:0}
+.dr-pop .rf textarea.input{min-height:48px}
+.dr-tk{grid-template-columns:18px minmax(0,1fr) auto auto 26px}
+.dr-tk .icon-btn{width:24px;height:24px;border-radius:7px}
+.dr-tk .icon-btn svg.lucide{width:13px;height:13px}
