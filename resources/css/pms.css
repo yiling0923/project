@@ -3161,3 +3161,11 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .au-pop .howto{background:transparent;border:0;padding:2px 0;border-radius:0}
 .au-pop .howto.bad{background:transparent}
 .au-pop .au-ch li{background:transparent;border:0;border-radius:0;padding:2px 0}
+
+/* Audit entry pop-up: only two text styles — main (12.5px, dark) and note (12px, grey); bold is 600 everywhere */
+.au-pop .howto,.au-pop .howto span,.au-pop .dl dd,.au-pop .au-ch li,.au-pop .au-ch li div{font-size:12.5px;line-height:1.45;color:var(--text);font-weight:400}
+.au-pop .howto b,.au-pop .dl dd b,.au-pop .au-ch b{font-weight:600}
+.au-pop .dl dt,.au-pop .dl dd .xs,.au-pop .dl dd .muted,.au-pop .au-ch .xs,.au-pop .dr-body>p,.au-pop .dr-body>p.xs,.au-pop .sec-h .xs,.au-pop .small.muted{font-size:12px;line-height:1.45;color:var(--muted);font-weight:400}
+.au-pop .au-ch s{color:var(--muted)}
+.au-pop .sec-h{font-size:12.5px;font-weight:600;color:var(--text)}
+.au-pop .howto.bad,.au-pop .howto.bad span{color:var(--red)}

@@ -869,3 +869,6 @@ Body text 12.5px, labels 12px, small notes 11.5px; smaller gaps between the stor
 
 ## 2026-12-15 — Audit entry pop-up: one left line
 Header, What happened, the detail rows, What Changed and the lock note all start on the same left edge: the story and change boxes no longer have a frame or inner left padding. CSS only; no migration.
+
+## 2026-12-15 — Audit entry pop-up: two text styles
+Main text 12.5px dark, notes and labels 12px grey, bold 600 everywhere (the story, values, changed values and headings had different sizes and colours). No migration.
