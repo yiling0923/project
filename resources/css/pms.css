@@ -3122,3 +3122,14 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .modal.cpf .fgrid>.note.full{padding:6px 10px;gap:7px;font-size:12.5px;line-height:1.4;align-items:center}
 .modal.cpf .fgrid>.note.full svg.lucide{width:14px;height:14px;flex:none}
 .modal.cpf label{margin-bottom:3px}
+
+/* Project / campaign header: the details card and the Project Team card are the same width (2026-12-15) */
+.phero-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.phero-row .phero .pstats b,.phero-row .phero .pstats .v{overflow-wrap:anywhere}
+@media(max-width:1560px) and (min-width:901px){
+ .phero-row .phero .pstats.pstats7{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .phero-row .phero .pstats.pstats7>div{padding-left:14px;border-left:1px solid var(--line2)}
+ .phero-row .phero .pstats.pstats7>div:nth-child(3n+1){padding-left:0;border-left:0}
+ .phero-row .phero .pstats b{white-space:normal}
+}
+.phero-row .phero .pstats b{white-space:normal}

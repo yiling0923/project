@@ -851,3 +851,6 @@ The header row is tinted, and each task row has a coloured left edge and a soft 
 
 ## 2026-12-15 — Campaign form pop-ups tighter
 Send To Client For Testing, Schedule, Hold and the other campaign form pop-ups: smaller gap under the header, and the blue info note has less padding. CSS only; no migration.
+
+## 2026-12-15 — Header cards half and half
+On the project and campaign pages the details card and the Project Team card are each half of the row (was about 63% / 37%). CSS only; no migration.
