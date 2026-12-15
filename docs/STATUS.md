@@ -794,3 +794,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Step connectors tidied
 New Project / New Campaign step bar: connectors are now a thin, even-length line with a small chevron, centred between the cards (the old long line with a heavy head looked uneven). CSS only; no migration.
+
+## 2026-12-15 — Reason lists reworded
+Return-the-work reasons are now: Incomplete deliverables, Does not meet the requirements, Defects found, Quality below standard, Other. Hold and Archive lists end with a plain "Other" (no "explain in the note"). The placeholder reads "Select a reason". Old history entries keep their original text. No migration, no build needed.

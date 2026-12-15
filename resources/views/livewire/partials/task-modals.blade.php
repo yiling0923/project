@@ -119,7 +119,7 @@
 
             @case('return')
                 <div class="fgrid">
-                    <div class="full"><label for="f-cat">Reason type <b class="req">*</b></label><select class="input" id="f-cat" wire:model="f.cat"><option value="">Choose a reason</option>@foreach (config('pms.rework_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
+                    <div class="full"><label for="f-cat">Reason type <b class="req">*</b></label><select class="input" id="f-cat" wire:model="f.cat"><option value="">Select a reason</option>@foreach (config('pms.rework_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
                     <div class="full"><label for="f-reason">Details for the assignee <b class="req">*</b></label><textarea class="input" id="f-reason" rows="3" wire:model="f.reason" placeholder="Tell them what needs to change"></textarea></div>
                 </div>
                 @break

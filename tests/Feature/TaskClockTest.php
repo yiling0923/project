@@ -102,7 +102,7 @@ class TaskClockTest extends TestCase
         Carbon::setTestNow('2026-11-24 10:00:00');
         $this->actingAs($this->user('gan.siong.yi'));
         Livewire::test(TaskList::class, ['scope' => 'review'])
-            ->call('open', 'return', $t->id)->set('f.cat', 'Bugs found')->set('f.reason', 'Paging is wrong')->call('save')->assertSet('modal', null);
+            ->call('open', 'return', $t->id)->set('f.cat', 'Defects found')->set('f.reason', 'Paging is wrong')->call('save')->assertSet('modal', null);
         $this->assertSame(TaskStatus::Rework, $t->refresh()->status);
 
         // Rework before Start: Start is back, no update / submit, no "No update today" nag

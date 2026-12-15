@@ -150,7 +150,7 @@ class MyTasksTest extends TestCase
         $this->actingAs($this->user('gan.siong.yi'));
         $auth = $this->task('Auth token refresh', 'gary');
         Livewire::test(TaskList::class, ['scope' => 'review'])
-            ->call('open', 'return', $auth->id)->set('f.cat', 'Bugs found')->set('f.reason', 'Token expires too early')->call('save')
+            ->call('open', 'return', $auth->id)->set('f.cat', 'Defects found')->set('f.reason', 'Token expires too early')->call('save')
             ->assertSet('modal', null);
         $this->assertSame(TaskStatus::Rework, $auth->refresh()->status);
         $this->assertSame(90, $auth->progress);

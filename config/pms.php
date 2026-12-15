@@ -116,7 +116,7 @@ return [
     ],
 
     // Task form choices (mock js/tasks.js)
-    'rework_reasons' => ['Items missing', 'Does not match the requirement', 'Bugs found', 'Quality not good enough', 'Other (explain below)'],
+    'rework_reasons' => ['Incomplete deliverables', 'Does not meet the requirements', 'Defects found', 'Quality below standard', 'Other'],
     'ext_reasons' => [ 'Dependency late / incomplete', 'Technical issue', 'Underestimated effort', 'Leave / sick', 'Client / external'],
     // Report blocked work (staff, mock BLOCK_REASONS)
     // 🚩 Flag › Cause (user 2026-11-25: one list for everyone; Record delay is gone — "Late handover" and "Scope change" stay out;

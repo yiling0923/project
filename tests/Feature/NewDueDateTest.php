@@ -63,7 +63,7 @@ class NewDueDateTest extends TestCase
 
         $this->t->update(['status' => TaskStatus::InReview, 'done_on' => '2026-11-24']);
         Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'return', $this->t->id)->assertDontSee('Give more time?')
-            ->set('f.cat', 'Bugs found')->set('f.reason', 'Paging is wrong')->set('f.due', '2026-11-27')->call('save')->assertSet('modal', null);
+            ->set('f.cat', 'Defects found')->set('f.reason', 'Paging is wrong')->set('f.due', '2026-11-27')->call('save')->assertSet('modal', null);
         $this->t->refresh();
         $this->assertSame(TaskStatus::Rework, $this->t->status);
         $this->assertSame('2026-11-25', $this->t->due_date->toDateString());

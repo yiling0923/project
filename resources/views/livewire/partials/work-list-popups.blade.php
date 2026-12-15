@@ -80,7 +80,7 @@
                     <div class="full"><label for="f-note">Note (optional)</label><textarea class="input" id="f-note" rows="3" maxlength="1000" placeholder="e.g. all features demoed to the client" wire:model="f.note"></textarea></div>
                 @else
                     <div class="full"><label for="f-cat">{{ $modal === 'hold' ? 'Why is it being paused?' : 'Why is it being archived?' }} {!! $req !!}</label><select class="input" id="f-cat" wire:model="f.cat">
-                        <option value="">Choose a reason</option>@foreach ($modal === 'hold' ? WorkList::HOLD_REASONS : WorkList::ARCHIVE_REASONS as $r)<option value="{{ $r }}">{{ $r }}</option>@endforeach</select></div>
+                        <option value="">Select a reason</option>@foreach ($modal === 'hold' ? WorkList::HOLD_REASONS : WorkList::ARCHIVE_REASONS as $r)<option value="{{ $r }}">{{ $r }}</option>@endforeach</select></div>
                     <div class="full"><label for="f-note">Details {!! $req !!}</label><textarea class="input" id="f-note" rows="3" maxlength="1000" @if ($modal === 'hold') placeholder="What are you waiting for?" @endif wire:model="f.note"></textarea></div>
                     @if ($modal === 'hold')
                         <div class="full"><label for="f-until">Expected to restart (optional)</label><input class="input" id="f-until" type="date" min="{{ today()->toDateString() }}" wire:model="f.until"></div>

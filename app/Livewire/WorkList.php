@@ -35,9 +35,9 @@ class WorkList extends Component
 
     public const SIZES = [10, 25, 50, 100];
 
-    public const HOLD_REASONS = ['Waiting for the client', 'Waiting for payment or approval', 'Team capacity', 'Scope under review', 'Other (explain in the note)'];
+    public const HOLD_REASONS = ['Waiting for the client', 'Waiting for payment or approval', 'Team capacity', 'Scope under review', 'Other'];
 
-    public const ARCHIVE_REASONS = ['Client cancelled', 'Budget or priority changed', 'Duplicate or opened by mistake', 'Other (explain in the note)'];
+    public const ARCHIVE_REASONS = ['Client cancelled', 'Budget or priority changed', 'Duplicate or opened by mistake', 'Other'];
 
     public const PRIORITIES = ['urgent' => 'Urgent', 'normal' => 'Normal', 'low' => 'Low'];
 

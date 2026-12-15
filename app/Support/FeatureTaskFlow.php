@@ -214,7 +214,7 @@ class FeatureTaskFlow
             return 'Extra days must be between 1 and 30.';
         }
         if (! in_array($reason, config('pms.ext_reasons'), true)) {
-            return 'Choose a reason.';
+            return 'Select a reason.';
         }
         if (mb_strlen($details) < 5) {
             return 'Please say a little more in "Details".';

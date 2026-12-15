@@ -698,7 +698,7 @@ class TaskList extends Component
         }
         $cat = $this->f['cat'];
         if (! in_array($cat, config('pms.rework_reasons'), true)) {
-            return 'Choose a reason.';
+            return 'Select a reason.';
         }
         DB::transaction(function () use ($t, $cat) {
             $t->update(['status' => TaskStatus::Rework, 'done_on' => null, 'rework_count' => $t->rework_count + 1, 'progress' => min($t->prog(), 90)]);
@@ -823,7 +823,7 @@ class TaskList extends Component
             return 'Extra days must be between 1 and 30.';
         }
         if (! in_array($this->f['reason'], config('pms.ext_reasons'), true)) {
-            return 'Choose a reason.';
+            return 'Select a reason.';
         }
         $new = $t->due_date->copy()->addDays($d);
         if ($t->milestone && $new->gt($t->milestone->due_date)) {   // could never be approved (user 2026-11-24)
