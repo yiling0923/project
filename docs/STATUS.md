@@ -812,3 +812,6 @@ Entries in Progress updates and History sit closer together (3px gap, no extra p
 
 ## 2026-12-15 — Task view: time-direction arrow
 Progress updates and History have a thin arrow down the left side. Newest first = arrow head at the top; Oldest first = arrow head at the bottom (follows the toggle). CSS only; no migration.
+
+## 2026-12-15 — Task view: timeline layout for updates and history
+Progress updates and History use a timeline: a dot per entry (red = rework / flag, teal = done / cleared / submitted, blue = other), the title in bold, "Person · date" in grey beside it, the detail on the next line and any quote in a soft box. This replaces the arrow line. The Newest / Oldest first toggle stays. No migration.

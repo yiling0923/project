@@ -73,14 +73,14 @@
                     @endif
                     <div class="tv-l" x-data="{ old: false }"><div class="tv-lh"><span class="k">Progress updates</span>@if ($t->updates->count() > 1)<button type="button" class="tv-ord" x-on:click="old = !old" :aria-label="old ? 'Oldest first' : 'Newest first'"><span x-text="old ? 'Oldest first' : 'Newest first'"></span><span x-show="!old"><x-ic name="arrow-down" /></span><span x-show="old" style="display:none"><x-ic name="arrow-up" /></span></button>@endif</div>
                         @if ($t->updates->count())
-                            <ol :class="old ? 'rev' : ''">@foreach ($t->updates as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
+                            <ol :class="old ? 'rev' : ''">@foreach ($t->updates as $u)<li class="{{ str_starts_with((string) $u->note, 'Returned') ? 'r' : ($u->progress >= 100 ? 'g' : '') }}"><div class="t"><b>{{ $u->progress }}% done</b><span>· {{ $u->user->name }} · {{ $u->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $u->note) !== '')<div class="d">{{ $u->note }}</div>@endif</li>@endforeach</ol>
                         @else<div class="small muted">No updates yet.</div>@endif
                     </div>
                     @if ($t->logs->count())
                         {{-- History is a drop-down, closed by default (user 2026-11-24) --}}
                         <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $t->logs->count()) }})</span><x-ic name="chevron-down" /></button>
                             <div x-show="open" style="display:none;margin-top:6px" x-data="{ old: false }"><div class="tv-lh" style="justify-content:flex-end"><button type="button" class="tv-ord" x-on:click="old = !old" :aria-label="old ? 'Oldest first' : 'Newest first'"><span x-text="old ? 'Oldest first' : 'Newest first'"></span><span x-show="!old"><x-ic name="arrow-down" /></span><span x-show="old" style="display:none"><x-ic name="arrow-up" /></span></button></div>
-                            <ol :class="old ? 'rev' : ''">@foreach ($t->logs->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $h->action }} · {{ $h->detail }}@if ($h->reason)<q>{{ $h->reason }}</q>@endif</div></li>@endforeach</ol></div></div>
+                            <ol :class="old ? 'rev' : ''">@foreach ($t->logs->take(10) as $h)@php $ha = strtolower((string) $h->action); $hc = \Illuminate\Support\Str::contains($ha, ['rework', 'flagged', 'return']) ? 'r' : (\Illuminate\Support\Str::contains($ha, ['cleared', 'accept', 'done', 'submitted']) ? 'g' : ''); @endphp<li class="{{ $hc }}"><div class="t"><b>{{ $h->action }}</b><span>· {{ $h->user?->name }} · {{ $h->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $h->detail) !== '')<div class="d">{{ $h->detail }}</div>@endif @if ($h->reason)<q>{{ $h->reason }}</q>@endif</li>@endforeach</ol></div></div>
                     @endif
                 </div>
                 @break

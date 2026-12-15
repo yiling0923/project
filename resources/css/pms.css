@@ -3015,3 +3015,15 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tv-l ol::before{content:"";position:absolute;left:3px;top:5px;bottom:3px;width:1.5px;background:#b8c6e0;border-radius:1px}
 .tv-l ol::after{content:"";position:absolute;left:0;top:2px;width:7px;height:7px;border-top:1.5px solid #8ea3cc;border-left:1.5px solid #8ea3cc;transform:rotate(45deg);transform-origin:center}
 .tv-l ol.rev::after{top:auto;bottom:0;border:0;border-bottom:1.5px solid #8ea3cc;border-right:1.5px solid #8ea3cc}
+
+/* Task view lists, option C (2026-12-15): timeline dots coloured by type; title, then "Person · date", then the detail */
+.tv-l ol{padding-left:16px;gap:0;margin-top:6px}
+.tv-l ol::after,.tv-l ol.rev::after{display:none}
+.tv-l ol::before{left:4px;top:8px;bottom:8px}
+.tv-l li{display:block;position:relative;padding:3px 0 7px;line-height:1.4}
+.tv-l li::before{content:"";position:absolute;left:-16px;top:8px;width:9px;height:9px;border-radius:50%;background:#fff;border:2px solid #7d9ad4}
+.tv-l li.r::before{border-color:#d9534f}.tv-l li.g::before{border-color:#12a594}
+.tv-l li .t{display:flex;flex-wrap:wrap;column-gap:5px;align-items:baseline}
+.tv-l li .t b{font-weight:600}.tv-l li .t span{font-size:11.5px;color:#7a8aa8}
+.tv-l li .d{color:#51638a;font-size:12.5px}
+.tv-l q{display:block;margin-top:2px;padding:2px 8px;background:#f4f8fe;border-radius:6px;font-size:12px;color:#3b4d70;font-style:italic}
