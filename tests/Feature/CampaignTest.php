@@ -94,6 +94,15 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
     }
 
+    public function test_the_project_manager_is_asked_for_on_the_team_step_not_on_details(): void
+    {
+        $this->actingAs($this->user('tang'));
+        Livewire::test(NewCampaign::class)->call('start')->set('f.name', 'Team step check')
+            ->set('roles.pms', [])->call('go', 1)->assertSet('err', null)->assertSet('step', 1)
+            ->call('go', 1)->assertSet('err', 'Pick at least one Project Manager in People & roles.')->assertSet('step', 1)
+            ->assertSee('People &amp; roles', false)->assertSee('Team Members');
+    }
+
     public function test_wizard_offers_each_pics_team_as_members(): void
     {
         $joe = $this->user('joe.ho');

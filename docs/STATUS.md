@@ -702,3 +702,8 @@ DB_PASSWORD=
 ## 2026-12-15 — Date hover on the Projects list no longer covers the row below
 - The hover with the start and end dates was on the whole Due cell, so it opened under the cell and hid the next row. It is now on the date itself and opens above it (`data-tip-top`, `resources/js/pms.js`).
 - No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — New Campaign: People & Roles moved to the Team step
+- Step 1 Details now holds name, description, dates and Requirements. Step 2 Team holds People & Roles, then Team Members under it (the team list is built from the PICs picked just above). Still 6 steps.
+- The "pick at least one Project Manager" rule now checks on step 2 (`NewCampaign::check`), and still runs again before saving.
+- New test `test_the_project_manager_is_asked_for_on_the_team_step_not_on_details`. No migration. Run `npm run build`, then Ctrl+F5.

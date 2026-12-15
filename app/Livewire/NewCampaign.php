@@ -23,7 +23,7 @@ use Livewire\WithFileUploads;
 
 /**
  * New campaign wizard (mock js/campaign-new.js), 2026-11-22:
- * ① Details (+ People & roles, requirements) ② Brands (+ go-live and deadline per brand) ③ Features (new ones: keep or this campaign only)
+ * ① Details (+ requirements) ② Team (People & roles + team members) ② Brands (+ go-live and deadline per brand) ③ Features (new ones: keep or this campaign only)
  * ④ Who gets what (feature × brand, optional go-live per feature) ⑤ Review (+ prerequisites, optional). Back and Next never lose anything.
  */
 class NewCampaign extends Component
@@ -167,9 +167,9 @@ class NewCampaign extends Component
                 mb_strlen(trim((string) $this->f['name'])) > 150 => 'Use at most 150 characters for the name.',
                 ! $this->isDate((string) $this->f['start']) => 'Fill in "Starts".',
                 $this->f['end'] !== '' && (! $this->isDate((string) $this->f['end']) || $this->f['end'] < $this->f['start']) => 'The end date cannot be before the start.',
-                ! $this->validRoles()['pms'] => 'Pick at least one Project Manager in People & roles.',
                 default => null,
             },
+            1 => ! $this->validRoles()['pms'] ? 'Pick at least one Project Manager in People & roles.' : null,
             2 => ! $this->validMarkets() ? 'Tick at least one brand.' : $this->badDates(),
             3 => ! $this->feats ? 'Pick at least one feature.' : null,
             4 => ! $this->tasks() ? 'Tick at least one box.' : $this->missingGoLive(),
@@ -414,7 +414,7 @@ class NewCampaign extends Component
 
             return null;
         }
-        foreach ([0, 2, 3, 4] as $s) {   // check every step again before saving
+        foreach ([0, 1, 2, 3, 4] as $s) {   // check every step again before saving
             $this->step = $s;
             if ($this->err = $this->check()) {
                 return null;

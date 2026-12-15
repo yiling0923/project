@@ -18,8 +18,6 @@
                     <div><label for="wz-s">Starts</label><input class="input" id="wz-s" type="date" wire:model="f.start"></div>
                     <div><label for="wz-e">Ends</label><input class="input" id="wz-e" type="date" wire:model="f.end"></div>
                 </div>
-                <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>
-                @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
                 <div class="sec-h"><x-ic name="file-text" />Requirements</div>
                 <p class="xs muted" style="margin-top:-6px">What the team needs to start: designs, briefs, banners, terms. Add a link (e.g. Figma) or upload a file. Same as New project.</p>
                 @if ($reqs)
@@ -30,10 +28,12 @@
                     <button type="button" class="btn sm sec" wire:click="addReq" wire:loading.attr="disabled" wire:target="rqFile,addReq"><x-ic name="plus" />Add to requirements</button></div>
 
             @elseif ($step === 1)
-                <div class="sec-h"><x-ic name="users-round" />Team Members</div>
+                <div class="sec-h"><x-ic name="users" />People &amp; roles {!! $req !!}</div>
+                @include('livewire.partials.roles-picker', ['people' => $this->people, 'roles' => $roles, 'pin' => $pin])
+                <div class="sec-h" style="margin-top:14px"><x-ic name="users-round" />Team Members</div>
                 <p class="xs muted" style="margin-top:-6px">Optional. Pick the people from your PICs' teams who work on this campaign.</p>
                 @if ($this->picTeams->isEmpty())
-                    <div class="ov-empty">The PICs you chose have no team members to add. Press Next to continue, or Back to choose other PICs.</div>
+                    <div class="ov-empty">The PICs you chose have no team members to add. Press Next to continue, or choose other PICs above.</div>
                 @endif
                 @if ($this->picTeams->isNotEmpty())
                     @php $team = $this->picTeams->flatMap(fn ($g) => $g['people'])->unique('id')->values(); $picNames = $this->picTeams->flatMap(fn ($g) => $g['pics'])->unique('id')->pluck('name')->implode(', '); @endphp
