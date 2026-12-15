@@ -9,7 +9,7 @@
         <div class="modal xl" role="dialog" aria-modal="true" aria-labelledby="wz-title" x-on:input="dirty = true" x-on:change="dirty = true">
             <div class="modal-h"><span class="modal-ico"><x-ic name="sparkles" /></span><div style="flex:1;min-width:0"><h3 id="wz-title" style="padding-top:0">New campaign</h3>
                 <div class="small muted">Step {{ $step + 1 }} of {{ count(NC::STEPS) }} · {{ NC::STEPS[$step] }}</div></div><x-ib icon="x" tip="Close" x-on:click="tryClose()" /></div>
-            <ol class="np-steps wz6" aria-label="Steps">@foreach (NC::STEPS as $i => $s)<li class="{{ $i === $step ? 'now' : ($i < $step ? 'done' : '') }}"@if ($i === $step) aria-current="step"@endif><span class="n">{!! $i < $step ? '&#10003;' : $i + 1 !!}</span><span class="t">{{ $s }}</span></li>@endforeach</ol>
+            <ol class="np-steps wz6" aria-label="Steps">@foreach (NC::STEPS as $i => $s)<li class="{{ $i === $step ? 'now' : ($i < $step ? 'done' : '') }}"@if ($i === $step) aria-current="step"@endif><span class="n">{!! $i < $step ? '&#10003;' : $i + 1 !!}</span><span class="t">{{ $s }}</span></li>@if (! $loop->last)<li class="cn {{ $i < $step ? 'd' : '' }}" aria-hidden="true"></li>@endif @endforeach</ol>
             <div class="np-body">
             @if ($step === 0)
                 <div class="fgrid wz-f">

@@ -23,6 +23,7 @@
             <ol class="np-steps" aria-label="Steps">
                 @foreach (\App\Livewire\NewProject::STEPS as $n => $label)
                     <li class="{{ $step === $n + 1 ? 'now' : ($step > $n + 1 ? 'done' : '') }}"@if ($step === $n + 1) aria-current="step"@endif><span class="n">{!! $step > $n + 1 ? '&#10003;' : $n + 1 !!}</span><span class="t">{{ $label }}</span></li>
+                    @if (! $loop->last)<li class="cn {{ $step > $n + 1 ? 'd' : '' }}" aria-hidden="true"></li>@endif
                 @endforeach
             </ol>
             <div class="np-body">

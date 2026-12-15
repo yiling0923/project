@@ -784,3 +784,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Requirement rows smaller
 - Rows in Requirements (project, campaign, New Campaign pop-up): 6px/10px padding, 26px icon, 12.5px title, 12px link, 11px "Added by" line. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Wizard steps follow the design image
+- The step cards are compact (as wide as their text) and joined by long lines with an arrow head that use the free width; the line is green after a finished step and grey otherwise. Both pop-ups now have a small connector item between the steps (`li.cn`). On phones (under 760px) the connectors are hidden and the cards wrap. No migration. Run `npm run build`, then Ctrl+F5.
