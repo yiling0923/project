@@ -750,3 +750,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Less space under the tab bar (Global Settings, Templates, Access Roles)
 - The gap between the pill tab bar and the content is 8px instead of 16px on all three pages. One style value each; no migration. No build is needed, only a page reload.
+
+## 2026-12-15 — Tab bar gap smaller again
+- The gap under the pill tab bar (Global Settings, Templates, Access Roles) is now 2px, because the page already adds its own space below it. Page markup only; no migration, no build.

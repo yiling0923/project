@@ -2,7 +2,7 @@
      Tabs are paths (2026-12-01): /global-settings/general · /security · /system · /data · /deployments --}}
 @php $err = fn ($k) => $this->coErrors[$k] ?? null; @endphp
 <div>
-    <nav class="ptabs" role="tablist" aria-label="Global Settings" style="margin-bottom:8px">
+    <nav class="ptabs" role="tablist" aria-label="Global Settings" style="margin-bottom:2px">
         @foreach (\App\Livewire\GlobalSettings::TABS as [$k, $icon, $l])
             <a href="{{ route('global-settings', ['tab' => $k]) }}" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" style="text-decoration:none"><x-ic :name="$icon" />{{ $l }}</a>
         @endforeach

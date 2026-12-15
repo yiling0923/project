@@ -50,7 +50,7 @@
 
     @php $tabs = ['project' => ['Project Templates', $pa->count()], 'pre' => ['Prerequisite Templates', $qa->count()], 'features' => ['Campaign Features', $this->features->whereNull('archived_on')->count()]] + ($arch->isNotEmpty() ? ['archived' => ['Archived', $arch->count()]] : []); $tab = isset($tabs[$this->tab]) ? $this->tab : 'project'; @endphp
     @php $tabIc = ['project' => 'folder-kanban', 'pre' => 'clipboard-list', 'features' => 'sparkles', 'archived' => 'archive']; @endphp
-    <nav class="ptabs" role="tablist" aria-label="Templates" style="margin-bottom:8px">@foreach ($tabs as $k => [$l, $n])<button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="$set('tab', '{{ $k }}')"><x-ic :name="$tabIc[$k]" />{{ $l }} <span class="n">{{ $n }}</span></button>@endforeach</nav>
+    <nav class="ptabs" role="tablist" aria-label="Templates" style="margin-bottom:2px">@foreach ($tabs as $k => [$l, $n])<button type="button" role="tab" aria-selected="{{ $tab === $k ? 'true' : 'false' }}" class="ptab {{ $tab === $k ? 'on' : '' }}" wire:click="$set('tab', '{{ $k }}')"><x-ic :name="$tabIc[$k]" />{{ $l }} <span class="n">{{ $n }}</span></button>@endforeach</nav>
 
     @if ($tab === 'project')
     <section class="tpl-sec">
