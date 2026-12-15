@@ -863,3 +863,6 @@ Rows 1, 3, 5 … of the Audit Log are tinted like the Time Report (failed rows k
 
 ## 2026-12-15 — Audit entry as a short pop-up
 Opening an Audit Log entry shows a centred pop-up as tall as its content (max 88% of the screen, scrolls if longer), 560px wide, instead of a full-height side panel. No migration.
+
+## 2026-12-15 — Audit entry pop-up: one text size, tighter
+Body text 12.5px, labels 12px, small notes 11.5px; smaller gaps between the story box, the details, What Changed and the lock note. CSS only; no migration.

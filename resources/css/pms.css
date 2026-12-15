@@ -3140,3 +3140,18 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 
 /* Audit entry (2026-12-15): a short centred pop-up sized to its content, not a full-height side panel */
 .drawer.dr-pop.au-pop{width:min(560px,100%);max-height:min(88vh,760px)}
+
+/* Audit entry pop-up (2026-12-15): one text size (12.5px body, 12px labels), tighter gaps between the parts */
+.au-pop .dr-body{padding:8px 18px 12px;gap:0}
+.au-pop .howto{margin:0 0 8px!important;padding:6px 10px;font-size:12.5px;line-height:1.4;gap:7px;align-items:center}
+.au-pop .howto svg.lucide{width:14px;height:14px}
+.au-pop .dl{grid-template-columns:76px 1fr;gap:4px 10px;font-size:12.5px;line-height:1.4}
+.au-pop .dl dt{font-size:12px}
+.au-pop .dl dd .xs{font-size:11.5px}
+.au-pop .sec-h{margin:8px 0 6px;padding-top:8px;font-size:13px;gap:6px}
+.au-pop .sec-h svg.lucide{width:14px;height:14px}
+.au-pop .au-ch{gap:5px}
+.au-pop .au-ch li{padding:5px 10px;font-size:12.5px;line-height:1.4}
+.au-pop .au-ch .xs{font-size:11.5px}
+.au-pop .dr-body>p{margin:8px 0 0;font-size:11.5px;line-height:1.3;display:flex;align-items:center;gap:5px}
+.au-pop .dr-body>p svg.lucide{width:12px;height:12px}
