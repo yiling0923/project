@@ -3155,3 +3155,9 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .au-pop .au-ch .xs{font-size:11.5px}
 .au-pop .dr-body>p{margin:8px 0 0;font-size:11.5px;line-height:1.3;display:flex;align-items:center;gap:5px}
 .au-pop .dr-body>p svg.lucide{width:12px;height:12px}
+
+/* Audit entry pop-up: header, story, details, changes and note all start on one left line (the boxes lose their inner left padding and frame) */
+.au-pop .dr-body{padding-left:20px;padding-right:20px}
+.au-pop .howto{background:transparent;border:0;padding:2px 0;border-radius:0}
+.au-pop .howto.bad{background:transparent}
+.au-pop .au-ch li{background:transparent;border:0;border-radius:0;padding:2px 0}
