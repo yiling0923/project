@@ -2989,3 +2989,4 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 /* Time Report (2026-12-15): rows 1, 3, 5 … carry a light tint, rows 2, 4, 6 … stay white (the opened detail row is skipped, so it counts person rows only) */
 .tbl.trt tr.trp.zb:not(.open){background:#dde8fa}
 .tbl.trt tr.trp.zb:not(.open):hover{background:#d0dff6}
+.tbl.trt tr.trp.zb:not(.open):hover td{background:#d0dff6}
