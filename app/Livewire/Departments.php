@@ -31,6 +31,11 @@ class Departments extends Component
 
     public array $f = [];
 
+    /** Column sort (People mockup): '' = the saved order; click once = A–Z, again = Z–A, a third time = back to the saved order. */
+    public string $sort = '';
+
+    public int $dir = 1;
+
     public ?string $err = null;
 
     #[Computed]
@@ -54,6 +59,37 @@ class Departments extends Component
 
         return Department::with(['head', 'teams.members.user'])->whereNotIn('name', config('pms.not_org_departments'))->get()
             ->sortBy(fn ($d) => [$order[$d->id] ?? 999, $d->name])->values();   // the saved order (drag and drop, 2026-12-01)
+    }
+
+    /** The rows as shown: the saved order, or the column picked in the header. */
+    #[Computed]
+    public function shown(): Collection
+    {
+        if ($this->sort === '') {
+            return $this->departments;
+        }
+        $key = match ($this->sort) {
+            'name' => fn ($d) => mb_strtolower($d->name),
+            'head' => fn ($d) => mb_strtolower($d->head?->name ?? '~'),   // no head last
+            'team' => fn ($d) => mb_strtolower($d->teams->sortBy('name')->first()?->name ?? '~'),
+            default => fn ($d) => (int) ($this->headcount[$d->id] ?? 0),
+        };
+
+        return $this->departments->sortBy($key, SORT_REGULAR, $this->dir === -1)->values();
+    }
+
+    public function sortBy(string $key): void
+    {
+        if (! in_array($key, ['name', 'head', 'team', 'headcount'], true)) {
+            return;
+        }
+        if ($this->sort !== $key) {
+            [$this->sort, $this->dir] = [$key, 1];
+        } elseif ($this->dir === 1) {
+            $this->dir = -1;
+        } else {
+            [$this->sort, $this->dir] = ['', 1];
+        }
     }
 
     /** Headcount per department id (the people on the Employees list). */
@@ -247,7 +283,7 @@ class Departments extends Component
     private function done(string $message, string $icon = 'check'): void
     {
         $this->closeModal();
-        unset($this->departments, $this->headcount);
+        unset($this->departments, $this->shown, $this->headcount);
         \Illuminate\Support\Once::flush();   // colours and department lists are cached per request: show the change now
         $this->dispatch('toast', message: $message, icon: $icon);
     }

@@ -3255,3 +3255,4 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .tbl.dp .dp-g{white-space:nowrap}
 .tbl.dp .tact{flex-wrap:nowrap;gap:4px}
 .tbl.dp th:last-child,.tbl.dp td:nth-last-child(2){width:128px}
+.tbl.dp th .th-sort{text-align:left}

@@ -102,4 +102,19 @@ class OrganizationTest extends TestCase
         $this->assertSame((string) $back->id, Livewire::test(Employees::class, ['department' => $back])->get('fDept'));
         $this->assertSame('S2', Livewire::test(Employees::class, ['lv' => 'S2'])->get('fLv'));
     }
+
+    public function test_column_headers_sort_a_z_then_z_a_then_back_to_the_saved_order(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $saved = Livewire::test(Departments::class)->get('shown')->pluck('name')->all();
+        $c = Livewire::test(Departments::class)->call('sortBy', 'name');
+        $az = $c->get('shown')->pluck('name')->all();
+        $this->assertSame(collect($saved)->sortBy(fn ($n) => mb_strtolower($n))->values()->all(), $az);
+        $this->assertSame(array_reverse($az), $c->call('sortBy', 'name')->get('shown')->pluck('name')->all());
+        $this->assertSame($saved, $c->call('sortBy', 'name')->get('shown')->pluck('name')->all());
+        $counts = Livewire::test(Departments::class)->call('sortBy', 'headcount')->call('sortBy', 'headcount');
+        $n = $counts->get('shown')->map(fn ($d) => (int) ($counts->get('headcount')[$d->id] ?? 0))->all();
+        $this->assertSame($n, collect($n)->sortDesc()->values()->all());
+        Livewire::test(Departments::class)->call('sortBy', 'bogus')->assertSet('sort', '');
+    }
 }

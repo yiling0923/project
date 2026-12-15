@@ -13,14 +13,20 @@
         return '<span class="chip sm c-gray dp-g">'.e($t->name).($leads ? ' · <span class="crown">'.Icon::svg('crown').'</span>'.e($leads) : '').'</span>';
     })->implode('') ?: '<span class="muted">—</span>';
     $head = fn (Department $d) => $d->head ? '<span class="who-c"><span class="av sm0" style="'.e($d->head->avatarStyle()).'">'.e($d->head->initials()).'</span><span>'.e($d->head->name).'</span></span>' : '<span class="muted">—</span>';
+    $th = function (string $k, string $label, string $cls = '') {
+        $on = $this->sort === $k;
+        $icon = $on ? ($this->dir === -1 ? 'arrow-up' : 'arrow-down') : 'arrow-up-down';
+
+        return '<th class="'.$cls.'" aria-sort="'.($on ? ($this->dir === -1 ? 'descending' : 'ascending') : 'none').'"><button type="button" class="th-sort '.($on ? 'on' : '').'" wire:click="sortBy(\''.$k.'\')">'.e($label).Icon::svg($icon).'</button></th>';
+    };
 @endphp
 <div>
   <div class="org-grid">
     <section class="card org-dept">
         <div class="scroll mcards"><table class="tbl dp mcards">
-            <thead><tr><th>Department</th><th>Head of Department</th><th>Team</th><th class="c">Headcount</th><th>Actions</th></tr></thead>
+            <thead><tr>{!! $th('name', 'Department') !!}{!! $th('head', 'Head of Department') !!}{!! $th('team', 'Team') !!}{!! $th('headcount', 'Headcount', 'c') !!}<th>Actions</th></tr></thead>
             <tbody>
-                @forelse ($this->departments as $d)
+                @forelse ($this->shown as $d)
                     @php $n = (int) ($this->headcount[$d->id] ?? 0); @endphp
                     <tr class="mrow" wire:key="dp-{{ $d->id }}">
                         <td><span class="dp-n"><i class="dp-dot" style="background:{{ Org::color($d->name) }}"></i><b>{{ $d->name }}</b></span></td>
