@@ -2877,3 +2877,18 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .modal .np-body>.sec-h:first-child,.modal .np-body>.wz-rq:first-child .sec-h{padding-top:8px}
 .modal .np-body .sec-h{padding-top:8px}
 .modal .np-body>p.small,.modal .np-body>p.xs{margin:0}
+
+/* Owner 2026-12-15 (option B): the Project team card sits beside the project header; one plain line per role, names only */
+.phero-row{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.phero-row>.card{margin:0}
+.phero-row .phero .pstats{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}
+.phero-row .phero .pstats>div:nth-child(3n+1){padding-left:0;border-left:0}
+.phero-row .phero .pstats>div:nth-child(n+4){padding-top:0}
+.pt-card{padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.pt-card .sh{margin-bottom:4px}.pt-card .sh h3{font-size:14px;font-weight:600}
+.pt-r{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px;padding:6px 0;border-top:1px solid var(--line2);font-size:12.5px;align-items:start}
+.pt-r:first-of-type{border-top:0}
+.pt-l{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding-top:2px}
+.pt-n{line-height:1.5;font-weight:500}
+@media(max-width:900px){.phero-row{grid-template-columns:1fr}.phero-row .phero .pstats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.phero-row .phero .pstats{grid-template-columns:repeat(2,minmax(0,1fr))}.phero-row .phero .pstats>div:nth-child(odd){padding-left:0;border-left:0}.phero-row .phero .pstats>div:nth-child(even){padding-left:14px;border-left:1px solid var(--line2)}}

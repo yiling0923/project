@@ -21,7 +21,15 @@
         $leftD = (int) today()->diffInDays($p->end_date, false);
         $startIn = (int) today()->diffInDays($p->start_date, false);
         $timeLeft = $p->isClosed() ? 'Closed' : ($startIn > 0 ? 'Starts in '.$days($startIn) : ($leftD < 0 ? $days(-$leftD).' late' : $days($leftD)));
+        $canEditTeam = $a->canEdit($p) && ! $p->isClosed();
+        $dn = $p->members->whereIn('role', ['pm', 'pic'])->firstWhere('confirmation', 'declined');
+        $roleIds = $p->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id');
+        $workerIds = $p->members->pluck('user_id')->merge($p->tasks->pluck('assignee_id'))->unique()->values();
+        $workers = \App\Models\User::with('employee.department')->whereIn('id', $workerIds)->get()->reject(fn ($u) => $roleIds->contains($u->id))->sortBy(fn ($u) => $workerIds->search($u->id))->values();
+        $groups = [['Project managers', $p->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $p->members->where('role', 'pic')->pluck('user')->filter()],
+            ['Designers', $p->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
     @endphp
+    <div class="phero-row">
     <section class="card pad phead phero">
         <div class="ptop">
             <div class="ring" style="--p:{{ $prog }}" data-tip="Average progress of the tasks"><span>{{ $prog }}%</span></div>
@@ -41,6 +49,17 @@
             <div><small>Opened by</small><b>{{ $p->opener?->name ?? '—' }} · {{ $p->opened_on?->format('d/m/y') }}</b></div>
         </div>
     </section>
+    <section class="card pad pt-card">
+        <div class="sh"><div><h3>Project team</h3></div>
+            <div class="sh-r">@if ($canEditTeam)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
+        @foreach ($groups as [$label, $users])
+            @if ($users->isNotEmpty())
+                <div class="pt-r"><span class="pt-l">{{ $label }}</span><div class="pt-n">@foreach ($users as $u)<span data-tip="{{ WorkPeople::line($u) }}">{{ $u->name }}</span>@if (! $loop->last), @endif @endforeach</div></div>
+            @endif
+        @endforeach
+        @if ($dn)<div class="alert" style="margin-top:8px"><x-ic name="circle-x" /><div><b>Declined by {{ $dn->user?->name }}.</b> Use Manage to choose someone else.</div></div>@endif
+    </section>
+    </div>
 
     {{-- status banner (mock statusBanner) --}}
     @if ($p->isShelved())

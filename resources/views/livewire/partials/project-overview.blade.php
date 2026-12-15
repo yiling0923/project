@@ -59,27 +59,5 @@
     <livewire:work-requirements type="project" :wid="$p->id" :key="'wr-'.$p->id" />
 </div>
 
-{{-- 3. Team and links --}}
-@php
-    $dn = $p->members->whereIn('role', ['pm', 'pic'])->firstWhere('confirmation', 'declined');
-    $roleIds = $p->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id');
-    $workerIds = $p->members->pluck('user_id')->merge($p->tasks->pluck('assignee_id'))->unique()->values();
-    $workers = \App\Models\User::with('employee.department')->whereIn('id', $workerIds)->get()->reject(fn ($u) => $roleIds->contains($u->id))->sortBy(fn ($u) => $workerIds->search($u->id))->values();
-    $groups = [['Project Managers', $p->members->where('role', 'pm')->pluck('user')->filter()], ['PIC', $p->members->where('role', 'pic')->pluck('user')->filter()],
-        ['Designers', $p->members->where('role', 'designer')->pluck('user')->filter()], ['Members', $workers]];
-@endphp
-<div class="pv-two">
-    <section class="card pad">
-        <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs and works on this project.</div></div>
-            <div class="sh-r">@if ($canEdit)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
-        @foreach ($groups as [$label, $users])
-            @if ($users->isNotEmpty())
-                <div class="tg"><span class="tg-l">{{ $label }}</span><div class="tg-p">
-                    @foreach ($users as $u)<span class="tpill" data-tip="{{ WorkPeople::line($u) }}"><span class="av sm" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span>{{ $u->name }}</span>@endforeach
-                </div></div>
-            @endif
-        @endforeach
-        @if ($dn)<div class="alert" style="margin-top:12px"><x-ic name="circle-x" /><div><b>Declined by {{ $dn->user?->name }}.</b> Use Manage to choose someone else.</div></div>@endif
-    </section>
-    <livewire:work-links type="project" :wid="$p->id" :key="'wl-'.$p->id" />
-</div>
+{{-- 3. Links (the team card now sits beside the project header, resources/views/livewire/project-page.blade.php) --}}
+<livewire:work-links type="project" :wid="$p->id" :key="'wl-'.$p->id" />

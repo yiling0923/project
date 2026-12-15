@@ -763,3 +763,7 @@ DB_PASSWORD=
 ## 2026-12-15 — New Project / New Campaign: step arrows and tighter spacing
 - The step cards are joined by a small arrow (green after a finished step, grey after the others) so the order reads left to right.
 - Less space under the step bar and between sections: pop-up body gap 12px (was 16px), section titles have 8px top padding (was 14px), the note lines under titles have no extra margin. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Project page: Project team beside the header (option B)
+- The Project team card moved from the Overview tab to the top right, next to the header card (progress ring and facts). It shows on every tab, one plain line per role (Project managers, PIC, Designers, Members) with names only; the Manage button stays. The hover on a name still shows position and team. The header facts are now 3 columns × 2 rows. Staging And Live Links takes the full width below the stages.
+- Phones: the two cards stack. The campaign page is unchanged. No migration. Run `npm run build`, then Ctrl+F5.
