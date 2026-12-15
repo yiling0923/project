@@ -315,7 +315,12 @@ window.tlJump = () => {
 };
 
 /* ---------- Bell (mock js/notify.js renderBell): the panel is the Bell Livewire component; these keep the two 🔔 buttons in step ---------- */
-window.pmsBellExpanded = open => document.querySelectorAll('.bell').forEach(b => b.setAttribute('aria-expanded', String(open)));
+window.pmsBellExpanded = open => {
+    document.querySelectorAll('.bell').forEach(b => b.setAttribute('aria-expanded', String(open)));
+    // the panel sits 6px under the bell that is on screen (not a fixed top), so there is no gap
+    const bell = [...document.querySelectorAll('.bell')].find(b => b.offsetParent), np = document.getElementById('np');
+    if (open && bell && np) np.style.top = Math.round(bell.getBoundingClientRect().bottom + 6) + 'px';
+};
 window.pmsBellCount = c => document.querySelectorAll('.bell').forEach(b => {
     const bn = b.querySelector('.bn');
     if (bn) { bn.textContent = c > 9 ? '9+' : c; bn.hidden = !c; }

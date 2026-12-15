@@ -2783,3 +2783,6 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .modal .search,.drawer .search{height:32px;font-size:12.5px}
 .modal .search input,.drawer .search input{height:30px;font-size:12.5px}
 [x-cloak]{display:none!important}
+
+/* Owner 2026-12-15: the hover words (data-tip) are a light card, not a heavy dark block: white, thin border, soft shadow, small regular text */
+#tip{background:#fff;color:var(--text);border:1px solid var(--line);font-size:11.5px;font-weight:500;line-height:1.4;padding:5px 9px;border-radius:7px;box-shadow:0 4px 14px -4px rgba(20,35,63,.18)}

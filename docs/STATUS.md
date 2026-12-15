@@ -688,3 +688,8 @@ DB_PASSWORD=
 
 ## 2026-12-11 — Progress update at 100% can send the task for review
 - In "Today's update", dragging the progress to 100% shows a tick "It is finished: send it for review to <reviewer>" (ticked by default, only for the assignee of a running task that has a reviewer). Saving then writes the update and submits the task in one step: status In Review, clock stopped, reviewer told, same as the Submit button (the note is used as the delivery note, no links). Un-tick it to keep the task In Progress. No migration. Two new tests in MyTasksTest.
+
+## 2026-12-15 — Notifications panel sits right under the bell; lighter hover words
+- The Notifications panel had a fixed top of 60px, so a gap showed under the bell. It now opens 6px under the bell that is on screen (`pmsBellExpanded` in `resources/js/pms.js`).
+- The hover words (`#tip`, every `data-tip`) are now a light card: white, thin border, soft shadow, 11.5px regular text. Before: a heavy dark block.
+- No migration. Run `npm run build`, then Ctrl+F5.
