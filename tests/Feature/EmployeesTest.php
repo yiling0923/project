@@ -239,7 +239,7 @@ class EmployeesTest extends TestCase
 
         $c->call('view', $rex->id)->assertSet('modal', 'view')
             ->assertSee('Gan Siong Yi')                                   // reports to
-            ->assertSee('Reports to them (')->assertSee('Gary')            // people under Rex
+            ->assertSee('Reports To Them (')->assertSee('Gary')            // people under Rex
             ->assertSee($rex->employee->joined_on->format('d/m/y').' · ')
             ->assertSee('years');
 
@@ -287,7 +287,7 @@ class EmployeesTest extends TestCase
     {
         $this->actingAs($this->user('tang'));
         $this->get(route('employees.create'))->assertOk();
-        Livewire::test(EmployeeEdit::class)->assertSee('Add Employee')->assertSee('They get a temporary password, shown once after you save');   // password note (2026-11-24)
+        Livewire::test(EmployeeEdit::class)->assertSee('Add Employee')->assertSee('Blank to let the system make one');   // password note (2026-11-24)
         $back = (string) $this->user('gary')->employee->department_id;
         // 2026-11-24: username is required (no longer made from the name); every word of the name gets a capital
         Livewire::test(EmployeeEdit::class)->set('f.name', 'sarah lim')->set('f.email', 'sarah@ln.test')->set('f.title', 'QA Engineer')
@@ -419,5 +419,18 @@ class EmployeesTest extends TestCase
         Livewire::test(Employees::class)->call('edit', $gary->id)->assertDispatched('employee-edit', id: $gary->id);
         $this->actingAs($this->user('gan.siong.yi'));
         Livewire::test(Employees::class)->call('edit', $this->user('ivan')->id)->assertNotDispatched('employee-edit');   // other department
+    }
+
+    /** Add Employee with a typed password (owner 2026-12-15): used as is, no temporary-password pop-up. */
+    public function test_add_employee_with_a_typed_password(): void
+    {
+        $this->actingAs($this->user('tang'));
+        $back = (string) $this->user('gary')->employee->department_id;
+        $c = Livewire::test(EmployeeEdit::class)->set('f.name', 'Mia Tan')->set('f.username', 'mia.tan')->set('f.email', 'mia@ln.test')->set('f.title', 'Designer')
+            ->set('f.lv', 'J1')->set('f.dept', $back)->set('pw', 'short')->call('save')->assertHasErrors('f.pw');
+        $c->set('pw', 'Str0ng!Passw0rd#2026')->call('save')->assertHasNoErrors()->assertSet('temp', null)->assertDispatched('employees-changed');
+        $mia = User::where('username', 'mia.tan')->firstOrFail();
+        $this->assertTrue(Hash::check('Str0ng!Passw0rd#2026', $mia->password));
+        $this->assertTrue($mia->must_change_password);
     }
 }

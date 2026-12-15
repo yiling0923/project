@@ -234,37 +234,36 @@
             $reps = $this->reportsTo($t);
             $years = $e?->joined_on ? number_format(max(0, $e->joined_on->diffInDays(today())) / 365.25, 1) : null;
         @endphp
-        <div class="overlay dr" id="overlay" wire:key="dr-{{ $t->id }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()">
-            <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title">
-                <div class="modal-h"><span class="av" style="{{ $t->avatarStyle() }}">{{ $t->initials() }}</span><div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $t->name }}</h3><div class="xs muted">{{ $e?->staff_no ?? '—' }} · {{ $e?->position ?? '—' }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
-                <div class="dr-body">
+        <div class="overlay" id="overlay" wire:key="dr-{{ $t->id }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()">
+            <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+                <div class="modal-h"><span class="av" style="{{ $t->avatarStyle() }}">{{ $t->initials() }}</span><div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $t->name }}</h3><div class="small muted">{{ $e?->staff_no ?? '—' }} · {{ $e?->position ?? '—' }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+                <div class="np-body">
                     <div class="wc" style="margin-top:0">@if ($e?->status)<span class="chip {{ Employee::STATUS_TONE[$e->status] ?? 'c-gray' }}">{{ $e->status }}</span>@endif @if ($e?->level)<span class="chip c-sky">{{ User::levels()[$e->level] ?? $e->level }}</span>@endif @if ($e?->department)<span class="chip c-gray">{{ $e->department->name }}</span>@endif @if ($acc && ! $t->is_active)<span class="chip c-gray"><x-ic name="circle-slash" />Account off</span>@endif</div>
-                    <div class="sec-h"><x-ic name="briefcase" />Job</div>
-                    <dl class="dl"><dt>Work email</dt><dd>{{ $t->email ?? '—' }}</dd><dt>Position</dt><dd>{{ $e?->position ?? '—' }}</dd><dt>Designation</dt><dd>{{ User::levels()[$e?->level] ?? '—' }}</dd><dt>Department</dt><dd>{{ $e?->department?->name ?? '—' }}</dd>
-                        <dt>Reports to</dt><dd>{{ $e?->reportsTo?->name ?? '—' }}</dd><dt>Type</dt><dd>{{ $e?->employment_type ?? '—' }}</dd><dt>Started</dt><dd>{{ $e?->joined_on ? $e->joined_on->format('d/m/y').' · '.$years.' years' : '—' }}</dd>
-                        @if ($e?->job_description)<dt>Job description</dt><dd style="white-space:pre-line">{{ $e->job_description }}</dd>@endif</dl>
-                    <div class="sec-h"><x-ic name="users" />Reports to them ({{ $reps->count() }})</div>
-                    @if ($reps->isNotEmpty())
-                        <div class="wc" style="margin-top:0">
-                            @foreach ($reps as $r)
-                                @if ($this->people->contains('id', $r->id))<button type="button" class="chip c-gray" wire:click="view({{ $r->id }})">{{ $r->name }}</button>@else<span class="chip c-gray">{{ $r->name }}</span>@endif
-                            @endforeach
-                        </div>
-                    @else
-                        <p class="small muted">Nobody.</p>
-                    @endif
-                    @if ($acc)
-                        <div class="sec-h"><x-ic name="key-round" />Account</div>
-                        <div class="accc">{!! $switch($t) !!}<span class="small">Username <b>{{ $t->username }}</b> · {{ $t->role?->name }} · {{ $lastIn($t) }}@if ($t->locked_at) · <span class="due-amber">switched off after 3 wrong passwords</span>@elseif ($t->must_change_password) · <span class="due-amber">must choose a new password</span>@endif</span></div>
-                        @if ($t->id !== $me->id)
-                            <div class="wc" style="margin-top:0"><button type="button" class="btn sm sec" wire:click="openReset({{ $t->id }})"><x-ic name="key-round" />Reset password</button></div>
+                    <div class="vw-grid">
+                        <div class="full"><small>Work Email</small><span>{{ $t->email ?? '—' }}</span></div>
+                        <div><small>Position Title</small><span>{{ $e?->position ?? '—' }}</span></div>
+                        <div><small>Designation</small><span>{{ User::levels()[$e?->level] ?? '—' }}</span></div>
+                        <div><small>Department</small><span>{{ $e?->department?->name ?? '—' }}</span></div>
+                        <div><small>Team</small><span>{{ $t->teamMember?->team?->name ?? '—' }}</span></div>
+                        <div><small>Reports To</small><span>{{ $e?->reportsTo?->name ?? '—' }}</span></div>
+                        <div><small>Employment Start Date</small><span>{{ $e?->joined_on ? $e->joined_on->format('d/m/y').' · '.$years.' years' : '—' }}</span></div>
+                        @if ($e?->display_name)<div><small>Display Name</small><span>{{ $e->display_name }}</span></div>@endif
+                        @if ($e?->job_description)<div class="full"><small>Job Description</small><span style="white-space:pre-line">{{ $e->job_description }}</span></div>@endif
+                        <div class="full"><small>Reports To Them ({{ $reps->count() }})</small>
+                            @if ($reps->isNotEmpty())
+                                <span class="wc" style="margin:2px 0 0">@foreach ($reps as $r)@if ($this->people->contains('id', $r->id))<button type="button" class="chip sm c-gray" wire:click="view({{ $r->id }})">{{ $r->name }}</button>@else<span class="chip sm c-gray">{{ $r->name }}</span>@endif @endforeach</span>
+                            @else<span class="muted">Nobody</span>@endif</div>
+                        @if ($acc)
+                            <div class="full"><small>Account</small><span class="accc">{!! $switch($t) !!}<span class="small">Username <b>{{ $t->username }}</b> · {{ $t->role?->name }} · {{ $lastIn($t) }}@if ($t->locked_at) · <span class="due-amber">switched off after 3 wrong passwords</span>@elseif ($t->must_change_password) · <span class="due-amber">must choose a new password</span>@endif</span></span></div>
                         @endif
-                    @endif
-                    @if ($this->canEdit($t))
-                        <div class="wc"><button type="button" class="btn sec" wire:click="edit({{ $t->id }})"><x-ic name="square-pen" />Edit employee</button></div>
-                    @endif
+                    </div>
                 </div>
-            </aside>
+                <div class="modal-f">
+                    @if ($acc && $t->id !== $me->id)<button type="button" class="btn sm sec" wire:click="openReset({{ $t->id }})"><x-ic name="key-round" />Reset Password</button>@endif
+                    @if ($this->canEdit($t))<button type="button" class="btn sm sec" wire:click="edit({{ $t->id }})"><x-ic name="square-pen" />Edit Employee</button>@endif
+                    <button type="button" class="btn sm sec" wire:click="closeModal"><x-ic name="x" />Close</button>
+                </div>
+            </div>
         </div>
     @endif
 

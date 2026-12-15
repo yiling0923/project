@@ -304,7 +304,7 @@ class EmployeeEdit extends Component
         if (mb_strlen($v['nick']) > 60) {
             $errors['nick'] = 'Use at most 60 characters.';
         }
-        $pw = $this->canReset ? $this->pw : '';
+        $pw = ($new || $this->canReset) ? $this->pw : '';
         if ($pw !== '' && ($rule = Validator::make(['password' => $pw], ['password' => [Password::defaults()]]))->fails()) {
             $errors['pw'] = $rule->errors()->first('password');
         }
@@ -341,7 +341,8 @@ class EmployeeEdit extends Component
     {
         $deptName = $this->departments[$v['dept']];
         $role = Role::where('key', $v['sys'] !== '' ? $v['sys'] : People::roleKeyFor($v['lv'], $deptName))->where('account_type', 'employee')->firstOrFail();
-        $pw = People::tempPassword();
+        $typed = $this->pw !== '';   // Password filled in: use it (they still choose their own at first sign-in); blank: the system makes one
+        $pw = $typed ? $this->pw : People::tempPassword();
         DB::transaction(function () use ($v, $job, $role, $pw) {
             $user = (new User(['name' => $v['name'], 'username' => $v['username'], 'email' => $v['email'], 'password' => $pw]))
                 ->forceFill(['account_type' => 'employee', 'role_id' => $role->id, 'is_active' => true, 'must_change_password' => true]);
@@ -354,6 +355,11 @@ class EmployeeEdit extends Component
             .($v['sys'] !== '' ? ' · System access: '.self::SYS[$v['sys']] : ''));
         if ($v['sys'] !== '') {
             SecurityLog::record(User::find($this->uid), 'access_role_changed', 'System access: '.self::SYS[$v['sys']].' (new employee) by '.$this->me->name, $this->me);
+        }
+        if ($typed) {
+            $this->finish("{$v['name']} added", 'check');
+
+            return null;
         }
         $this->temp = [$v['name'], $v['username'], $pw];   // shown once in the popup, then gone
         $this->open = false;

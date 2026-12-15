@@ -3362,3 +3362,18 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .tbl.et .et-c5{width:100px}.tbl.emp th{white-space:nowrap}
 /* Employees › By Team: every column has a width, so the Employee column never collapses on a 1280px screen (owner 2026-12-15) */
 .tbl.et .et-c1{width:16%}.tbl.et .et-c2{width:9%}.tbl.et .et-ce{width:13%}.tbl.et .et-c3{width:9%}.tbl.et .et-cp{width:11%}.tbl.et .et-c4{width:96px}.tbl.et .et-c5{width:64px}.tbl.et .et-c6{width:204px}
+/* Pop-ups: everything on one vertical left line (owner 2026-12-15) */
+.modal .rp-row{border:0;background:none;padding:0;border-radius:0}
+.modal .rp-row:hover{border:0;background:none}
+.vw-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;margin-top:12px}
+.vw-grid>div{min-width:0}.vw-grid .full{grid-column:1/-1}
+.vw-grid small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-bottom:2px}
+.vw-grid span{font-size:13px;font-weight:400}
+.vw-grid .accc{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media(max-width:600px){.vw-grid{grid-template-columns:1fr}}
+/* Employees › By Team: arrows, checkboxes and "Nobody in this team" start at the same x */
+.tbl.et th.cbcol,.tbl.et td.cbcol{padding-left:14px;padding-right:0;text-align:left}
+.tbl.et tbody td[colspan]{padding-left:14px}
+.et-dh{margin-left:0;margin-right:0;padding-left:15px}
+.et-dt{padding:4px 0;margin:-4px 0}
+.et-h{padding-left:14px}

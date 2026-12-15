@@ -19,14 +19,14 @@
                 <div class="modal-h"><span class="modal-ico"><x-ic name="{{ $new ? 'user-plus' : 'pencil' }}" /></span><div style="flex:1;min-width:0"><h3 id="m-title" style="padding-top:0">{{ $new ? 'Add Employee' : 'Edit '.($u->employee?->display_name ?: $u->name) }}</h3><div class="small muted">Employment</div></div><x-ib icon="x" tip="Close" wire:click="close" /></div>
                 <div class="np-body">
                     <div class="fgrid">
-                        <div><label for="ee-no">Employee No</label><input class="input" id="ee-no" value="{{ $f['no'] }}" readonly tabindex="-1" style="background:#f4f7fc;color:#5b6b86"><div class="xs muted" style="margin-top:4px">Fixed</div></div>
-                        <div><label for="ee-name">Full Name <b class="req">*</b></label><input class="input" id="ee-name" autocomplete="off" maxlength="80" wire:model="f.name" {{ $inv('name') }}
+                        <div><label for="ee-no">Employee No</label><input class="input" id="ee-no" value="{{ $f['no'] }}" readonly tabindex="-1" style="background:#f4f7fc;color:#5b6b86"><div class="xs muted" style="margin-top:4px">{{ $new ? 'Assigned by the system' : 'Fixed' }}</div></div>
+                        <div><label for="ee-name">Full Name <b class="req">*</b></label><input class="input" id="ee-name" autocomplete="off" maxlength="80" placeholder="As per IC / passport" wire:model="f.name" {{ $inv('name') }}
                             x-data x-on:blur="const v = $el.value.replace(/\s+/g, ' ').trim().replace(/(^|[\s\-'(])(\p{Ll})/gu, (m, a, b) => a + b.toUpperCase()); if (v !== $el.value) { $el.value = v; $el.dispatchEvent(new Event('input')) }">@if ($err('name'))<div class="ferr">{{ $err('name') }}</div>@endif</div>
-                        <div><label for="ee-nick">Display Name (Nickname)</label><input class="input" id="ee-nick" autocomplete="off" maxlength="60" wire:model="f.nick" {{ $inv('nick') }}>@if ($err('nick'))<div class="ferr">{{ $err('nick') }}</div>@endif</div>
+                        <div><label for="ee-nick">Display Name (Nickname)</label><input class="input" id="ee-nick" autocomplete="off" maxlength="60" placeholder="Preferred name" wire:model="f.nick" {{ $inv('nick') }}>@if ($err('nick'))<div class="ferr">{{ $err('nick') }}</div>@endif</div>
                         <div><label for="ee-username">Username (Login) <b class="req">*</b></label><input class="input" id="ee-username" autocomplete="off" autocapitalize="none" spellcheck="false" wire:model="f.username" @disabled(! $new && ! $this->canAccounts) {{ $inv('username') }}@if ($new) placeholder="e.g. jeff.yeoh"@endif>@if ($err('username'))<div class="ferr">{{ $err('username') }}</div>@endif</div>
                         <div class="full"><label for="ee-email">Work Email <b class="req">*</b></label><input class="input" id="ee-email" type="email" autocomplete="off" placeholder="name@company.com" wire:model="f.email" {{ $inv('email') }}>
                             <x-email-check for="ee-email" />@if ($err('email'))<div class="ferr">{{ $err('email') }}</div>@endif</div>
-                        <div><label for="ee-title">Position Title <b class="req">*</b></label><input class="input" id="ee-title" maxlength="60" wire:model="f.title" {{ $inv('title') }}>@if ($err('title'))<div class="ferr">{{ $err('title') }}</div>@endif</div>
+                        <div><label for="ee-title">Position Title <b class="req">*</b></label><input class="input" id="ee-title" maxlength="60" placeholder="e.g. Graphic Designer" wire:model="f.title" {{ $inv('title') }}>@if ($err('title'))<div class="ferr">{{ $err('title') }}</div>@endif</div>
                         <div><label for="ee-lv">Designation <b class="req">*</b></label><select class="input" id="ee-lv" wire:model="f.lv" {{ $inv('lv') }}>
                                 @unless (array_key_exists($f['lv'], $this->levels))<option value="{{ $f['lv'] }}">{{ User::levels()[$f['lv']] ?? '—' }}</option>@endunless
                                 @foreach ($this->levels as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
@@ -49,11 +49,9 @@
                                     @foreach (\App\Livewire\EmployeeEdit::SYS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach
                                 </select>@if ($err('sys'))<div class="ferr">{{ $err('sys') }}</div>@endif</div>
                         @endif
-                        @if ($new)
-                            <div class="note full"><x-ic name="key-round" /><span>They get a temporary password, shown once after you save. At first sign-in they choose their own: {{ \App\Models\SystemSetting::passwordRule() }}</span></div>
-                        @elseif ($this->canReset)
-                            <div class="full"><label for="ee-pw">Reset Password</label>
-                                <div class="rp-row"><div class="pw-wrap"><input class="input" id="ee-pw" type="password" autocomplete="new-password" placeholder="Blank to keep current password" wire:model="pw" {!! $pwBlock !!}><x-pw-eye for="ee-pw" /></div>
+                        @if ($new || $this->canReset)
+                            <div class="full"><label for="ee-pw">{{ $new ? 'Password' : 'Reset Password' }}</label>
+                                <div class="rp-row"><div class="pw-wrap"><input class="input" id="ee-pw" type="password" autocomplete="new-password" placeholder="{{ $new ? 'Blank to let the system make one' : 'Blank to keep current password' }}" wire:model="pw" {!! $pwBlock !!}><x-pw-eye for="ee-pw" /></div>
                                     <button type="button" class="btn sec" x-on:click="const p = pmsStrongPassword(); $wire.set('pw', p, false); document.getElementById('ee-pw').value = p; togglePw('ee-pw', true)"><x-ic name="wand-sparkles" />Generate</button>
                                     <button type="button" class="btn sec" x-on:click="const v = document.getElementById('ee-pw').value; if (v) navigator.clipboard.writeText(v).then(() => toast('Password copied', 'check'))"><x-ic name="copy" />Copy</button></div>
                                 @if ($err('pw'))<div class="ferr">{{ $err('pw') }}</div>@endif</div>
