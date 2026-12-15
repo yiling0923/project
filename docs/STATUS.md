@@ -854,3 +854,6 @@ Send To Client For Testing, Schedule, Hold and the other campaign form pop-ups: 
 
 ## 2026-12-15 — Header cards half and half
 On the project and campaign pages the details card and the Project Team card are each half of the row (was about 63% / 37%). CSS only; no migration.
+
+## 2026-12-15 — Header cards 60 / 40
+Details card 60%, Project Team card 40% (3fr / 2fr). CSS only; no migration.
