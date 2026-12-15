@@ -52,11 +52,17 @@
     <section class="card pad pt-card">
         <div class="sh"><div><h3>Project team</h3></div>
             <div class="sh-r">@if ($canEditTeam)<button type="button" class="btn sm sec" wire:click="openRoles"><x-ic name="user-cog" />Manage</button>@endif</div></div>
-        @foreach ($groups as [$label, $users])
+        @php [$pmLabel, $pmUsers] = $groups[0]; @endphp
+        @if ($pmUsers->isNotEmpty())
+            <div class="pt-lead"><small>{{ $pmUsers->count() > 1 ? 'Project managers' : 'Project manager' }}</small><b>@foreach ($pmUsers as $u)<span data-tip="{{ WorkPeople::line($u) }}">{{ $u->name }}</span>@if (! $loop->last), @endif @endforeach</b></div>
+        @endif
+        <div class="pt-rows">
+        @foreach (array_slice($groups, 1) as [$label, $users])
             @if ($users->isNotEmpty())
                 <div class="pt-r"><span class="pt-l">{{ $label }}</span><div class="pt-n">@foreach ($users as $u)<span data-tip="{{ WorkPeople::line($u) }}">{{ $u->name }}</span>@if (! $loop->last), @endif @endforeach</div></div>
             @endif
         @endforeach
+        </div>
         @if ($dn)<div class="alert" style="margin-top:8px"><x-ic name="circle-x" /><div><b>Declined by {{ $dn->user?->name }}.</b> Use Manage to choose someone else.</div></div>@endif
     </section>
     </div>

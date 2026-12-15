@@ -2904,3 +2904,13 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .np-steps{margin:0}
 .modal.xl .np-body{padding-top:0;margin-top:0}
 .modal .np-body>.sec-h:first-child{padding-top:6px}
+
+/* Owner 2026-12-15 (option C): the manager stands out, the other roles are quiet lines; Requirements sits under Prerequisites and the right side holds the links / going-live card */
+.pt-lead{border-left:3px solid #1d3f78;background:#eef2fa;border-radius:8px;padding:7px 10px;margin:0 0 6px}
+.pt-lead small{display:block;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#1d3f78;font-weight:700}
+.pt-lead b{font-size:15px;font-weight:600;line-height:1.35}
+.pt-rows .pt-r{border-top:0;padding:3px 2px}
+.pt-r{grid-template-columns:96px minmax(0,1fr)}
+.pv-two.pv-split{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}
+.pv-left{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:900px){.pv-two.pv-split{grid-template-columns:1fr}}

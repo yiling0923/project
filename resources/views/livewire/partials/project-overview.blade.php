@@ -53,11 +53,11 @@
     @endif
 </section>
 
-{{-- 2. Prerequisites and Requirements side by side --}}
-<div class="pv-two">
-    <livewire:work-prerequisites type="project" :wid="$p->id" :key="'wp-'.$p->id" />
-    <livewire:work-requirements type="project" :wid="$p->id" :key="'wr-'.$p->id" />
+{{-- 2. Prerequisites with Requirements under it, Staging and live links on the right --}}
+<div class="pv-two pv-split">
+    <div class="pv-left">
+        <livewire:work-prerequisites type="project" :wid="$p->id" :key="'wp-'.$p->id" />
+        <livewire:work-requirements type="project" :wid="$p->id" :key="'wr-'.$p->id" />
+    </div>
+    <livewire:work-links type="project" :wid="$p->id" :key="'wl-'.$p->id" />
 </div>
-
-{{-- 3. Links (the team card now sits beside the project header, resources/views/livewire/project-page.blade.php) --}}
-<livewire:work-links type="project" :wid="$p->id" :key="'wl-'.$p->id" />

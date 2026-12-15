@@ -773,3 +773,7 @@ DB_PASSWORD=
 
 ## 2026-12-15 — New Project / New Campaign: less space under the header and the step bar
 - The pop-up's own gap is 8px (was 12px), the step bar has no extra bottom margin, the body no longer pads its top, and the first section title has 6px above it. So header → steps → divider → title are all closer. CSS only. No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Project and Campaign pages: team option C, Requirements under Prerequisites
+- Project team card (option C): the manager(s) in a highlighted block, then PIC / Designers / Members as quiet lines.
+- Overview tab: Prerequisites with Requirements under it on the left; on the right, Staging And Live Links (project) or Going Live Soon (campaign). CSS `.pv-split`, `.pv-left`, `.pt-lead`. No migration. Run `npm run build`, then Ctrl+F5.
