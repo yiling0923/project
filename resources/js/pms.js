@@ -47,7 +47,7 @@ document.addEventListener('mouseover', e => {
     const r = t.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight;
     const side = rail && t.closest('.sidebar');
     let x = side ? r.right + 8 : r.left + r.width / 2 - w / 2, y = side ? r.top + r.height / 2 - h / 2 : r.bottom + 6;
-    if (!side && y + h > innerHeight - 4) y = r.top - h - 6;
+    if (!side && (t.hasAttribute('data-tip-top') || y + h > innerHeight - 4)) y = r.top - h - 6;   // data-tip-top: always above, so it never covers the row below
     tip.style.left = Math.max(4, Math.min(x, innerWidth - w - 4)) + 'px'; tip.style.top = y + 'px';
 });
 addEventListener('scroll', hideTip, true);

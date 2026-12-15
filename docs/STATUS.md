@@ -698,3 +698,7 @@ DB_PASSWORD=
 - Same header (title "New Campaign", grey line "Step n of 6 · name") and the same step cards (`np-steps`) as New Project. Six cards fit on one row. Fields, steps and buttons are unchanged.
 - Field rows in step 1 have the same 16px spacing as New Project.
 - No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Date hover on the Projects list no longer covers the row below
+- The hover with the start and end dates was on the whole Due cell, so it opened under the cell and hid the next row. It is now on the date itself and opens above it (`data-tip-top`, `resources/js/pms.js`).
+- No migration. Run `npm run build`, then Ctrl+F5.
