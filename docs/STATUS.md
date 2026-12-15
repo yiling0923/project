@@ -753,3 +753,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — Tab bar gap smaller again
 - The gap under the pill tab bar (Global Settings, Templates, Access Roles) is now 2px, because the page already adds its own space below it. Page markup only; no migration, no build.
+
+## 2026-12-15 — My Profile on the small scale
+- My Profile cards use the Global Settings scale: 12/14 padding, 16px name with a 40px avatar, 13.5px section titles, 12.5px rows, 32px buttons, 12px notes (CSS only). No migration. Run `npm run build`, then Ctrl+F5.

@@ -2845,3 +2845,18 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 
 /* Owner 2026-12-15: every page with tabs uses the Global Settings pill bar (Templates, Access Roles); the old underline tabs are gone from them */
 .ar-main .ar-tools{border-top:0}
+
+/* Owner 2026-12-15: My Profile uses the same small scale as Global Settings (12/14 padding, 12.5px text, 32px buttons) */
+.pf-wrap{gap:12px;margin-bottom:12px}
+.pf-card.card.pad{padding:12px 14px;gap:8px}
+.pf-top{gap:12px}
+.pf-top h2{font-size:16px;font-weight:600}
+.pf-av{width:40px;height:40px;font-size:14px}
+.pf-card .sec-h{font-size:13.5px;font-weight:600;margin:2px 0}
+.pf-card .small{font-size:12px}.pf-card .xs{font-size:11.5px}
+.pf-dl{grid-template-columns:120px 1fr;font-size:12.5px;gap:5px 10px}
+.pf-dl dt{font-size:12px}.pf-dl dd{font-weight:500}
+.pf-card .btn{height:32px;font-size:12.5px;padding:0 12px;font-weight:500}
+.pf-card .btn.sm{height:28px}
+.pf-card .chip{font-size:11px}
+.pf-card .dl-t b{font-size:12.5px}
