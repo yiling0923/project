@@ -802,4 +802,4 @@ Return-the-work reasons are now: Incomplete deliverables, Does not meet the requ
 Person rows 1, 3, 5 … in the Time Report table have a light tint; rows 2, 4, 6 … stay white. Opening a person does not change the pattern. CSS/Blade only; no migration.
 
 ## 2026-12-15 — Time Report: tint stays when a row is opened
-A tinted person row (and its detail panel below it) keeps its colour when opened, instead of turning near-white. CSS only; no migration.
+A tinted person row keeps its colour when opened; the detail panel below it is plain white. CSS only; no migration.

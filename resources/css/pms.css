@@ -2990,4 +2990,4 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .tbl.trt tr.trp.zb{background:#e6eefb}
 .tbl.trt tr.trp.zb:hover{background:#dbe6f8}
 .tbl.trt tr.trp.zb:hover td{background:#dbe6f8}
-.tbl.trt tr.trp.zb.open+tr.trd>td{background:#e6eefb}
+.tbl.trt tr.trd>td{background:#fff}
