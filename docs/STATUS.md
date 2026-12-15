@@ -857,3 +857,6 @@ On the project and campaign pages the details card and the Project Team card are
 
 ## 2026-12-15 — Header cards 60 / 40
 Details card 60%, Project Team card 40% (3fr / 2fr). CSS only; no migration.
+
+## 2026-12-15 — Audit Log striped rows
+Rows 1, 3, 5 … of the Audit Log are tinted like the Time Report (failed rows keep their red). No migration.

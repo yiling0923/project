@@ -64,7 +64,7 @@
             <thead><tr>{!! $th('action', 'Action') !!}<th>Result</th><th>Item</th>{!! $th('who', 'Who') !!}{!! $th('when', 'When') !!}</tr></thead>
             <tbody>
                 @forelse ($this->rows as $e)
-                    <tr class="rlink mrow {{ $e['result'] === 'Failed' ? 'fail' : '' }}" tabindex="0" wire:key="au-{{ $e['key'] }}" wire:click="view('{{ $e['key'] }}')" x-on:keydown.enter="$wire.view('{{ $e['key'] }}')">
+                    <tr class="rlink mrow {{ $loop->odd ? 'zb' : '' }} {{ $e['result'] === 'Failed' ? 'fail' : '' }}" tabindex="0" wire:key="au-{{ $e['key'] }}" wire:click="view('{{ $e['key'] }}')" x-on:keydown.enter="$wire.view('{{ $e['key'] }}')">
                         <td><b>{{ $e['action'] }}</b><div class="xs muted au-story">@if (mb_strlen($e['story']) > 160)<span data-tip="{{ $e['story'] }}">{{ mb_substr($e['story'], 0, 160) }}…</span>@else{{ $e['story'] }}@endif</div></td>
                         <td>{!! $chip($e) !!}</td>
                         <td><div class="au-it"><span class="chip sm c-gray">{{ $e['type'] }}</span><span class="small" @if (mb_strlen($e['item']) > 40) data-tip="{{ $e['item'] }}" @endif>{{ $e['item'] !== '' ? $e['item'] : '—' }}</span></div></td>
