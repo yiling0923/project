@@ -3169,3 +3169,7 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .au-pop .au-ch s{color:var(--muted)}
 .au-pop .sec-h{font-size:12.5px;font-weight:600;color:var(--text)}
 .au-pop .howto.bad,.au-pop .howto.bad span{color:var(--red)}
+
+/* Audit entry pop-up: less space under the date and above the story */
+.drawer.dr-pop.au-pop>.modal-h{padding:12px 20px 6px}
+.au-pop .dr-body{padding-top:6px}

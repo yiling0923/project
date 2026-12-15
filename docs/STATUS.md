@@ -872,3 +872,6 @@ Header, What happened, the detail rows, What Changed and the lock note all start
 
 ## 2026-12-15 — Audit entry pop-up: two text styles
 Main text 12.5px dark, notes and labels 12px grey, bold 600 everywhere (the story, values, changed values and headings had different sizes and colours). No migration.
+
+## 2026-12-15 — Audit entry pop-up: header spacing
+Less space under the date and above the story line. CSS only; no migration.
