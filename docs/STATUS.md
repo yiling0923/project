@@ -756,3 +756,6 @@ DB_PASSWORD=
 
 ## 2026-12-15 — My Profile on the small scale
 - My Profile cards use the Global Settings scale: 12/14 padding, 16px name with a 40px avatar, 13.5px section titles, 12.5px rows, 32px buttons, 12px notes (CSS only). No migration. Run `npm run build`, then Ctrl+F5.
+
+## 2026-12-15 — Tasks list: heading closer to its tabs
+- The gap between "Tasks" and the quick-filter tabs (All / Overdue / …) is smaller: the heading's 16px bottom margin and the tab row's top padding are removed (CSS only). No migration. Run `npm run build`, then Ctrl+F5.

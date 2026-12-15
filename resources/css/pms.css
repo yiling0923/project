@@ -2860,3 +2860,7 @@ form.modal.ftk>.ftk-add{padding:4px 6px 4px 4px}
 .pf-card .btn.sm{height:28px}
 .pf-card .chip{font-size:11px}
 .pf-card .dl-t b{font-size:12.5px}
+
+/* Owner 2026-12-15: less space between the "Tasks" heading and its tab row */
+.tl>.pad>.sh{margin-bottom:0}
+.tl>.tabs{padding-top:0}
