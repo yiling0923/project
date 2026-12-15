@@ -55,7 +55,8 @@ class SystemAccessTest extends TestCase
         $this->actingAs($this->admin());
         $this->addDax('maint')->assertHasErrors(['f.sys' => 'Pick the system access from the list.']);
         $this->assertFalse(User::where('username', 'dax')->exists());
-        $this->get(route('employees.create'))->assertSee('System access')->assertDontSee('System maintainer');
+        $this->get(route('employees.create'))->assertOk();
+        Livewire::test(EmployeeEdit::class)->assertSee('System Access')->assertDontSee('System maintainer');
         $this->get(route('access-roles'))->assertOk()->assertDontSee('System maintainer');
     }
 

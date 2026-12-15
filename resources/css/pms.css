@@ -3360,3 +3360,5 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .tbl.emp .tact{flex-wrap:nowrap;gap:4px}
 @media(min-width:768px){.tbl.emp:not(.et) th:last-child,.tbl.emp:not(.et) td:nth-last-child(2){width:128px}.emp-tb .m-only{display:none}}
 .tbl.et .et-c5{width:100px}.tbl.emp th{white-space:nowrap}
+/* Employees › By Team: every column has a width, so the Employee column never collapses on a 1280px screen (owner 2026-12-15) */
+.tbl.et .et-c1{width:16%}.tbl.et .et-c2{width:9%}.tbl.et .et-ce{width:13%}.tbl.et .et-c3{width:9%}.tbl.et .et-cp{width:11%}.tbl.et .et-c4{width:96px}.tbl.et .et-c5{width:64px}.tbl.et .et-c6{width:204px}

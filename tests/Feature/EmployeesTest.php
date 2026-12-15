@@ -150,12 +150,14 @@ class EmployeesTest extends TestCase
     public function test_edit_employee_saves_and_audits(): void
     {
         $gary = $this->user('gary');
-        $this->actingAs($this->user('tang'))->get(route('employees.edit', $gary))->assertOk()
-            ->assertSee('Gary')->assertSee('Work email')->assertSee('Old Audit log entries keep the old name')->assertDontSee('The name is linked to tasks and projects');
+        $this->actingAs($this->user('tang'));
+        // the old page address opens the Employees list (the pop-up is opened by an event)
+        $this->get(route('employees.edit', $gary))->assertOk()->assertSee('Add Employee');
 
-        Livewire::test(EmployeeEdit::class, ['user' => $gary])
+        Livewire::test(EmployeeEdit::class, ['user' => $gary])->assertSee('Edit Gary')->assertSee('Work Email')->assertSee('Employee No')
+            ->assertSee('Display Name (Nickname)')->assertSee('Blank to keep current password')->assertDontSee('Employment Type')
             ->set('f.email', 'Gary.New@LN.test')->set('f.title', 'Backend Developer')
-            ->call('save')->assertHasNoErrors()->assertRedirect(route('employees'));
+            ->call('save')->assertHasNoErrors()->assertDispatched('employees-changed')->assertSet('open', false);
 
         $gary->refresh();
         $this->assertSame('gary.new@ln.test', $gary->email);
@@ -173,7 +175,7 @@ class EmployeesTest extends TestCase
         $c = Livewire::test(EmployeeEdit::class, ['user' => $gary]);
         $c->set('f.name', '  ')->call('save')->assertHasErrors('f.name');
         $c->set('f.name', $this->user('ivan')->name)->call('save')->assertHasErrors('f.name');   // someone else has it (any case)
-        $c->set('f.name', 'Gary  Tan')->call('save')->assertHasNoErrors()->assertRedirect(route('employees'));
+        $c->set('f.name', 'Gary  Tan')->call('save')->assertHasNoErrors()->assertDispatched('employees-changed');
 
         $this->assertSame('Gary Tan', $gary->refresh()->name);   // spaces tidied
         $this->assertSame('gary', $gary->username);               // username stays
@@ -199,7 +201,7 @@ class EmployeesTest extends TestCase
         $this->assertNotSame($this->user('ivan')->employee->staff_no, $gary->employee->fresh()->staff_no);
         $c->set('f.username', 'ivan')->call('save')->assertHasErrors('f.username');
         $c->set('f.username', 'gary')->set('f.title', '')->call('save')->assertHasErrors('f.title');
-        $c->set('f.title', $gary->employee->position)->call('save')->assertHasNoErrors()->assertRedirect(route('employees'));   // no changes
+        $c->set('f.title', $gary->employee->position)->call('save')->assertHasNoErrors()->assertDispatched('toast', message: 'No changes', icon: 'info');
         $this->assertSame('gary@ln.test', $gary->refresh()->email);
     }
 
@@ -284,8 +286,8 @@ class EmployeesTest extends TestCase
     public function test_add_employee_gives_an_account_with_a_temporary_password(): void
     {
         $this->actingAs($this->user('tang'));
-        $this->get(route('employees.create'))->assertOk()->assertSee('New employee')
-            ->assertSee('they get a temporary password, shown once after you press Add employee');   // password note (2026-11-24)
+        $this->get(route('employees.create'))->assertOk();
+        Livewire::test(EmployeeEdit::class)->assertSee('Add Employee')->assertSee('They get a temporary password, shown once after you save');   // password note (2026-11-24)
         $back = (string) $this->user('gary')->employee->department_id;
         // 2026-11-24: username is required (no longer made from the name); every word of the name gets a capital
         Livewire::test(EmployeeEdit::class)->set('f.name', 'sarah lim')->set('f.email', 'sarah@ln.test')->set('f.title', 'QA Engineer')
@@ -308,7 +310,7 @@ class EmployeesTest extends TestCase
         $this->assertSame(['Sarah Lim', 'sarah.lim'], array_slice($temp, 0, 2));
         $this->assertTrue(Hash::check($temp[2], $sarah->password));
         $this->assertDatabaseHas('audit_logs', ['action' => 'Employee added']);
-        $c->call('done')->assertRedirect(route('employees'));
+        $c->call('done')->assertDispatched('employees-changed')->assertSet('temp', null);
 
         // the same name again is refused
         Livewire::test(EmployeeEdit::class)->set('f.name', 'sarah lim')->set('f.email', 'x@ln.test')->set('f.title', 'QA')->call('save')->assertHasErrors('f.name');
@@ -319,8 +321,8 @@ class EmployeesTest extends TestCase
 
     public function test_page_head_buttons_follow_access_roles(): void
     {
-        $this->actingAs($this->user('tang'))->get('/employees')->assertSee('Import CSV')->assertSee('Add employee');
-        $this->actingAs($this->user('gan.siong.yi'))->get('/employees')->assertDontSee('Import CSV')->assertSee('Add employee');
+        $this->actingAs($this->user('tang'))->get('/employees')->assertSee('Import CSV')->assertSee('Add Employee');
+        $this->actingAs($this->user('gan.siong.yi'))->get('/employees')->assertDontSee('Import CSV')->assertSee('Add Employee');
     }
 
     /* People mockup (owner 2026-12-15): By Team and List, one-row filter bar, team boxes */
@@ -388,5 +390,34 @@ class EmployeesTest extends TestCase
         $own = $this->user('gan.siong.yi')->employee->department_id;
         $this->assertTrue($c->instance()->canTeam($own));
         $this->assertFalse($c->instance()->canTeam($own + 1000));
+    }
+
+    /** Edit Employee pop-up (People mockup, 2026-12-15): events open it, nickname is saved, a password can be reset on Save. */
+    public function test_edit_popup_opens_by_event_and_saves_nickname_and_password(): void
+    {
+        $gary = $this->user('gary');
+        $this->actingAs($this->user('tang'));
+        $c = Livewire::test(EmployeeEdit::class, ['embedded' => true])->assertSet('open', false)->assertDontSee('Employee No');
+        $c->dispatch('employee-edit', id: $gary->id)->assertSet('open', true)->assertSee('Employee No')->assertSet('f.nick', '');
+        $c->set('f.nick', '  Gazza ')->set('pw', 'short')->call('save')->assertHasErrors('f.pw');
+        $c->set('pw', 'Str0ng!Passw0rd#2026')->call('save')->assertHasNoErrors()->assertSet('open', false)->assertDispatched('employees-changed');
+
+        $gary->refresh();
+        $this->assertSame('Gazza', $gary->employee->display_name);
+        $this->assertTrue(Hash::check('Str0ng!Passw0rd#2026', $gary->password));
+        $this->assertTrue($gary->must_change_password);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'Password reset']);
+        $this->assertStringContainsString('Display name: — → Gazza', DB::table('audit_logs')->where('action', 'Employee updated')->latest('id')->value('detail'));
+
+        Livewire::test(EmployeeEdit::class, ['embedded' => true])->dispatch('employee-new')->assertSet('open', true)->assertSee('Add Employee')->assertDontSee('Reset Password');
+    }
+
+    public function test_edit_button_in_the_list_asks_the_popup_to_open(): void
+    {
+        $gary = $this->user('gary');
+        $this->actingAs($this->user('tang'));
+        Livewire::test(Employees::class)->call('edit', $gary->id)->assertDispatched('employee-edit', id: $gary->id);
+        $this->actingAs($this->user('gan.siong.yi'));
+        Livewire::test(Employees::class)->call('edit', $this->user('ivan')->id)->assertNotDispatched('employee-edit');   // other department
     }
 }

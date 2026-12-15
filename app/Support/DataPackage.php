@@ -95,10 +95,10 @@ class DataPackage
 
         $employees = DB::table('users')->where('users.account_type', 'employee')->leftJoin('employees', 'employees.user_id', '=', 'users.id')
             ->orderBy('employees.staff_no')->orderBy('users.name')
-            ->get(['users.*', 'employees.staff_no', 'employees.position', 'employees.level', 'employees.department_id', 'employees.reports_to_id',
+            ->get(['users.*', 'employees.staff_no', 'employees.display_name', 'employees.position', 'employees.level', 'employees.department_id', 'employees.reports_to_id',
                 'employees.employment_type', 'employees.status as job_status', 'employees.joined_on', 'employees.job_description', 'employees.is_partner', 'employees.company'])
             ->map(fn ($u) => $userRow($u) + [
-                'staff_no' => $u->staff_no, 'position' => $u->position, 'level' => $u->level, 'department' => $depts[$u->department_id] ?? null,
+                'staff_no' => $u->staff_no, 'display_name' => $u->display_name, 'position' => $u->position, 'level' => $u->level, 'department' => $depts[$u->department_id] ?? null,
                 'reports_to' => $un($u->reports_to_id), 'employment_type' => $u->employment_type, 'status' => $u->job_status,
                 'joined_on' => $date($u->joined_on), 'job_description' => $u->job_description, 'is_partner' => (bool) $u->is_partner, 'company' => $u->company,
             ])->all();
@@ -583,7 +583,7 @@ class DataPackage
                 continue;
             }
             $job = [
-                'staff_no' => $staffNo, 'position' => $p['position'] ?? null, 'level' => $p['level'] ?? null,
+                'staff_no' => $staffNo, 'display_name' => ($p['display_name'] ?? null) ?: null, 'position' => $p['position'] ?? null, 'level' => $p['level'] ?? null,
                 'department_id' => $dept ? $depts[$dept] : null, 'employment_type' => $p['employment_type'] ?? null, 'status' => $p['status'] ?? null,
                 'joined_on' => self::d($p['joined_on'] ?? null), 'job_description' => $p['job_description'] ?? null,
                 'is_partner' => (bool) ($p['is_partner'] ?? false), 'company' => $p['company'] ?? null,

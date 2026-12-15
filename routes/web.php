@@ -14,7 +14,6 @@ use App\Livewire\ClientCampaign;
 use App\Livewire\ClientDashboard;
 use App\Livewire\ClientWork;
 use App\Livewire\Clients;
-use App\Livewire\EmployeeEdit;
 use App\Livewire\Employees;
 use App\Livewire\GlobalSettings;
 use App\Livewire\MyTasks;
@@ -97,8 +96,8 @@ Route::middleware(['auth', 'usable'])->group(function () {
         Route::get('employees/department/{department}', Employees::class)->middleware('permission:employees')->name('employees.dept');
         Route::get('employees/designation/{lv}', Employees::class)->middleware('permission:employees')->where('lv', '[A-Za-z0-9_-]{1,12}')->name('employees.lv');
         Route::get('employees/{user}', Employees::class)->middleware('permission:employees')->where('user', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9]+')->name('employees.view');
-        Route::get('employees/new', EmployeeEdit::class)->middleware('permission:employees')->name('employees.create');
-        Route::get('employees/{user}/edit', EmployeeEdit::class)->middleware('permission:employees')->where('user', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9]+')->name('employees.edit');
+        Route::get('employees/new', Employees::class)->middleware('permission:employees')->name('employees.create');
+        Route::get('employees/{user}/edit', Employees::class)->middleware('permission:employees')->where('user', '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9]+')->name('employees.edit');
 
         // People › Teams (everyone with the page sees the groups; "Manage groups and team leads" may change them)
 

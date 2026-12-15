@@ -79,6 +79,10 @@ class Employees extends Component
 
     public ?string $err = null;
 
+    /** Set by the old /employees/new and /employees/{id}/edit addresses: the Edit Employee pop-up opens at once. */
+    #[Locked]
+    public ?string $autoOpen = null;
+
     /**
      * Clean paths, no ?query (2026-11-25): /employees/{uuid} opens that person's quick view (e.g. "Open employee" in the
      * Audit log); /employees/department/{uuid} and /employees/designation/{code} come from Organization "View members".
@@ -87,7 +91,13 @@ class Employees extends Component
     {
         $this->mode = session('emp.view') === 'list' ? 'list' : 'team';
         $this->closedDepts = array_map('intval', (array) session('emp.closedDepts', []));
-        if ($user?->exists) {
+        abort_if(request()->routeIs('employees.create') && ! $this->canAdd, 403, 'You cannot add employees.');
+        abort_if(request()->routeIs('employees.edit') && $user?->exists && ! $this->popupEditable($user), 403, 'You cannot edit this employee.');
+        if (request()->routeIs('employees.create')) {   // old links keep working: the pop-up opens over the list
+            $this->autoOpen = 'new';
+        } elseif ($user?->exists && request()->routeIs('employees.edit')) {
+            $this->autoOpen = (string) $user->id;
+        } elseif ($user?->exists) {
             $this->view($user->id);
         }
         if ($department?->exists) {
@@ -132,6 +142,20 @@ class Employees extends Component
         }
 
         return $lv === 'dept' && $u->id !== $this->me->id && $u->employee?->department_id === $this->me->employee?->department_id;
+    }
+
+    /** The Edit Employee pop-up also refuses partners, pure admin logins and System Admins (unless you are one); see EmployeeEdit::editable. */
+    private function popupEditable(User $u): bool
+    {
+        $u->loadMissing('employee', 'role');
+        if (! $u->isEmployee() || ! $u->employee || $u->employee->is_partner) {
+            return false;
+        }
+        if ($u->role?->key === 'sysadmin' && (! $this->me->isSystemAdmin() || $u->employee->level === null)) {
+            return false;
+        }
+
+        return $this->canEdit($u);
     }
 
     /** Add employee: "Add and edit employees" is not Off. */
@@ -368,6 +392,16 @@ class Employees extends Component
         $this->openFor('view', $id);
     }
 
+    /** The edit icon: close any pop-up and open the Edit Employee pop-up. */
+    public function edit(int $id): void
+    {
+        if (! ($u = User::find($id)) || ! $this->popupEditable($u)) {
+            return;
+        }
+        $this->closeModal();
+        $this->dispatch('employee-edit', id: $id);
+    }
+
     public function closeModal(): void
     {
         $this->reset('modal', 'uid', 'pw', 'err');
@@ -580,7 +614,7 @@ class Employees extends Component
     {
         // mock: Import CSV sits left of Add employee (owner 20/11/2026), in the page head
         $actions = ($this->canImport ? '<button type="button" class="btn sec" onclick="Livewire.dispatch(\'open-import\')">'.Icon::svg('file-spreadsheet').'Import CSV</button>' : '')
-            .($this->canAdd ? '<a class="btn" href="'.e(route('employees.create')).'">'.Icon::svg('plus').'Add employee</a>' : '');
+            .($this->canAdd ? '<button type="button" class="btn" onclick="Livewire.dispatch(\'employee-new\')">'.Icon::svg('plus').'Add Employee</button>' : '');
 
         return view('livewire.employees')
             ->layout('layouts.pms', ['crumb' => 'People', 'current' => 'employees', 'actions' => new HtmlString($actions)])

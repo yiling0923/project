@@ -39,7 +39,7 @@
                 <td>@if ($acc){!! $switch($u) !!}@else<span class="muted">—</span>@endif</td>
                 <td><div class="tact et-act">
                     <x-ib icon="eye" tip="Quick view" wire:click="view({{ $u->id }})" />
-                    @if ($this->canEdit($u))<a class="icon-btn" href="{{ route('employees.edit', $u) }}" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></a>@endif
+                    @if ($this->canEdit($u))<button type="button" class="icon-btn" wire:click="edit({{ $u->id }})" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></button>@endif
                     @if ($acc && $u->id !== $me->id)<x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />@endif
                     @if ($team && $canCrown)
                         @if ($u->id !== $e?->department?->head_id)
@@ -54,7 +54,7 @@
                     <div class="mc-mid"><div class="mc-meta"><span>{{ User::levels()[$e?->level] ?? '—' }}<br>Reports to {{ $e?->reportsTo?->name ?? '—' }}</span></div><span class="av sm0" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span></div>
                     <div class="mc-act">@if ($acc){!! $switch($u) !!}@endif<span class="mc-grow"></span>
                         <x-ib icon="eye" tip="Quick view" wire:click="view({{ $u->id }})" />
-                        @if ($this->canEdit($u))<a class="icon-btn" href="{{ route('employees.edit', $u) }}" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></a>@endif
+                        @if ($this->canEdit($u))<button type="button" class="icon-btn" wire:click="edit({{ $u->id }})" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></button>@endif
                         @if ($acc && $u->id !== $me->id)<x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />@endif
                         @if ($team && $canCrown)<x-ib icon="user-minus" tip="Remove from team" wire:click="$dispatch('team-remove', { tid: {{ $team->id }}, uid: {{ $u->id }} })" />@endif
                     </div>

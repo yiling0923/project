@@ -130,7 +130,7 @@
                         <td><div class="tact">
                             <x-ib icon="eye" tip="Quick view" wire:click="view({{ $u->id }})" />
                             @if ($acc && $u->id !== $me->id)<x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />@endif
-                            @if ($this->canEdit($u))<a class="icon-btn" href="{{ route('employees.edit', $u) }}" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></a>@endif
+                            @if ($this->canEdit($u))<button type="button" class="icon-btn" wire:click="edit({{ $u->id }})" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></button>@endif
                         </div></td>
                         {{-- phones only: the same row as a card (top: select + name + status · middle: job + avatar · bottom: switch + actions) --}}
                         <td class="mc" colspan="{{ $cols }}">
@@ -147,7 +147,7 @@
                                 @if ($acc){!! $switch($u) !!}<span class="xs muted mc-grow">{{ $u->username }}@if ($u->locked_at) · switched off after 3 wrong passwords @endif</span>@else<span class="mc-grow"></span>@endif
                                 <x-ib icon="eye" tip="Quick view" wire:click="view({{ $u->id }})" />
                                 @if ($acc && $u->id !== $me->id)<x-ib icon="key-round" tip="Reset password" wire:click="openReset({{ $u->id }})" />@endif
-                                @if ($this->canEdit($u))<a class="icon-btn" href="{{ route('employees.edit', $u) }}" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></a>@endif
+                                @if ($this->canEdit($u))<button type="button" class="icon-btn" wire:click="edit({{ $u->id }})" data-tip="Edit employee" aria-label="Edit employee"><x-ic name="square-pen" /></button>@endif
                             </div>
                         </td>
                     </tr>
@@ -261,7 +261,7 @@
                         @endif
                     @endif
                     @if ($this->canEdit($t))
-                        <div class="wc"><a class="btn sec" href="{{ route('employees.edit', $t) }}"><x-ic name="square-pen" />Edit employee</a></div>
+                        <div class="wc"><button type="button" class="btn sec" wire:click="edit({{ $t->id }})"><x-ic name="square-pen" />Edit employee</button></div>
                     @endif
                 </div>
             </aside>
@@ -322,4 +322,5 @@
         <livewire:employee-import />
     @endif
     <livewire:teams />
+    <livewire:employee-edit :embedded="true" :auto="$autoOpen" />
 </div>

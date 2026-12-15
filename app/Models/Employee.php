@@ -15,7 +15,7 @@ class Employee extends Model
 
     public const TYPES = ['Permanent', 'Contract', 'Internship'];
 
-    protected $fillable = ['user_id', 'staff_no', 'position', 'level', 'department_id', 'reports_to_id', 'employment_type', 'status', 'joined_on', 'job_description', 'is_partner', 'company'];
+    protected $fillable = ['user_id', 'staff_no', 'display_name', 'position', 'level', 'department_id', 'reports_to_id', 'employment_type', 'status', 'joined_on', 'job_description', 'is_partner', 'company'];
 
     protected function casts(): array
     {

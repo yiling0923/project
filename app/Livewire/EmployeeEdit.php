@@ -13,10 +13,13 @@ use App\Support\People;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\HtmlString;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rules\Password;
+use App\Models\RememberToken;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
@@ -34,14 +37,64 @@ class EmployeeEdit extends Component
     #[Locked]
     public ?int $uid = null;
 
-    public array $f = ['name' => '', 'no' => '', 'email' => '', 'username' => '', 'title' => '', 'lv' => '', 'dept' => '',
-        'reports' => '', 'type' => 'Permanent', 'status' => 'Probation', 'joined' => '', 'desc' => '', 'sys' => ''];
+    public array $f = ['name' => '', 'nick' => '', 'no' => '', 'email' => '', 'username' => '', 'title' => '', 'lv' => '', 'dept' => '',
+        'reports' => '', 'status' => 'Probation', 'joined' => '', 'sys' => ''];
+
+    /** Pop-up (People mockup, 2026-12-15): closed until employee-new / employee-edit. In tests a user passed to mount opens it at once. */
+    public bool $open = false;
+
+    /** Reset Password row: blank keeps the current password. */
+    public string $pw = '';
 
     /** After Add employee: [name, username, temporary password], shown once, never saved anywhere. */
     #[Locked]
     public ?array $temp = null;
 
-    public function mount(?User $user = null): void
+    /** $auto: the old addresses /employees/new and /employees/{id}/edit open the pop-up over the list ('new' or a user id). */
+    public function mount(?User $user = null, bool $embedded = false, ?string $auto = null): void
+    {
+        if ($embedded) {
+            if ($auto === 'new') {
+                $this->openNew();
+            } elseif ($auto !== null && ctype_digit($auto)) {
+                $this->openEdit((int) $auto);
+            }
+
+            return;
+        }
+        $this->open = true;
+        $this->load($user);
+    }
+
+    #[On('employee-new')]
+    public function openNew(): void
+    {
+        $this->resetState();
+        $this->open = true;
+        $this->load(null);
+    }
+
+    #[On('employee-edit')]
+    public function openEdit(int $id): void
+    {
+        $this->resetState();
+        $this->open = true;
+        $this->load(User::findOrFail($id));
+    }
+
+    public function close(): void
+    {
+        $this->resetState();
+    }
+
+    private function resetState(): void
+    {
+        $this->reset('open', 'uid', 'temp', 'pw');
+        $this->resetErrorBag();
+        unset($this->person, $this->superiors);
+    }
+
+    private function load(?User $user): void
     {
         if (! $user?->exists) {
             abort_unless($this->me->actionLevel('emp') !== 0, 403, 'You cannot add employees.');
@@ -59,10 +112,10 @@ class EmployeeEdit extends Component
         $e = $user->employee;
         $this->uid = $user->id;
         $this->f = [
-            'name' => $user->name, 'no' => (string) $e->staff_no, 'email' => (string) $user->email, 'username' => (string) $user->username,
+            'name' => $user->name, 'nick' => (string) $e->display_name, 'no' => (string) $e->staff_no, 'email' => (string) $user->email, 'username' => (string) $user->username,
             'title' => (string) $e->position, 'lv' => (string) $e->level, 'dept' => (string) $e->department_id,
-            'reports' => (string) $e->reports_to_id, 'type' => (string) $e->employment_type, 'status' => (string) $e->status,
-            'joined' => $e->joined_on?->toDateString() ?? '', 'desc' => (string) $e->job_description,
+            'reports' => (string) $e->reports_to_id, 'status' => (string) $e->status,
+            'joined' => $e->joined_on?->toDateString() ?? '',
             'sys' => self::sysOf($user),
         ];
     }
@@ -100,6 +153,15 @@ class EmployeeEdit extends Component
     public function person(): ?User
     {
         return $this->uid ? User::with('employee.department', 'role', 'teamMember.team')->findOrFail($this->uid) : null;
+    }
+
+    /** Reset Password row: only account managers, never on their own account, edit only. */
+    #[Computed]
+    public function canReset(): bool
+    {
+        $u = $this->person;
+
+        return $u && $this->canAccounts && $u->id !== $this->me->id && (! $u->loadMissing('role')->isSystemAdmin() || $this->me->isSystemAdmin());
     }
 
     /** Access Roles › "Add and edit employees" = All (otherwise Own department: own department, no top designations). */
@@ -182,10 +244,9 @@ class EmployeeEdit extends Component
             'lv' => $this->f['lv'],
             'dept' => (string) $this->f['dept'],
             'reports' => (string) $this->f['reports'],
-            'type' => $this->f['type'],
+            'nick' => trim(preg_replace('/\s+/', ' ', $this->f['nick'])),
             'status' => $this->f['status'],
             'joined' => trim($this->f['joined']),
-            'desc' => trim($this->f['desc']),
             // System access: only a System Admin may set it; anyone else keeps what the person has
             'sys' => $this->canSys ? (string) ($this->f['sys'] ?? '') : ($u ? self::sysOf($u) : ''),
         ];
@@ -240,17 +301,18 @@ class EmployeeEdit extends Component
                 $errors['reports'] = "{$sup->name} already reports to {$v['name']} (directly or through others), so this would make a loop.";
             }
         }
-        if (! in_array($v['type'], Employee::TYPES, true)) {
-            $errors['type'] = 'Pick an employment type.';
+        if (mb_strlen($v['nick']) > 60) {
+            $errors['nick'] = 'Use at most 60 characters.';
+        }
+        $pw = $this->canReset ? $this->pw : '';
+        if ($pw !== '' && ($rule = Validator::make(['password' => $pw], ['password' => [Password::defaults()]]))->fails()) {
+            $errors['pw'] = $rule->errors()->first('password');
         }
         if (! in_array($v['status'], Employee::STATUSES, true)) {
             $errors['status'] = 'Pick a status.';
         }
         if (! preg_match('/^\d{4}-\d{2}-\d{2}$/', $v['joined']) || ! strtotime($v['joined'])) {
             $errors['joined'] = 'Pick the start date.';
-        }
-        if (mb_strlen($v['desc']) > 2000) {
-            $errors['desc'] = 'Use at most 2000 characters.';
         }
         $oldSys = $u ? self::sysOf($u) : '';
         if (! array_key_exists($v['sys'], self::SYS)) {
@@ -266,8 +328,11 @@ class EmployeeEdit extends Component
         }
 
         $job = ['staff_no' => $v['no'], 'position' => $v['title'], 'level' => $v['lv'], 'department_id' => (int) $v['dept'],
-            'reports_to_id' => $v['reports'] !== '' ? (int) $v['reports'] : null, 'employment_type' => $v['type'], 'status' => $v['status'],
-            'joined_on' => $v['joined'], 'job_description' => $v['desc'] !== '' ? $v['desc'] : null];
+            'reports_to_id' => $v['reports'] !== '' ? (int) $v['reports'] : null, 'status' => $v['status'],
+            'joined_on' => $v['joined'], 'display_name' => $v['nick'] !== '' ? $v['nick'] : null];
+        if ($new) {
+            $job['employment_type'] = 'Permanent';   // no longer on the form (People mockup); kept for the lists and exports
+        }
 
         return $new ? $this->create($v, $job) : $this->update($u, $e, $v, $job);
     }
@@ -291,6 +356,8 @@ class EmployeeEdit extends Component
             SecurityLog::record(User::find($this->uid), 'access_role_changed', 'System access: '.self::SYS[$v['sys']].' (new employee) by '.$this->me->name, $this->me);
         }
         $this->temp = [$v['name'], $v['username'], $pw];   // shown once in the popup, then gone
+        $this->open = false;
+        $this->dispatch('employees-changed');
         $this->dispatch('toast', message: "{$v['name']} added", icon: 'check');
 
         return null;
@@ -298,11 +365,11 @@ class EmployeeEdit extends Component
 
     private function update(User $u, Employee $e, array $v, array $job)
     {
-        $label = ['name' => 'Name', 'no' => 'Employee no.', 'email' => 'Work email', 'title' => 'Position', 'lv' => 'Designation', 'dept' => 'Department',
-            'reports' => 'Reports to', 'type' => 'Type', 'status' => 'Status', 'joined' => 'Start date', 'desc' => 'Job description'];
-        $old = ['name' => $u->name, 'no' => (string) $e->staff_no, 'email' => (string) $u->email, 'title' => (string) $e->position, 'lv' => (string) $e->level,
-            'dept' => (string) $e->department_id, 'reports' => (string) $e->reports_to_id, 'type' => (string) $e->employment_type,
-            'status' => (string) $e->status, 'joined' => $e->joined_on?->toDateString() ?? '', 'desc' => (string) $e->job_description];
+        $label = ['name' => 'Name', 'nick' => 'Display name', 'no' => 'Employee no.', 'email' => 'Work email', 'title' => 'Position', 'lv' => 'Designation', 'dept' => 'Department',
+            'reports' => 'Reports to', 'status' => 'Status', 'joined' => 'Start date'];
+        $old = ['name' => $u->name, 'nick' => (string) $e->display_name, 'no' => (string) $e->staff_no, 'email' => (string) $u->email, 'title' => (string) $e->position, 'lv' => (string) $e->level,
+            'dept' => (string) $e->department_id, 'reports' => (string) $e->reports_to_id,
+            'status' => (string) $e->status, 'joined' => $e->joined_on?->toDateString() ?? ''];
         $show = fn ($k, $x) => match ($k) {
             'lv' => User::levels()[$x] ?? '—',
             'dept' => Department::find($x)?->name ?? '—',
@@ -315,10 +382,11 @@ class EmployeeEdit extends Component
         $oldSys = self::sysOf($u);
         $newSys = $v['sys'] !== $oldSys;
 
-        if (! $changed && ! $newUsername && ! $newSys) {
-            session()->flash('toast', 'No changes');
+        $resetPw = $this->canReset && $this->pw !== '';
+        if (! $changed && ! $newUsername && ! $newSys && ! $resetPw) {
+            $this->finish('No changes', 'info');
 
-            return $this->redirectRoute('employees');
+            return null;
         }
 
         $oldUsername = $u->username;
@@ -331,7 +399,7 @@ class EmployeeEdit extends Component
             AuditLog::record('Username changed', $item, "Username: {$oldUsername} → {$v['username']}");
         }
         if ($changed) {
-            AuditLog::record('Employee updated', $item, collect($changed)->map(fn ($k) => $k === 'desc' ? 'Job description changed' : "{$label[$k]}: ".$show($k, $old[$k]).' → '.$show($k, $v[$k]))->implode('; '));
+            AuditLog::record('Employee updated', $item, collect($changed)->map(fn ($k) => "{$label[$k]}: ".$show($k, $old[$k]).' → '.$show($k, $v[$k]))->implode('; '));
         }
         if ($newSys) {   // System access changed: the role follows (none → their normal role: designation + crown)
             $key = $v['sys'] !== '' ? $v['sys'] : People::roleKeyFor($v['lv'], (string) Department::find($v['dept'])?->name);
@@ -344,27 +412,37 @@ class EmployeeEdit extends Component
         if (in_array('email', $changed, true)) {
             SecurityLog::record($u, 'email_changed', 'Work email changed in Employees by '.$this->me->name, $this->me);
         }
-        session()->flash('toast', 'Employee saved');
+        if ($resetPw) {   // same as Employees › Reset password: the old one stops working, they choose a new one at the next sign-in
+            $u->forceFill(['password' => $this->pw, 'must_change_password' => true, 'password_changed_at' => null])->save();
+            RememberToken::where('user_id', $u->id)->delete();
+            if (config('session.driver') === 'database') {
+                DB::table(config('session.table', 'sessions'))->where('user_id', $u->id)->delete();
+            }
+            AuditLog::record('Password reset', $item, 'Reset by '.$this->me->name.'; must choose a new one at the next sign-in');
+            SecurityLog::record($u, 'password_reset_by_admin', 'Reset in Employees by '.$this->me->name, $this->me);
+        }
+        $this->finish('Employee saved');
 
-        return $this->redirectRoute('employees');
+        return null;
+    }
+
+    /** Close the pop-up, refresh the list behind it and say what happened. */
+    private function finish(string $message, string $icon = 'check'): void
+    {
+        $this->resetState();
+        $this->dispatch('employees-changed');
+        $this->dispatch('toast', message: $message, icon: $icon);
     }
 
     /** "Done" in the temporary password popup. */
-    public function done()
+    public function done(): void
     {
-        $this->temp = null;
-
-        return $this->redirectRoute('employees');
+        $this->resetState();
+        $this->dispatch('employees-changed');
     }
 
     public function render()
     {
-        return view('livewire.employee-edit')
-            ->layout('layouts.pms', [
-                'crumb' => new HtmlString('People / <a class="link" href="'.e(route('employees')).'">Employees</a>'),
-                'current' => 'employees',
-                'back' => route('employees'),
-            ])
-            ->title($this->isNew ? 'Add employee' : $this->person->name);
+        return view('livewire.employee-edit');
     }
 }
