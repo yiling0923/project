@@ -848,3 +848,6 @@ The icon, summary line, labels, fields and Delete button now start on the same l
 
 ## 2026-12-15 — Task list pop-up in colour
 The header row is tinted, and each task row has a coloured left edge and a soft background that follows its status (grey Not started, blue In progress, violet In review, red Rework, green Done, amber Paused, orange Blocked). CSS and one class in Blade; no migration.
+
+## 2026-12-15 — Campaign form pop-ups tighter
+Send To Client For Testing, Schedule, Hold and the other campaign form pop-ups: smaller gap under the header, and the blue info note has less padding. CSS only; no migration.

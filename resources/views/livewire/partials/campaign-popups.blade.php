@@ -128,7 +128,7 @@
                 'bulk-hold' => ['Put on hold', count($sel).' brand tasks', 'pause', 'saveBulk', 'Put on hold', 'pause'],
             };
         @endphp
-        <form class="modal wide" role="dialog" aria-modal="true" aria-labelledby="cp-title" wire:submit="{{ $submit }}" novalidate>
+        <form class="modal wide cpf" role="dialog" aria-modal="true" aria-labelledby="cp-title" wire:submit="{{ $submit }}" novalidate>
             <div class="modal-h"><span class="modal-ico"><x-ic :name="$icon" /></span><div style="flex:1;min-width:0"><h3 id="cp-title" style="padding-top:0">{{ $title }}</h3>@if ($sub)<div class="small muted">{{ $sub }}</div>@endif</div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="fgrid">
             @switch($modal)

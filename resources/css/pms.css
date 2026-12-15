@@ -3114,3 +3114,11 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 .ftk.one .ftk-r{border-left-width:3px}
 .ftk .ftk-r.tn-c-sky{--tn:#2f7de1;--tb:#f1f6ff}
 .ftk .ftk-r.tn-c-orange{--tn:#e8772e;--tb:#fff6ef}
+
+/* Campaign form pop-ups (Send To Client For Testing, Schedule, Hold …) (2026-12-15): less air around the info note */
+.modal.cpf{gap:8px}
+.modal.cpf .modal-h{margin-bottom:0}
+.modal.cpf .fgrid{gap:8px 10px}
+.modal.cpf .fgrid>.note.full{padding:6px 10px;gap:7px;font-size:12.5px;line-height:1.4;align-items:center}
+.modal.cpf .fgrid>.note.full svg.lucide{width:14px;height:14px;flex:none}
+.modal.cpf label{margin-bottom:3px}
