@@ -961,3 +961,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Requirements Spacing
 - Requirements block (New Project / New Campaign): smaller gaps between the heading, the description and the Add Requirement button. CSS only, no migration.
+
+## 2026-12-16 — Employees By Team Spacing
+- By Team view: smaller gaps above the table, between departments and teams, and in the team header and table rows. CSS only, no migration.

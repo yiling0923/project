@@ -3515,3 +3515,15 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .modal .wz-rq>.sec-h{padding-top:4px;gap:6px}
 .modal .wz-rq>p.xs{margin:-2px 0 2px!important;line-height:1.35}
 .modal .wz-rq>.btn{margin-top:0}
+
+/* Employees By Team: tighter spacing (user 2026-12-16) */
+.et-wrap{padding:0 12px 12px}
+.emp-tb{margin-bottom:6px}
+.et-dh{margin:12px 2px 6px}
+.et-dh:first-child{margin-top:4px}
+.et-box{margin:0 0 8px}
+.et-h{padding:6px 14px}
+.tbl.et th{padding:6px 14px}
+.tbl.et td{padding:5px 14px}
+.tbl.et tbody td[colspan]{padding-top:8px;padding-bottom:8px}
+.et-dt{padding:2px 0;margin:-2px 0}
