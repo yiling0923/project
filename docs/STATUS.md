@@ -958,3 +958,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Wizard Steps Without Arrows
 - New Project / New Campaign step bar: original chips kept; the line between them has no arrowhead any more. CSS only, no migration.
+
+## 2026-12-16 — Requirements Spacing
+- Requirements block (New Project / New Campaign): smaller gaps between the heading, the description and the Add Requirement button. CSS only, no migration.

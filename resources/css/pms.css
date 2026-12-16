@@ -3509,3 +3509,9 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 
 /* Wizard steps: original chips, joined by a plain line without an arrowhead (user 2026-12-16) */
 .np-steps li.cn::after,.np-steps li.cn::before{display:none!important}
+
+/* Requirements block: tighter heading / text / button spacing (user 2026-12-16) */
+.modal .wz-rq{gap:4px}
+.modal .wz-rq>.sec-h{padding-top:4px;gap:6px}
+.modal .wz-rq>p.xs{margin:-2px 0 2px!important;line-height:1.35}
+.modal .wz-rq>.btn{margin-top:0}
