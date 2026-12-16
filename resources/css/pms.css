@@ -3777,3 +3777,5 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .ftk .ftk-cp .tv-cmi:first-child{padding-top:2px}
 .ftk .ftk-cp .tv-cmp{margin-top:6px}
 .ftk .ftk-cp .ftk-rb{margin-top:6px}
+/* the Post button in the comment box has the same text size as the pop-up's buttons (Close, Edit Task) */
+.tv-cmp .btn{font-size:13px!important;font-weight:600!important;height:30px;padding:0 14px}

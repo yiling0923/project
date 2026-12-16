@@ -1142,3 +1142,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Tasks Pop-up Comments: Same Style
 - Brand task › Tasks pop-up: the Comments panel under a task now looks like the View Task tab: plain list with avatars, a one-line box that grows, and a small blue "Post" button inside it; "Close" below. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Post Button Text Size
+- The Post button in the comment box now has the same text size and weight (13px, semi-bold) as the pop-up's other buttons (Close, Edit Task). Needs `npm run build`. No migration.
