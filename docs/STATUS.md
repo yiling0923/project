@@ -1022,3 +1022,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — View Task Details As Soft Cards (Only The Grid)
 - View Task pop-ups: only the details grid (Milestone / Feature, Due, Assigned To, Reviewer, Created, Started, Time Used) is separate soft cards with a blue left edge. Description, Progress and Progress Updates keep the earlier look. CSS only, no migration.
 - Fix: the first column of detail cards had no left padding and lost its blue edge; all cards now have the same 12px padding and edge.
+
+## 2026-12-16 — Professional Wording In Request Extension
+- Request Extension pop-up: reasons are now "Dependency delayed or incomplete", "Technical issue", "Effort underestimated", "Leave or illness", "Client or external dependency"; the hint, placeholder and approval note are rewritten in plain professional English. Extension requests saved earlier keep the old reason text. No migration.

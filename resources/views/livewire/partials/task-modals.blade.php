@@ -145,9 +145,9 @@
                 <div class="fgrid">
                     <div><label for="f-days">Extra days <b class="req">*</b></label><input class="input" id="f-days" type="number" min="1" max="30" wire:model="f.days"><div class="xs muted" style="margin-top:4px">Calendar days, 1 to 30.</div></div>
                     <div><label for="f-reason">Reason <b class="req">*</b></label><select class="input" id="f-reason" wire:model="f.reason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
-                    <div class="full"><label for="f-details">Details <b class="req">*</b></label><textarea class="input" id="f-details" rows="3" wire:model="f.details" placeholder="Explain what happened and what you need. Blocked? Say what or who is blocking you."></textarea>
-                        <div class="xs muted" style="margin-top:4px">Something holding you up? Say it here, or use 🚩 Flag so the row turns red and the task's people know.</div></div>
-                    <div class="note full"><x-ic name="info" /><span>Approved by {{ $t->reviewer->name }} (reviewer) or a Project Manager. An approved extension moves the due date and does not count as late.{{ $t->milestone ? ' The milestone is due '.$t->milestone->due_date->format('d/m/y').': the new date cannot go past it.' : '' }}</span></div>
+                    <div class="full"><label for="f-details">Details <b class="req">*</b></label><textarea class="input" id="f-details" rows="3" wire:model="f.details" placeholder="Please explain the reason for the delay and what you need. If you are blocked, state what or who is blocking you."></textarea>
+                        <div class="xs muted" style="margin-top:4px">If something is blocking your progress, describe it here, or use 🚩 Flag to alert the people on this task.</div></div>
+                    <div class="note full"><x-ic name="info" /><span>Requires approval from {{ $t->reviewer->name }} (reviewer) or a Project Manager. If approved, the due date moves and the task is not counted as late.{{ $t->milestone ? ' The milestone is due '.$t->milestone->due_date->format('d/m/y').'; the new due date cannot be later than this.' : '' }}</span></div>
                 </div>
                 @break
 

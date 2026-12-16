@@ -117,7 +117,7 @@ return [
 
     // Task form choices (mock js/tasks.js)
     'rework_reasons' => ['Incomplete deliverables', 'Does not meet the requirements', 'Defects found', 'Quality below standard', 'Other'],
-    'ext_reasons' => [ 'Dependency late / incomplete', 'Technical issue', 'Underestimated effort', 'Leave / sick', 'Client / external'],
+    'ext_reasons' => ['Dependency delayed or incomplete', 'Technical issue', 'Effort underestimated', 'Leave or illness', 'Client or external dependency'],   // wording polished 2026-12-16; older requests keep the text they were saved with
     // Report blocked work (staff, mock BLOCK_REASONS)
     // 🚩 Flag › Cause (user 2026-11-25: one list for everyone; Record delay is gone — "Late handover" and "Scope change" stay out;
     // old delay records and flags keep their text)

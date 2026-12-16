@@ -259,7 +259,7 @@
                         <div class="fgrid">
                             <div><label for="fs-days">Extra days <b class="req">*</b></label><input class="input" id="fs-days" type="number" min="1" max="30" wire:model="fs.days"><div class="xs muted" style="margin-top:4px">Calendar days, 1 to 30.</div></div>
                             <div><label for="fs-reason">Reason <b class="req">*</b></label><select class="input" id="fs-reason" wire:model="fs.reason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div>
-                            <div class="full"><label for="fs-details">Details <b class="req">*</b></label><textarea class="input" id="fs-details" rows="3" wire:model="fs.details" placeholder="Explain what happened and what you need."></textarea></div>
+                            <div class="full"><label for="fs-details">Details <b class="req">*</b></label><textarea class="input" id="fs-details" rows="3" wire:model="fs.details" placeholder="Please explain the reason for the delay and what you need."></textarea></div>
                             <div class="note full"><x-ic name="info" /><span>{{ $revNames }} {{ $revIs }} asked to approve it. An approved extension moves the due date.</span></div>
                         </div>
                         @break
