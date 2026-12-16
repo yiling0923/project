@@ -369,10 +369,12 @@ function placePops() {
 // or when you click somewhere else they fold away (the bell stays), so they never cover the page's buttons
 // (user 2026-11-25). ✕ closes one card; what is not opened stays in the bell until you open it.
 let popOpen = false, popLeft = 0, popHover = false;
-function foldPops() { if (popOpen) { popOpen = false; renderPops(new Set()); } }
+const popShow = new Set();   // only the new messages pop out, never the older unread ones (user 2026-12-16)
+function foldPops() { if (popOpen) { popOpen = false; popShow.clear(); renderPops(new Set()); } }
 function renderPops(fresh) {
     const box = $('#pops'); if (!box) return;
-    const list = popList.filter(p => !popHidden.has(p.id));
+    const list = popList.filter(p => popShow.has(p.id) && !popHidden.has(p.id));
+    if (popOpen && !list.length) { popOpen = false; popShow.clear(); }   // every new message was closed: nothing left to show
     placePops();
     box.classList.toggle('folded', !popOpen);
     if (!popOpen) {   // folded: nothing but the bell (it rang when the cards came; its number stays)
@@ -457,7 +459,7 @@ function ringBell() {
             if (typeof j.bell === 'number') window.pmsBellCount(j.bell);
             popList = j.pops || [];
             const fresh = new Set(first ? [] : (j.fresh || []));
-            if (fresh.size) { popOpen = true; popLeft = 10; }
+            if (fresh.size) { fresh.forEach(id => popShow.add(id)); popOpen = true; popLeft = 10; }
             renderPops(fresh);
             if (first) {   // right after the page loaded: the page is already fresh
                 first = false;
