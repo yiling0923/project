@@ -3497,3 +3497,12 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .ftk .ftk-r{padding-left:6px}
 /* Edit Task summary strip: its own rule beat the status tint, so no colour showed; now the tint and the status edge show (owner 2026-12-16) */
 .ftk.one .ftk-r{background:var(--tb,#e3edfb);border:1px solid #c6d6ee;border-left:3px solid var(--tn,#2f7de1);padding-left:8px}
+/* The same stronger tint on the other pale boxes: how-to bars, forward bars, quotes, change lists, card headers (owner 2026-12-16) */
+.howto,.fwdbar{background:#dcebff}
+.fwdbar{border-color:#b7d1f7}
+.act-t q,.tv-l q,.au-ch li{background:#e6eefb}
+.act-t q{border-left-color:#9dbbe6}
+.oc-dept>header,.ms-h{background:#e9f0fa}
+.tbl.mcards tr.mrow.sel{background:#dcebff}
+.tbl tr.sel td{background:#dcebff}
+.rp-row.on,.rp-main .rp-row.on{background:#dcebff;border-color:#9dbbe6}

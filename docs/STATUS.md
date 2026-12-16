@@ -947,3 +947,6 @@ Owner: the summary strip at the top of Edit Task had space in front of the name.
 
 ## 2026-12-16 — Edit Task summary strip shows its status colour
 Owner could not see the background colour of the strip at the top of Edit Task. Cause: a more specific rule (`.ftk.one .ftk-r`, pale #f4f8fe) overrode the status tint I had strengthened. The strip now uses the status tint (In Progress = #dce9ff) with a 3px edge in the status colour. CSS only, no migration.
+
+## 2026-12-16 — The stronger background colour on the other pale boxes
+Owner could see the Edit Task strip colour and asked for the same on the others. The how-to bars, forward bars, quotes in the activity and time lists, change lists, the Organization Chart card headers, the Time Report header strip, selected rows and selected role rows now use the same stronger blue (#dcebff, or #e6eefb / #e9f0fa for the quieter ones). Table header rows stay pale. CSS only, no migration.
