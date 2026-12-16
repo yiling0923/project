@@ -1018,3 +1018,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - No migration. Test: `GridTasksTest` (+1).
 
 - Reverted the View Task soft-card design (owner 2026-12-16: back to the earlier look).
+
+## 2026-12-16 — View Task Details As Soft Cards (Only The Grid)
+- View Task pop-ups: only the details grid (Milestone / Feature, Due, Assigned To, Reviewer, Created, Started, Time Used) is separate soft cards with a blue left edge. Description, Progress and Progress Updates keep the earlier look. CSS only, no migration.
