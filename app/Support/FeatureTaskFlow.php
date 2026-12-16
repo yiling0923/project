@@ -83,6 +83,8 @@ class FeatureTaskFlow
         $t->update(['status' => TaskStatus::InProgress->value, 'started_at' => $t->started_at ?? now()]);
         self::note($t, $u, 'start');
         self::log($t, $u, 'Feature task started');
+        [$c, $sub] = self::where($t);
+        Notify::send(self::audience($t), 'info', $u->name.' started a task: '.$t->name, $sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -98,7 +100,7 @@ class FeatureTaskFlow
         self::note($t, $u, 'update', $note, $progress);
         self::log($t, $u, 'Feature task update', "{$progress}% · {$note}");
         [$c, $sub] = self::where($t);
-        Notify::send(self::reviewers($t), 'info', $u->name.' updated a task ('.$progress.'%): '.$t->name, $note.' · '.$sub, 'campaign', $c->id, $u);
+        Notify::send(self::audience($t), 'info', $u->name.' updated a task ('.$progress.'%): '.$t->name, $note.' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -123,7 +125,7 @@ class FeatureTaskFlow
         self::note($t, $u, 'submit', $note, 100);
         self::log($t, $u, 'Feature task submitted', $note);
         [$c, $sub] = self::where($t);
-        Notify::send(self::reviewers($t), 'act', $u->name.' submitted a task for review: '.$t->name, $note.' · '.$sub, 'campaign', $c->id, $u);
+        Notify::send(self::audience($t), 'act', $u->name.' submitted a task for review: '.$t->name, $note.' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -138,7 +140,7 @@ class FeatureTaskFlow
         self::log($t, $u, 'Feature task accepted');
         [$c, $sub] = self::where($t);
         Notify::send($t->assignee_id, 'good', $u->name.' accepted your task: '.$t->name, $sub, 'campaign', $c->id, $u);
-        Notify::send(array_diff(self::reviewers($t), [$t->assignee_id]), 'info', $u->name.' accepted a task: '.$t->name, ($t->assignee?->name ? 'Done by '.$t->assignee->name.' · ' : '').$sub, 'campaign', $c->id, $u);
+        Notify::send(array_diff(self::audience($t), [$t->assignee_id]), 'info', $u->name.' accepted a task: '.$t->name, ($t->assignee?->name ? 'Done by '.$t->assignee->name.' · ' : '').$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -153,7 +155,7 @@ class FeatureTaskFlow
         self::log($t, $u, 'Feature task returned', $reason);
         [$c, $sub] = self::where($t);
         Notify::send($t->assignee_id, 'warn', $u->name.' returned a task for rework: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
-        Notify::send(array_diff(self::reviewers($t), [$t->assignee_id]), 'info', $u->name.' returned a task: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
+        Notify::send(array_diff(self::audience($t), [$t->assignee_id]), 'info', $u->name.' returned a task: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -168,7 +170,7 @@ class FeatureTaskFlow
         self::log($t, $u, 'Feature task reopened', $reason);
         [$c, $sub] = self::where($t);
         Notify::send($t->assignee_id, 'warn', $u->name.' reopened a task: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
-        Notify::send(array_diff(self::reviewers($t), [$t->assignee_id]), 'info', $u->name.' reopened a task: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
+        Notify::send(array_diff(self::audience($t), [$t->assignee_id]), 'info', $u->name.' reopened a task: '.$t->name, $reason.' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -184,7 +186,7 @@ class FeatureTaskFlow
         self::note($t, $u, 'flag', "{$cause}: {$note}");
         self::log($t, $u, 'Feature task flagged', "{$cause} · {$note}");
         [$c, $sub] = self::where($t);
-        Notify::send(array_unique([$t->assignee_id, ...self::reviewers($t)]), 'warn', $u->name.' flagged a task: '.$t->name, "{$cause} · {$sub}", 'campaign', $c->id, $u);
+        Notify::send(array_unique([$t->assignee_id, ...self::audience($t)]), 'warn', $u->name.' flagged a task: '.$t->name, "{$cause} · {$sub}", 'campaign', $c->id, $u);
 
         return true;
     }
@@ -198,7 +200,7 @@ class FeatureTaskFlow
         self::note($t, $u, 'unflag');
         self::log($t, $u, 'Feature task problem solved');
         [$c, $sub] = self::where($t);
-        Notify::send(array_unique([$t->assignee_id, ...self::reviewers($t)]), 'info', $u->name.' solved the problem: '.$t->name, $sub, 'campaign', $c->id, $u);
+        Notify::send(array_unique([$t->assignee_id, ...self::audience($t)]), 'info', $u->name.' solved the problem: '.$t->name, $sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -224,7 +226,7 @@ class FeatureTaskFlow
         self::note($t, $u, 'ext', "+{$days} ".($days === 1 ? 'day' : 'days')." → {$due->format('d/m/y')} · {$reason}: {$details}");
         self::log($t, $u, 'Feature task extension asked', "+{$days} ".($days === 1 ? 'day' : 'days')." · {$reason}");
         [$c, $sub] = self::where($t);
-        Notify::send(self::reviewers($t), 'act', $u->name.' asked for more time: '.$t->name, "+{$days} ".($days === 1 ? 'day' : 'days')." → {$due->format('d/m/y')} · {$reason} · {$sub}", 'campaign', $c->id, $u);
+        Notify::send(self::audience($t), 'act', $u->name.' asked for more time: '.$t->name, "+{$days} ".($days === 1 ? 'day' : 'days')." → {$due->format('d/m/y')} · {$reason} · {$sub}", 'campaign', $c->id, $u);
 
         return true;
     }
@@ -242,6 +244,7 @@ class FeatureTaskFlow
         self::log($t, $u, $approve ? 'Feature task extension approved' : 'Feature task extension rejected', "+{$days} ".($days === 1 ? 'day' : 'days'));
         [$c, $sub] = self::where($t);
         Notify::send($t->assignee_id, $approve ? 'good' : 'warn', $u->name.($approve ? ' approved' : ' rejected').' your extra time: '.$t->name, ($approve ? 'New due date '.$due->format('d/m/y') : 'The due date stays '.$old->format('d/m/y')).' · '.$sub, 'campaign', $c->id, $u);
+        Notify::send(array_diff(self::audience($t), [$t->assignee_id]), 'info', $u->name.($approve ? ' approved' : ' rejected').' extra time: '.$t->name, ($approve ? 'New due date '.$due->format('d/m/y') : 'The due date stays '.$old->format('d/m/y')).' · '.$sub, 'campaign', $c->id, $u);
 
         return true;
     }
@@ -256,6 +259,14 @@ class FeatureTaskFlow
     public static function reviewers(FeatureTask $t): array
     {
         return array_values(array_unique(array_filter([$t->created_by, ...$t->feature->campaign->leadIds()])));
+    }
+
+    /** Who hears about what happens to a task: the reviewers plus the campaign's Designers (owner 2026-12-16: everyone related is told). */
+    public static function audience(FeatureTask $t): array
+    {
+        $t->loadMissing('feature.campaign.members');
+
+        return array_values(array_unique(array_filter([...self::reviewers($t), ...$t->feature->campaign->members->where('role', 'designer')->pluck('user_id')->all()])));
     }
 
     private static function live(FeatureTask $t): bool

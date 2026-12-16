@@ -1185,7 +1185,8 @@ class CampaignPage extends Component
         $made = $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'ref_link' => $link !== '' ? $link : null, 'created_by' => $this->me->id]);
         $this->joinBrandTeam($made);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name}".($rid ? ' · '.$this->campaign->rollouts->firstWhere('id', $rid)?->brand?->label() : ' · all brands')." · {$name}");
-        Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
+        Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
+        Notify::send(array_diff(\App\Support\FeatureTaskFlow::audience($made), [$who]), 'info', "{$this->me->name} added a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
         $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = $this->f['link'] = '';
         $this->err = null;
         if (($this->f['mode'] ?? '') === 'add') {   // opened with "Add task": one task, then back to the brand box
@@ -1270,9 +1271,9 @@ class CampaignPage extends Component
         WorkLog::record($c, $this->me, 'Feature task edited', "{$fe->name} · {$name} · ".implode(' · ', $ch));
         if ($who !== $old) {   // a new person is asked; the old person and the giver hear it moved
             Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", $sub, 'campaign', $c->id, $this->me);
-            Notify::send(array_diff([$old, $t->created_by], [$who]), 'info', "Task moved: {$name}", "Now with {$names($who)} · {$sub}", 'campaign', $c->id, $this->me);
+            Notify::send(array_diff([$old, ...\App\Support\FeatureTaskFlow::audience($t)], [$who]), 'info', "Task moved: {$name}", "Now with {$names($who)} · {$sub}", 'campaign', $c->id, $this->me);
         } else {   // the same person keeps it: they and the giver hear what changed
-            Notify::send([$old, $t->created_by], 'warn', "{$this->me->name} edited a task: {$name}", implode(' · ', $ch).' · '.$sub, 'campaign', $c->id, $this->me);
+            Notify::send([$old, ...\App\Support\FeatureTaskFlow::audience($t)], 'warn', "{$this->me->name} edited a task: {$name}", implode(' · ', $ch).' · '.$sub, 'campaign', $c->id, $this->me);
         }
         $this->cancelFeatureTaskEdit();
         $this->afterChange();
@@ -1413,7 +1414,7 @@ class CampaignPage extends Component
         WorkLog::record($this->campaign, $this->me, 'Feature task reassigned', "{$fe->name} · {$t->name} · {$names($old)} → {$names($new)}");
         $sub = "{$this->campaign->name} · {$fe->name}";
         Notify::send($new, 'act', "{$this->me->name} gave you a task: {$t->name}", $sub, 'campaign', $this->campaign->id, $this->me);
-        Notify::send(array_diff([$old, $t->created_by], [$new]), 'info', "Task moved: {$t->name}", "Now with {$names($new)} · {$sub}", 'campaign', $this->campaign->id, $this->me);
+        Notify::send(array_diff([$old, ...\App\Support\FeatureTaskFlow::audience($t)], [$new]), 'info', "Task moved: {$t->name}", "Now with {$names($new)} · {$sub}", 'campaign', $this->campaign->id, $this->me);
         $this->afterChange();
     }
 
@@ -1424,12 +1425,13 @@ class CampaignPage extends Component
         if (! $t || ! $this->canManage() || ! $this->campaign->isLive()) {
             return;
         }
+        $aud = \App\Support\FeatureTaskFlow::audience($t);
         $t->delete();
         if (($this->f['mode'] ?? '') === 'edit') {
             $this->closeModal();
         }
         WorkLog::record($this->campaign, $this->me, 'Feature task removed', "{$fe->name} · {$t->name}");
-        Notify::send([$t->created_by, $t->assignee_id], 'warn', "{$this->me->name} removed a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
+        Notify::send([...$aud, $t->assignee_id], 'warn', "{$this->me->name} removed a task: {$t->name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);
         $this->afterChange();
     }
 

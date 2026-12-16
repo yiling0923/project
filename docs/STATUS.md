@@ -1014,3 +1014,8 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Same Title Row Colour On All Tables
 - Every table title row (lists, tables, and the Brand tasks grid header) uses the same light blue (`#e6eef9`) as the Employees By Team tables. CSS only, no migration.
+
+## 2026-12-16 — Notifications For Every Campaign Task Action
+- Task actions in campaigns now tell everyone related: **Started** (new), extra-time approved / rejected (the other reviewers too), task added, edited, reassigned and removed (now also the PM / PIC and Designers, not only the giver and the doer). Submit, accept, return, reopen, flag, solved, progress update and extension request already told the reviewers. New helper `FeatureTaskFlow::audience()` = task creator + campaign PM / PIC + campaign Designers.
+- Nobody is told about their own action, so testing with one account shows nothing: use two accounts (the doer and a PM). Project tasks already notify the doer, PIC, PMs and Designers for every action.
+- No migration. Test: `GridTasksTest` (+1).
