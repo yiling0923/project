@@ -159,7 +159,8 @@ class ProjectMilestones extends Component
         $p = $this->project;
 
         return ! $this->me->isClient() && $p->isLive() && ! $p->isShelved() && $p->allConfirmed() && $p->stage !== 1
-            && $p->members->contains(fn ($m) => $m->user_id === $this->me->id && $m->confirmation !== 'declined');
+            && ($p->members->contains(fn ($m) => $m->user_id === $this->me->id && $m->confirmation !== 'declined')
+                || $p->tasks->contains('assignee_id', $this->me->id));   // the same people the Team card lists under Members (added, or already working here)
     }
 
     /** True when this person can only add tasks for themself. */

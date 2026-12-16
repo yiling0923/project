@@ -387,4 +387,16 @@ class ProjectPageTest extends TestCase
         $this->assertNotNull($t->reviewer_id);
         $this->assertNotSame($gary->id, $t->reviewer_id);
     }
+
+    /* "Members" on the Team card are the added members and anyone who already has a task there: they can add their own task too. */
+    public function test_someone_who_already_has_a_task_there_can_add_their_own(): void
+    {
+        $auth = \App\Models\Task::where('name', 'Auth token refresh')->firstOrFail();
+        $p = $auth->project;
+        $gary = $this->user('gary');
+        $p->members()->where('user_id', $gary->id)->delete();
+        $m = $p->milestones()->firstOrFail();
+        $m->update(['due_date' => today()->addDays(5)]);
+        Livewire::actingAs($gary)->test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)->assertSet('modal', 'task')->assertSee('This task is assigned to you');
+    }
 }

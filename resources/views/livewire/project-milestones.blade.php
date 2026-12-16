@@ -29,6 +29,7 @@
 
     @unless ($ok)
         @if (! $p->isLive() || $p->isShelved())<div class="lock">The project is not active, so planning is closed.</div>
+        @elseif ($this->ownTasksOnly())<div class="lock">You can add your own tasks with the + on a milestone. Only the CEO, the GM, a Project Manager, a PIC or the department Head can add milestones or give tasks to others.</div>
         @else<div class="lock">Only the CEO, the GM, a Project Manager, a PIC or the department Head can add milestones and tasks.</div>@endif
     @endunless
 

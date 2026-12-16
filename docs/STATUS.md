@@ -1111,3 +1111,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Notifications Pop Out Only The New Message
 - When something new happens, only that new message pops out next to the bell (before, the older unread messages of the day popped out with it). Older unread messages stay in the bell. The card folds away after 10 seconds, when you click elsewhere, or with Hide / ✕. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Add Own Task: Who Counts As A Project Member
+- Fix: "Members" on the Project Team card are the added members and anyone who already has a task in the project. Adding your own task now uses the same rule (before, only added members could), so someone listed under Members sees the + on the milestones. The grey note above the milestones now tells them they can add their own tasks. No migration.
