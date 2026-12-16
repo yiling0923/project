@@ -3468,3 +3468,6 @@ form.modal.ftk.one>.ftk-add>*{margin-left:0}
 @media (max-width:640px){.pf-split .pf-main .pf-f{grid-template-columns:minmax(0,1fr)}.pf-merged{flex-wrap:wrap}.pf-merged .pf-pw{margin-left:0;width:100%;justify-content:center}}
 /* Hover never underlines words (owner 2026-12-15): the colour changes instead */
 a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
+/* Notifications: closed until the bell is pressed (a new one only shows on the red badge); opens right under the bell (owner 2026-12-16) */
+.np[hidden],[x-cloak]{display:none!important}
+.np{top:52px}

@@ -3,7 +3,7 @@
      x-on:bell-toggle.window="open = ! open; pmsBellExpanded(open); if (open) $wire.refreshList()"
      x-on:click.window="if (open && ! $event.target.closest('#np') && ! $event.target.closest('.bell')) { open = false; pmsBellExpanded(false) }"
      x-on:keydown.escape.window="if (open) { open = false; pmsBellExpanded(false); [...document.querySelectorAll('.bell')].find(b => b.offsetParent)?.focus() }">
-    <div class="np" id="np" role="dialog" aria-label="Notifications" hidden x-bind:hidden="! open">
+    <div class="np" id="np" role="dialog" aria-label="Notifications" hidden x-cloak x-bind:hidden="! open">
         <div class="np-h"><b>Notifications</b>
             <div class="np-a">
                 <button type="button" class="btn sm sec" wire:click="markAllRead" @disabled(! $unread)><x-ic name="check-check" />Mark all as read</button>
