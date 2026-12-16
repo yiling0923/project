@@ -1106,7 +1106,7 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Staff Add Their Own Tasks
 - Project tasks: any member of the project (not declined) can now add a task for themself from the + on a milestone, after the project has started. The form has no "Assign to": the task is theirs, the PIC of their department (or the first PIC) reviews it when it is done. They cannot edit other people's tasks. PM / PIC / Designer / managers work as before (assign to anyone).
-- Campaign tasks: any staff member on the campaign (its team, or the people of a brand task of that feature) can add a task for themself from "Add task" in the brand task pop-up, while the campaign is live. No "Assign to" and no "For" choice; the PM / PIC reviews it when it is done (the giver does not review their own task). Managers work as before.
+- Campaign tasks: any staff member on the campaign (its team, or anyone on one of its brand tasks, the same people as the Team card) can add a task for themself from "Add task" in the brand task pop-up, while the campaign is live. No "Assign to" and no "For" choice; the PM / PIC reviews it when it is done (the giver does not review their own task). Managers work as before.
 - Nothing is reviewed when the task is added; review happens after Submit, as for every task. No migration.
 
 ## 2026-12-16 — Notifications Pop Out Only The New Message
@@ -1117,3 +1117,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Add Task Note Tighter
 - Add Task (own task): the blue "This task is assigned to you…" note has less padding, a smaller icon and text, and sits closer to the field above. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Campaign Own Task: Same People As The Team Card
+- Campaign tasks: anyone on any brand task of the campaign (not only the brand tasks of that one feature) can add a task for themself, the same people the Team card lists. No migration.

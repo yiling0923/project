@@ -1160,7 +1160,7 @@ class CampaignPage extends Component
         $c = $this->campaign;
 
         return $c->members->contains('user_id', $this->me->id)
-            || $c->rollouts->where('campaign_feature_id', $fe->id)->contains(fn ($r) => $r->people->contains('id', $this->me->id));
+            || $c->rollouts->contains(fn ($r) => $r->people->contains('id', $this->me->id));   // the same people the Team card lists: the team and everyone on a brand task
     }
 
     /** True when this person can only add tasks for themself. */
