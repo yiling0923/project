@@ -145,7 +145,7 @@
                 @if ($pics->isEmpty())
                     <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>This project has no PIC yet. Add one in People &amp; roles first.</span></div></div>
                 @elseif ($this->ownTasksOnly())
-                    <div class="full"><div class="note"><x-ic name="info" /><span>This task is assigned to you. Your PIC reviews it when you finish.</span></div></div>
+                    <div class="full"><div class="note self"><x-ic name="info" /><span>This task is assigned to you. Your PIC reviews it when you finish.</span></div></div>
                 @elseif ($this->peopleOptions()->isEmpty())
                     <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>No members yet. Add people in Project Team › Manage first.</span></div></div>
                 @else

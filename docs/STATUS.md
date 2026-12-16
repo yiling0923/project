@@ -1114,3 +1114,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Add Own Task: Who Counts As A Project Member
 - Fix: "Members" on the Project Team card are the added members and anyone who already has a task in the project. Adding your own task now uses the same rule (before, only added members could), so someone listed under Members sees the + on the milestones. The grey note above the milestones now tells them they can add their own tasks. No migration.
+
+## 2026-12-16 — Add Task Note Tighter
+- Add Task (own task): the blue "This task is assigned to you…" note has less padding, a smaller icon and text, and sits closer to the field above. Needs `npm run build`. No migration.
