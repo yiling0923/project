@@ -1060,3 +1060,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Dashboard In The Staff Overview Layout
 - Client portal › Dashboard now uses the same layout and classes as the staff Overview: a greeting block (date, "Good Morning, Name", client name and how many items need input), four count tiles (click one to jump to its card), then a wide main card (Needs Your Input, grouped by campaign when there is more than one) and a narrow side column (Ready For You To Test, Coming Up, Live). Rows use the Overview row style with Fill in / Test / View / Open buttons. The old `cd-box` / `cd-greet` boxes are no longer used. No migration.
+
+## 2026-12-16 — Client Campaigns List Toolbar Like The Staff List
+- Client portal › Campaigns: the toolbar now matches the staff Projects & Campaigns list: search plus one "All Managers" drop-down (same `f-wl` style). The Filters pop-over and the Sort drop-down are gone (sorting stays on the column titles). Tabs (Active, Going live this week, Needs attention, Done) are unchanged. No migration.

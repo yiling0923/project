@@ -63,13 +63,8 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search by name or client" aria-label="Search campaigns" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <x-filter-pop :count="($fLead !== '' ? 1 : 0)" clear="clearFilters">
-            <div class="flp-r"><label>Managed By</label><select class="input sel {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
-                <option value="">Managed by anyone</option>@foreach ($people as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
-            </select></div>
-            </x-filter-pop>
-            <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
-                @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.$dir)>{{ $l }}</option>@endforeach
+            <select class="input sel f-wl {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
+                <option value="">All Managers</option>@foreach ($people as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
             </select>
         </div>
         @if ($fLead !== '')
