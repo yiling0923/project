@@ -18,11 +18,11 @@
         'work' => [\App\Support\Waiting::toConfirm($u), 'waiting to start'],
         'mytasks' => [$myTasksBadge, 'late or need today’s update'],
     ];
-    $bellN = $client ? 0 : \App\Support\Waiting::bellCount($u);
+    $bellN = \App\Support\Waiting::bellCount($u);   // a client's bell counts only the unread messages
     $bellLabel = $bellN ? "Notifications, {$bellN} need attention" : 'Notifications';
     // live sync + bell ding + pop-out cards (user 2026-11-25; App\Support\LiveSync, resources/js/pms.js)
     // v = empty: the first ask (right after the page loads) brings the cards
-    $sync = $client ? null : ['url' => route('sync'), 'v' => '', 'n' => \App\Support\LiveSync::lastNote($u),
+    $sync = ['url' => route('sync'), 'v' => '', 'n' => \App\Support\LiveSync::lastNote($u),
         'every' => max(1, (int) config('pms.sync_seconds', 1)), 'open' => \App\Support\LiveSync::firstToday($u)];
 @endphp
 <!doctype html>
@@ -51,7 +51,7 @@
         <div class="sb-head">
             <div class="logo" style="width:36px;height:36px;font-size:14px">{{ $company['logo'] }}</div>
             <div class="sb-name"><b>{{ $company['name'] }}</b><span>{{ $company['sub'] }}</span></div>
-            @unless ($client)<button type="button" class="bell sb-bell" id="bell" aria-label="{{ $bellLabel }}" aria-expanded="false" aria-controls="np" data-tip="Notifications" data-rail-tip onclick="window.dispatchEvent(new CustomEvent('bell-toggle'))"><x-ic name="bell" /><span class="bn" @if (! $bellN) hidden @endif>{{ $bellN > 9 ? '9+' : $bellN }}</span></button>@endunless
+            <button type="button" class="bell sb-bell" id="bell" aria-label="{{ $bellLabel }}" aria-expanded="false" aria-controls="np" data-tip="Notifications" data-rail-tip onclick="window.dispatchEvent(new CustomEvent('bell-toggle'))"><x-ic name="bell" /><span class="bn" @if (! $bellN) hidden @endif>{{ $bellN > 9 ? '9+' : $bellN }}</span></button>
             <x-ib icon="x" tip="Close menu" tone="sb-close-mobile" onclick="openSb(false)" />
         </div>
         <a class="me me-link {{ $current === 'profile' ? 'on' : '' }}" href="{{ route('profile.edit') }}" data-tip="My profile · {{ $u->name }}" data-rail-tip aria-label="My profile" @if ($current === 'profile') aria-current="page" @endif>
@@ -86,7 +86,7 @@
                 </form>
             @endunless
             <div class="tb-right">
-                @unless ($client)<button type="button" class="bell hd-bell" id="bell2" aria-label="{{ $bellLabel }}" aria-expanded="false" aria-controls="np" onclick="window.dispatchEvent(new CustomEvent('bell-toggle'))"><x-ic name="bell" /><span class="bn" @if (! $bellN) hidden @endif>{{ $bellN > 9 ? '9+' : $bellN }}</span></button>@endunless
+                <button type="button" class="bell hd-bell" id="bell2" aria-label="{{ $bellLabel }}" aria-expanded="false" aria-controls="np" onclick="window.dispatchEvent(new CustomEvent('bell-toggle'))"><x-ic name="bell" /><span class="bn" @if (! $bellN) hidden @endif>{{ $bellN > 9 ? '9+' : $bellN }}</span></button>
                 <a class="tb-me" href="{{ route('profile.edit') }}" data-tip="My profile" aria-label="My profile"><span class="av" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><span class="tb-t"><b>{{ $u->name }}</b><span>{{ $u->role?->name ?? '' }}</span></span></a>
             </div>
         </div>
@@ -105,10 +105,10 @@
     </main>
 </div>
 </div>
-@unless ($client)<livewire:bell />@endunless
+<livewire:bell />
 <div id="tip" hidden></div>
 <div id="toasts" aria-live="polite"></div>
-@unless ($client)<div id="pops" class="pops" aria-live="polite"></div>@endunless
+<div id="pops" class="pops" aria-live="polite"></div>
 <div id="modal-root"></div>
 <form id="logout-form" method="POST" action="{{ route('logout') }}" hidden>@csrf</form>
 @if ($flux)

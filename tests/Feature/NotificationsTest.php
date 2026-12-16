@@ -119,8 +119,8 @@ class NotificationsTest extends TestCase
         $this->assertStringContainsString('escalated to you', $stuck['sub']);
     }
 
-    public function test_clients_have_no_bell(): void
+    public function test_clients_have_a_bell_with_messages_only(): void   // since 2026-12-16: "Ready for you to test"
     {
-        $this->actingAs($this->user('orchid.minhanh'))->get('/portal')->assertOk()->assertDontSee('id="np"', false)->assertDontSee('class="bell', false);
+        $this->actingAs($this->user('orchid.minhanh'))->get('/portal')->assertOk()->assertSee('id="np"', false)->assertSee('class="bell', false);
     }
 }

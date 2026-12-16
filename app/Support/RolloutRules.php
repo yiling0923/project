@@ -94,6 +94,11 @@ class RolloutRules
         $r->update(['stage' => $to] + ($to === 'Live' ? ['lived_at' => now()] : []));
         self::log($r, $this->me, "{$from} → {$to}{$why}");
         WorkLog::record($c, $this->me, 'Brand task moved', "{$r->title} · {$r->brand->label()} · {$from} → {$to}{$why}");
+        if ($to === 'Client testing') {   // tell the client: it is ready for them to test (they sign in to the portal to find it)
+            $r->loadMissing('brand.client.contacts.user');
+            $to_ = $r->brand->client?->contacts->map(fn ($ct) => $ct->user)->filter(fn ($u) => $u && $u->is_active && (new self($u))->clientSees($c, $r))->pluck('id')->all() ?? [];
+            Notify::send($to_, 'act', 'Ready for you to test: '.$r->title, $r->brand->label().' · '.$c->name, 'roll', $r->id, $this->me);
+        }
 
         return true;
     }

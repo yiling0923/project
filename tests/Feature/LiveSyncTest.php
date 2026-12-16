@@ -132,9 +132,9 @@ class LiveSyncTest extends TestCase
         $this->assertStringContainsString('"open":false', $this->get('/my-tasks')->getContent());
     }
 
-    public function test_clients_do_not_sync(): void
+    public function test_clients_sync_their_messages_only(): void   // clients got a bell on 2026-12-16 (Ready for you to test)
     {
         $this->actingAs($this->user('orchid.minhanh'));
-        $this->postJson(route('sync'))->assertForbidden();
+        $this->postJson(route('sync'))->assertOk()->assertJsonPath('bell', 0);
     }
 }

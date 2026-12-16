@@ -111,4 +111,21 @@ class ClientCampaignTest extends TestCase
         $this->get('/portal/work')->assertSee(route('client.campaign', $this->xmas), false);
         $this->get('/portal')->assertSee('/portal/campaigns/', false)->assertSee('/grid/', false)->assertSee(route('client.work', ['tab' => 'attention']), false);   // the cards open the Campaigns list
     }
+
+    public function test_the_client_is_told_when_a_brand_task_is_ready_to_test_and_has_a_bell(): void
+    {
+        $minh = $this->user('orchid.minhanh');
+        $r = Rollout::with('campaign', 'brand', 'people')->where('stage', 'In progress')
+            ->get()->first(fn ($x) => $x->brand?->client_id === $minh->clientContact->client_id && $x->people->isNotEmpty());
+        $this->assertNotNull($r);
+        $joe = $this->user('joe.ho');
+        $this->assertTrue((new \App\Support\RolloutRules($joe))->setStage($r->campaign, $r, 'Client testing'));
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $minh->id, 'kind' => 'act', 'link_type' => 'roll', 'link_id' => $r->id, 'title' => 'Ready for you to test: '.$r->title]);
+        // the message opens that brand task in the portal, not the staff page
+        $this->assertSame(route('client.campaign.roll', [$r->campaign, $r]), \App\Support\Waiting::url('roll', $r->id, $minh));
+        // the client portal has the bell now, with only the messages (no "Waiting for you" list)
+        $this->actingAs($minh)->get(route('portal'))->assertOk()->assertSee('id="np"', false)->assertSee('Notifications');
+        \Livewire\Livewire::test(\App\Livewire\Bell::class)->call('refreshList')->assertSee('Ready for you to test: '.$r->title)->assertDontSee('Waiting for you');
+        $this->actingAs($minh)->postJson(route('sync'), ['v' => '', 'n' => 0])->assertOk()->assertJsonStructure(['bell', 'pops', 'fresh']);
+    }
 }

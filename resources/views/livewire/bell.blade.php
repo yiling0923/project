@@ -14,6 +14,7 @@
             @if (! $loaded)
                 <div class="np-e">Loading…</div>
             @else
+            @unless ($this->me->isClient())
             <div class="np-s"><span>Waiting for you</span><span>{{ count($wait) }}</span></div>
             @forelse ($wait as $n)
                 <button type="button" class="ni" wire:click="go('{{ $n['link'][0] }}', {{ (int) $n['link'][1] }}, null, [], '{{ $n['link'][2] ?? '' }}')">
@@ -22,6 +23,7 @@
             @empty
                 <div class="np-e">Nothing is waiting for you.</div>
             @endforelse
+            @endunless
             <div class="np-s"><span>Updates</span><span>{{ $unread ? $unread.' unread' : 'all read' }}</span></div>
             @forelse ($ups as $n)
                 <button type="button" class="ni {{ $n->read_at ? 'read' : '' }}" wire:click="go('{{ in_array($n->link_type, \App\Livewire\Bell::LINKS, true) ? $n->link_type : '' }}', {{ (int) $n->link_id }}, {{ $n->id }}, [], '{{ \App\Support\LiveSync::actFor((string) $n->title) }}')">

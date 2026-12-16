@@ -54,6 +54,9 @@ Route::model('roll', \App\Models\Rollout::class);
 Route::model('department', \App\Models\Department::class);
 
 Route::middleware(['auth', 'usable'])->group(function () {
+    // live sync: "anything new?" every few seconds from each open page, staff and clients (user 2026-11-25)
+    Route::post('sync', SyncController::class)->middleware('throttle:240,1')->name('sync');   // POST body, no query string
+
     // where "home" is depends on the account type
     Route::get('dashboard', fn () => redirect()->route(auth()->user()->homeRoute()))->name('dashboard');
 
@@ -63,8 +66,6 @@ Route::middleware(['auth', 'usable'])->group(function () {
 
     // ---------- Employee area ----------
     Route::middleware('account:employee')->group(function () {
-        // live sync: "anything new?" every few seconds from each open page (user 2026-11-25)
-        Route::post('sync', SyncController::class)->middleware('throttle:240,1')->name('sync');   // POST body, no query string
         Route::get('overview', OverviewController::class)->middleware('permission:overview')->name('overview');
         Route::get('my-tasks', MyTasks::class)->middleware('permission:mytasks')->name('my-tasks');
         // a task straight from the bell / Overview: /my-tasks/{task uuid}/accept|approve|update (opens that popup)

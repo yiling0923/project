@@ -35,6 +35,10 @@ class Waiting
     /** @return array<int, array{kind:string,title:string,sub:string,link:array{0:string,1:int},n:int}> */
     public static function for(User $me): array
     {
+        if ($me->isClient()) {   // a client has no work list, only messages
+            return [];
+        }
+
         return self::$memo[$me->id] ??= self::work($me);
     }
 
@@ -61,6 +65,11 @@ class Waiting
     /** Where a notification goes (mock openNote). */
     public static function url(string $type, int $id, User $me, string $act = ''): ?string
     {
+        if ($me->isClient()) {   // a client opens only their own brand task (Ready for you to test)
+            $r = $type === 'roll' ? Rollout::with('campaign', 'brand')->find($id) : null;
+
+            return $r && (new \App\Support\RolloutRules($me))->clientSees($r->campaign, $r) ? route('client.campaign.roll', [$r->campaign, $r]) : null;
+        }
         $see = new \App\Support\WorkAccess($me);   // only what this person may see (2026-11-25)
 
         return match ($type) {
