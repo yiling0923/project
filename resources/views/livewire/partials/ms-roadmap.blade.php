@@ -18,7 +18,7 @@
         $r['L']->where('status', TaskStatus::Done)->count().' of '.$r['L']->count().' tasks done · '.$r['pct'].'%', $r['lateT']->count() ? $r['lateT']->count().' overdue tasks' : '']));
 @endphp
 <div class="rm-w"><div class="rm-rail"><span class="rm-e" style="left:0">{{ $fmt($a0) }}</span><span class="rm-e" style="left:100%">{{ $fmt($a1) }}</span><i class="rm-f" style="width:{{ $pos($today) }}%"></i>
-    <div class="rm-td" style="left:{{ $pos($today) }}%"><em>Today · {{ $fmt($today) }}</em><u></u></div>
+    <div class="rm-td {{ $pos($today) > 80 ? 'end' : '' }}" style="left:{{ $pos($today) }}%"><em>Today · {{ $fmt($today) }}</em><u></u></div>
     @foreach ($rinfo as $r)<button type="button" class="rm-pt {{ $cc($r) }}" style="left:{{ $pos($r['m']->due_date) }}%" data-tip="{{ $tip($r) }}" aria-label="{{ $r['m']->name }}" wire:click="openInTimeline({{ $r['m']->id }})">{{ $r['i'] + 1 }}</button>@endforeach</div>
     <div class="rm-cards">
         @foreach ($rinfo as $r)

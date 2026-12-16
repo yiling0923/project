@@ -3618,3 +3618,20 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .fb-p{width:100%;min-width:0;left:0;right:auto}
 .fb-o{min-width:0}
 .fb-o{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* Roadmap: the Today label stays inside the box near the end of the line; everything a little smaller (owner 2026-12-16) */
+.rm-td.end{transform:translateX(-100%)}
+.rm-td.end u{margin:0 0 0 auto}
+.rm-td.end em{border-bottom-right-radius:0}
+.rm-rail{height:8px;margin:70px 30px 0}
+.rm-e{top:-26px;font-size:10.5px}
+.rm-td{top:-58px;font-size:10.5px}
+.rm-td u{height:42px}
+.rm-td em{padding:2px 8px}
+.rm-pt{width:24px;height:24px;border-width:3px;font-size:11px}
+.rm-cards{gap:10px;padding:26px 30px 22px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.rm-c{padding:9px 11px;border-radius:10px;gap:2px}
+.rm-c .n{width:20px;height:20px;font-size:11px;right:9px;top:9px}
+.rm-c b{font-size:12.5px;padding-right:26px}
+.rm-c .d{font-size:11px;margin-bottom:4px}
+.rm-c .s{font-size:11px;margin-top:4px}

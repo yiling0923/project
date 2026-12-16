@@ -1033,3 +1033,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Drop-down pick lists opened from a toolbar button (Status, Department, …) are as wide as the button (at least 140px) instead of a fixed 200px. Lists in forms keep the 200px minimum. JS only, no migration.
 - Then (owner): every pick list is exactly as wide as its field or button, with no minimum.
 - The Tasks list filter drop-downs (Employee, Status; class `fb-p`) are a separate component from the pick lists: they had a fixed 190px minimum. They are now exactly as wide as their button too. CSS only.
+
+## 2026-12-16 — Roadmap: Today Label Inside, Smaller
+- Milestones › Roadmap: when Today is near the end of the line its label was cut at the box edge; now it is right-aligned and stays inside. The line, dots, cards and text are a little smaller. View class + CSS, no migration.
