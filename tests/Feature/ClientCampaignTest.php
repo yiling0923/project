@@ -42,6 +42,14 @@ class ClientCampaignTest extends TestCase
             ->assertDontSee('EU9 (VN)')->assertDontSee('77W (SG)')->assertDontSee('Add feature')->assertDontSee('Select</button>', false);
     }
 
+    public function test_the_header_has_the_staff_layout_but_no_internal_figures(): void
+    {
+        $this->actingAs($this->user('orchid.minhanh'));
+        $this->get(route('client.campaign', $this->xmas))->assertOk()
+            ->assertSee('phero-row', false)->assertSee('Brand tasks live')->assertSee('Time left')->assertSee('Going live soon')
+            ->assertDontSee('Opened by')->assertDontSee('Overdue')->assertDontSee($this->xmas->code())->assertDontSee('Manage</button>', false);
+    }
+
     public function test_drawer_opens_only_own_brand_tasks_and_has_no_change_buttons(): void
     {
         $this->actingAs($this->user('orchid.minhanh'));

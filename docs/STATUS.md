@@ -1063,3 +1063,7 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Campaigns List Toolbar Like The Staff List
 - Client portal › Campaigns: the toolbar now matches the staff Projects & Campaigns list: search plus one "All Managers" drop-down (same `f-wl` style). The Filters pop-over and the Sort drop-down are gone (sorting stays on the column titles). Tabs (Active, Going live this week, Needs attention, Done) are unchanged. No migration.
+
+## 2026-12-16 — Client Campaign Page In The Staff Layout
+- Client portal › one campaign: the header is now the staff layout (`phero-row`): a hero card (progress ring, Campaign and status chips, description, Schedule with bar, Time left, Brand tasks live, Company, Next go-live) next to a Project team card (Project manager, PIC, Designers — names and roles only). The Overview tab shows Campaign stages and **Going live soon** (same card as staff) instead of the old Team and Schedule cards, which the header now covers.
+- Client permissions are unchanged and checked by test: only the client's own brands, no campaign code, no Overdue, no "Opened by", no Manage / Edit buttons, no staff job lines, no Activity or Prerequisites. Brand tasks tab (search, 3 drop-downs, Grid / List, drawer) is unchanged. Test: `ClientCampaignTest` (+1). No migration.

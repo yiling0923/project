@@ -19,12 +19,52 @@
     $team = $c->team();
 @endphp
 <div>
-    <section class="card pad phead">
-        <div class="wc" style="margin-top:0"><span class="kind camp">Campaign</span><span class="chip {{ $cc }}">{{ $cs }}</span></div>
-        <div class="small muted">{{ $me->clientContact?->client?->name }} · {{ $c->start_date->format('d/m/y') }} → {{ $c->end_date->format('d/m/y') }} · {{ $all->pluck('campaign_feature_id')->unique()->count() }} features · {{ $cols->count() }} {{ $cols->count() === 1 ? 'brand' : 'brands' }}</div>
-        @if ($c->description)<p class="small">{{ $c->description }}</p>@endif
+    @php
+        $days = fn ($n) => $n.' '.(abs($n) === 1 ? 'day' : 'days');
+        $prog = $all->count() ? (int) round($liveN / $all->count() * 100) : 0;
+        $leftD = (int) today()->diffInDays($c->end_date, false);
+        $startIn = (int) today()->diffInDays($c->start_date, false);
+        $timeLeft = $startIn > 0 ? 'Starts in '.$days($startIn) : ($leftD < 0 ? $days(-$leftD).' late' : $days($leftD));
+        $tot = max(1, $c->start_date->diffInDays($c->end_date));
+        $pass = (int) min(100, max(0, round($c->start_date->diffInDays(today(), false) / $tot * 100)));
+        $nextGo = $act->filter(fn ($r) => $r->stage !== 'Live' && $r->publish_at)->sortBy(fn ($r) => $r->publish_at->timestamp)->first();
+        $byRole = collect($team)->groupBy(fn ($t) => $t[1]);
+    @endphp
+    <div class="phero-row">
+    <section class="card pad phead phero">
+        <div class="ptop">
+            <div class="ring" style="--p:{{ $prog }}" data-tip="Share of your brand tasks that are live"><span>{{ $prog }}%</span></div>
+            <div class="pmid">
+                <div class="wc"><span class="kind camp">Campaign</span><span class="chip {{ $cc }}">{{ $cs }}</span>@if ($act->isNotEmpty() && $liveN === $act->count())<span class="chip c-green"><x-ic name="rocket" />All live</span>@endif</div>
+                @if ($c->description)<p class="small pdesc">{{ $c->description }}</p>@endif
+            </div>
+        </div>
+        <div class="pstats pstats7">
+            <div class="sch-m"><small>Schedule</small><b>{{ $c->start_date->format('d M') }} → {{ $c->end_date->format('d M Y') }}</b>
+                <div class="tl" data-tip="Today is {{ $pass }}% of the way through the planned time"><i style="width:{{ $pass }}%"></i><u style="left:{{ $pass }}%"></u></div><span class="xs muted">{{ $pass }}% of the time has passed</span></div>
+            <div><small>Time left</small><b>{{ $timeLeft }}</b></div>
+            <div><small>Brand tasks live</small><b>{{ $liveN }} of {{ $act->count() }}</b></div>
+            <div><small>Company</small><b>{{ $me->clientContact?->client?->name ?? '—' }}</b></div>
+            <div><small>Next go-live</small><b @if ($nextGo) data-tip="{{ $nextGo->brand?->label() }} · {{ $nextGo->feature?->name }}" @endif>{{ $nextGo ? $nextGo->publish_at->format('d M, H:i') : '—' }}</b></div>
+        </div>
         @if ($act->isNotEmpty() && $liveN === $act->count())<div class="alert ok" style="margin-top:10px"><x-ic name="party-popper" /><div><b>Everything is live.</b> Every brand task for your brands has gone live.</div></div>@endif
     </section>
+    <section class="card pad pt-card">
+        <div class="sh"><div><h3>Project team</h3></div></div>
+        @php $pms = $byRole->get('Project Manager', collect()); @endphp
+        @if ($pms->isNotEmpty())
+            <div class="pt-lead"><small>{{ $pms->count() > 1 ? 'Project managers' : 'Project manager' }}</small><b>{{ $pms->map(fn ($t) => $t[0]->name)->implode(', ') }}</b></div>
+        @endif
+        <div class="pt-rows">
+            @foreach (['PIC' => 'PIC', 'Designer' => 'Designers'] as $role => $label)
+                @if (($users = $byRole->get($role, collect()))->isNotEmpty())
+                    <div class="pt-r"><span class="pt-l">{{ $label }}</span><div class="pt-n">{{ $users->map(fn ($t) => $t[0]->name)->implode(', ') }}</div></div>
+                @endif
+            @endforeach
+        </div>
+        @if ($team === [])<p class="small muted">Nobody yet.</p>@endif
+    </section>
+    </div>
     @if ($c->status === 'paused')<div class="alert warn"><x-ic name="pause" /><div><b>This campaign is on hold.</b> Your account manager will tell you when it starts again.</div></div>@endif
 
     <div class="ptabs" role="tablist">
@@ -53,35 +93,22 @@
             <div class="xs muted st-how"><x-ic name="info" />Your part is complete when every brand task is Live.@if ($hold) {{ $hold }} on hold.@endif</div>
         </section>
 
-        <div class="two-col">
-            {{-- Who runs it (campTeamCard): name and role only --}}
-            <section class="card pad sm-card">
-                <div class="sh"><div><h3>Project team</h3><div class="small muted">Who runs this campaign</div></div></div>
-                <div class="team">
-                    @forelse ($team as [$u, $role])
-                        <div class="tile pt"><span class="av" style="{{ $u->avatarStyle() }}">{{ $u->initials() }}</span><div class="pi"><b>{{ $u->name }}</b><span>{{ $role }}</span></div></div>
-                    @empty
-                        <p class="small muted">Nobody yet.</p>
-                    @endforelse
-                </div>
-            </section>
-            {{-- Schedule and progress (campScheduleCard) --}}
-            @php
-                $total = max(1, $c->start_date->diffInDays($c->end_date));
-                $pct = (int) min(100, max(0, round($c->start_date->diffInDays(today(), false) / $total * 100)));
-                $left = (int) today()->diffInDays($c->end_date, false);
-                $next = $act->filter(fn ($r) => $r->stage !== 'Live' && $r->publish_at)->sortBy(fn ($r) => $r->publish_at->timestamp)->first();
-            @endphp
-            <section class="card pad sm-card">
-                <div class="sh"><div><h3>Schedule and progress</h3></div><div class="sh-r"><span class="chip sm c-sky">{{ $left < 0 ? 'ended '.-$left.' days ago' : $left.' '.($left === 1 ? 'day' : 'days').' left' }}</span></div></div>
-                <div class="mini-sch"><span class="xs"><b>{{ $c->start_date->format('d/m/y') }}</b></span><div class="sch-b sm"><i class="sch-f" style="width:{{ $pct }}%"></i><span class="sch-t" style="left:{{ $pct }}%" data-tip="Today · {{ $pct }}% of the time has passed"></span></div><span class="xs"><b>{{ $c->end_date->format('d/m/y') }}</b></span></div>
-                <div class="mini-k">
-                    <div><span class="k">Live</span><b>{{ $liveN }} of {{ $act->count() }}</b></div>
-                    <div><span class="k">In progress</span><b>{{ $all->whereIn('stage', ['In progress', 'Client testing', 'Scheduled'])->count() }}</b></div>
-                    <div><span class="k">Next go-live</span><b class="small">{{ $next ? $fmtDT($next->publish_at) : '—' }}</b>@if ($next)<span class="xs muted">{{ $next->brand?->label() }} · {{ $next->feature?->name }}</span>@endif</div>
-                </div>
-            </section>
-        </div>
+        @php
+            $soonAll = $act->filter(fn ($r) => $r->stage !== 'Live' && $r->publish_at)->sortBy(fn ($r) => $r->publish_at->timestamp)->values();
+            $soon = $soonAll->take(5); $soonMore = $soonAll->count() - $soon->count();
+        @endphp
+        <section class="card pad">
+            <div class="sh"><div><h3>Going live soon</h3><div class="small muted">The next brand tasks to publish.</div></div></div>
+            @forelse ($soon as $r)
+                @php $d = (int) today()->diffInDays($r->publish_at->copy()->startOfDay(), false); @endphp
+                <div class="gl-r"><span class="gl-d"><b>{{ $r->publish_at->format('d M') }}</b><small>{{ $r->publish_at->format('H:i') }}</small></span>
+                    <span class="gl-t"><b>{{ $r->brand?->label() }}</b><small>{{ $r->feature?->name }} · {{ $r->stage }}</small></span>
+                    <span class="chip sm {{ $d < 0 ? 'c-red' : ($d <= 2 ? 'c-amber' : 'c-gray') }}">{{ $d < 0 ? abs($d).' '.($d === -1 ? 'day' : 'days').' late' : ($d === 0 ? 'Today' : ($d === 1 ? 'Tomorrow' : "In {$d} days")) }}</span></div>
+            @empty
+                <div class="pv-empty">Nothing waiting to go live.</div>
+            @endforelse
+            @if ($soonMore > 0)<div class="xs muted gl-more">+ {{ $soonMore }} more in Brand tasks</div>@endif
+        </section>
     @else
         {{-- Brand tasks (cgToolbar / cgGrid / cgList), only this client's brands --}}
         @php
