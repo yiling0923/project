@@ -1008,3 +1008,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — View Task As Soft Cards
 - View Task pop-ups (campaign and project tasks): Description, each detail (Feature, Due, Assigned To, Reviewer, Created, Started, Time Used), Progress and Progress Updates are separate white cards with a thin border, a coloured left edge (blue details, grey description, green progress, violet updates) and a light shadow. Owner picked option A from the design image. CSS only, no migration.
+
+## 2026-12-16 — Brand Tasks Search Full Width
+- Brand tasks toolbar: the search box now fills all the free width (it stopped at 420px before). CSS only, no migration.

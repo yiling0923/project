@@ -3602,3 +3602,7 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .tv-p{border-left-color:#12a594}
 .tv-l{border-left-color:#8a63d9}
 .tv-p .bar{background:#dbe5f4}
+
+/* Brand tasks bar: the search takes all the free width (owner 2026-12-16) */
+.cg-bar .cg-row .search{flex:1 1 260px;max-width:none}
+.cg-bar .cg-sp{display:none}
