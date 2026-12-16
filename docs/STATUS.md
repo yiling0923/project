@@ -1077,3 +1077,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Campaigns Wording
 - Client portal › Campaigns: tabs are now Active, Going Live This Week, Requires Attention, Completed; the column is "Requires Attention"; the search says "Search campaigns by name or client". Wording only, no migration.
+
+## 2026-12-16 — Client Campaigns: Progress Column Matches Staff
+- Client portal › Campaigns: the Progress column now uses the same plain bar as the staff list ("x of y live" above, bar, then the percentage), instead of the coloured stage bar. No migration.

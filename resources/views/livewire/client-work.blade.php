@@ -36,14 +36,6 @@
 
         return $h.'</span>';
     };
-    $segbar = function ($rs) {
-        $h = '<div class="segbar" role="img" aria-label="'.e(collect(Rollout::STAGES)->map(fn ($s) => [$s, $rs->where('stage', $s)->count()])->filter(fn ($x) => $x[1])->map(fn ($x) => "{$x[1]} {$x[0]}")->implode(', ')).'">';
-        foreach (Rollout::STAGES as $s) {
-            if ($n = $rs->where('stage', $s)->count()) $h .= '<i style="flex:'.$n.';background:'.RR::COLOR[$s].'" data-tip="'.e($s).': '.$n.'"></i>';
-        }
-
-        return $h.'</div>';
-    };
     $when = fn ($d) => $d->format('j M, H:i');   // Meridian date: 21 Dec, 10:00
     $attChips = fn ($r) => $r['done'] ? '' : ($r['att'] ? collect($r['att'])->map(fn ($a) => '<span class="chip sm '.$a[1].'">'.e($a[0]).'</span>')->implode('')
         : '<span class="chip sm c-green">'.$ic('check').'On track</span>');
@@ -86,7 +78,7 @@
                 @php $go = route('client.campaign', $x); @endphp
                 <tr class="rlink mrow" tabindex="0" wire:key="cw-{{ $r['key'] }}" onclick="location.href='{{ $go }}'" onkeydown="if(event.key==='Enter'&&event.target===this)location.href='{{ $go }}'">
                     <td class="namecol"><div class="nm-k"><span class="kind camp">Campaign</span></div><div class="nm"><b>{{ $r['name'] }}</b></div>@if ($cl)<span class="who-line" title="{{ implode(', ', $cl) }}"><x-ic name="building-2" />{{ $cl[0] }}</span>@endif</td>
-                    <td class="taskcol">{!! $segbar($r['rolls']) !!}<span class="xs muted">{{ $r['live'] }}/{{ $r['act'] }} live</span></td>
+                    <td class="taskcol"><span class="small">{{ $r['live'] }} of {{ $r['act'] }} live</span><div class="bar {{ $r['pct'] >= 100 ? 'done' : '' }}"><i style="width:{{ max(0, min(100, $r['pct'])) }}%"></i></div><span class="xs muted">{{ $r['pct'] }}%</span></td>
                     <td class="cw-next">{!! $nextHtml !!}</td>
                     <td onclick="event.stopPropagation()"><button type="button" class="mgd-btn" wire:click="openTeam({{ $x->id }})" aria-label="Managed by {{ collect($r['team'])->map(fn ($t) => $t[0]->name)->implode(', ') }} · show the list">{!! $avStack($r['team']) !!}</button></td>
                     <td><div class="wc" style="margin-top:0">{!! $attChips($r) !!}</div></td>
