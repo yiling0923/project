@@ -955,3 +955,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - The open tab is now kept in the address (`?tab=`) so a browser refresh stays on the same tab. Pages: Project, Campaign, Client Campaign, Projects & Campaigns list, Client Work, and the Tasks list (`?tt=`) and Milestones view (`?mv=`) inside a project. Templates, Access Roles and Global Settings already did this.
 - A wrong or not-allowed value in the address falls back to the first tab (Overview-only users cannot open other tabs by the address).
 - No migration. Test: `TabRefreshTest` (2). Full suite: only the 4 known date-dependent failures.
+
+## 2026-12-16 — Wizard Steps Without Arrows
+- New Project / New Campaign step bar: the connector lines and arrows are hidden; steps are plain numbered chips of equal width. CSS only, no migration.

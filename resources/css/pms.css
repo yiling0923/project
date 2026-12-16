@@ -3506,3 +3506,10 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .tbl.mcards tr.mrow.sel{background:#dcebff}
 .tbl tr.sel td{background:#dcebff}
 .rp-row.on,.rp-main .rp-row.on{background:#dcebff;border-color:#9dbbe6}
+
+/* Wizard steps: plain numbered chips, no connector line or arrow (user 2026-12-16) */
+.np-steps li.cn{display:none!important}
+.np-steps li::before,.np-steps li::after{display:none!important}
+.np-steps,.np-steps.wz6{gap:6px;flex-wrap:wrap}
+.np-steps li:not(.cn),.np-steps.wz6 li:not(.cn){flex:1 1 0;min-width:0;justify-content:center}
+@media(max-width:760px){.np-steps li:not(.cn),.np-steps.wz6 li:not(.cn){flex:1 1 40%}}
