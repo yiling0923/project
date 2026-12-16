@@ -1123,3 +1123,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Brand Task Pop-up: "Add Task" For Staff
 - Fix: in the brand task pop-up the button said "Open tasks" for staff who may add their own task (the check only worked once the task window was open). It now says "Add task" and opens the add form. No migration.
+
+## 2026-12-16 — Add Task Note Even Tighter
+- The "This task is assigned to you…" note in Add Task: padding 4px × 10px (was 7px × 10px), and it sits closer to the fields above and below. Needs `npm run build`. No migration.

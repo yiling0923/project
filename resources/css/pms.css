@@ -3744,5 +3744,5 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .tv-cm{display:flex;flex-direction:column;gap:8px}.tv-cm .btn{align-self:flex-start}
 
 /* "This task is assigned to you" note in Add Task: smaller, closer to the field above (2026-12-16) */
-.modal .note.self{padding:7px 10px;gap:8px;font-size:12px;align-items:center;margin-top:-6px}
+.modal .note.self{padding:4px 10px!important;gap:8px;font-size:12px;line-height:1.3;align-items:center;margin:-6px 0 -4px!important;min-height:0}
 .modal .note.self svg.lucide{margin-top:0;width:14px;height:14px}
