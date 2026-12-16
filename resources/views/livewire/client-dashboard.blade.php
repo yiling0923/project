@@ -14,29 +14,52 @@
     };
 @endphp
 <div>
-    <div class="cd-greet">Hello <b>{{ $me->name }}</b>. Start with the first box: those items are waiting for you.</div>
-    <div class="cd-grid">
-        @foreach ($this->boxes as [$key, $title, $icon, $tone, $rows, $empty])
-            <section class="card cd-box" wire:key="cd-{{ $key }}" aria-labelledby="cd-h-{{ $key }}">
-                <div class="cd-h"><span class="chip {{ $tone }} cd-ico"><x-ic :name="$icon" /></span><h3 id="cd-h-{{ $key }}">{{ $title }}</h3><b>{{ $rows->count() }}</b></div>
-                @forelse ($rows as $r)
-                    @php $go = route('requirements', $r); $open = route('client.campaign.roll', [$r->campaign, $r]); @endphp
-                    <div class="cd-item" wire:key="cd-{{ $key }}-{{ $r->id }}">
-                        <a class="cd-t" href="{{ $open }}"><b>{{ $r->title }}</b><span>@if ($many){{ $r->campaign->name }} · @endif{{ $r->brand?->label() }} · {{ $when($r) }}</span></a>
-                        @if ($key === 'input')
-                            <a class="btn sm" href="{{ $go }}">Fill in</a>
-                        @elseif ($key === 'test')
-                            @if ($r->client_ok_at)<span class="chip c-green"><x-ic name="check" />Approved</span>@else<a class="btn sm" href="{{ $go }}">Test</a>@endif
-                        @elseif ($key === 'soon')
-                            <a class="btn sm sec" href="{{ $open }}">View</a>
-                        @elseif ($r->live_url && preg_match('#^https?://#i', $r->live_url))
-                            <a class="btn sm sec" href="{{ $r->live_url }}" target="_blank" rel="noopener noreferrer">Open</a>
-                        @endif
-                    </div>
-                @empty
-                    <p class="small muted">{{ $empty }}</p>
-                @endforelse
-            </section>
+    @php
+        $first = strtok($me->name, ' ');
+        $hour = (int) now()->format('G');
+        $hello = $hour < 12 ? 'Good Morning' : ($hour < 18 ? 'Good Afternoon' : 'Good Evening');
+        $boxes = collect($this->boxes)->keyBy(0);
+        $waiting = $boxes['input'][4]->count();
+        $tone = ['input' => 'red', 'test' => 'amber', 'soon' => 'blue', 'live' => 'green'];
+        $desc = ['input' => 'Requirements we are waiting for from you', 'test' => 'Ready for your testing and approval', 'soon' => 'Go-live coming up', 'live' => 'Live now'];
+        $row = function ($key, $r) use ($many, $when) {
+            $go = route('requirements', $r); $open = route('client.campaign.roll', [$r->campaign, $r]);
+            $btn = match (true) {
+                $key === 'input' => '<a class="btn sm" href="'.e($go).'">Fill in</a>',
+                $key === 'test' => $r->client_ok_at ? '<span class="chip c-green">Approved</span>' : '<a class="btn sm" href="'.e($go).'">Test</a>',
+                $key === 'soon' => '<a class="btn sm sec" href="'.e($open).'">View</a>',
+                $r->live_url && preg_match('#^https?://#i', $r->live_url) => '<a class="btn sm sec" href="'.e($r->live_url).'" target="_blank" rel="noopener noreferrer">Open</a>',
+                default => '',
+            };
+
+            return '<div class="ov-row cd-row"><div class="ov-m"><a href="'.e($open).'"><b>'.e($r->title).'</b></a><span class="xs muted">'.($many ? e($r->campaign->name).' · ' : '').e($r->brand?->label()).' · '.e($when($r)).'</span></div>'.$btn.'</div>';
+        };
+    @endphp
+    <div class="ov-hi"><div><div class="ov-date">{{ today()->format('l, j F Y') }}</div>
+        <h2>{{ $hello }}, {{ $first }}</h2><div class="small muted">{{ $client?->name }} · {{ $waiting }} {{ $waiting === 1 ? 'item needs' : 'items need' }} your input</div></div></div>
+
+    <div class="ov-tiles">
+        @foreach ($this->boxes as [$key, $title, $icon, $chip, $rows, $empty])
+            <a class="card ov-tile" href="#cd-{{ $key }}"><span class="ov-ic t-{{ $tone[$key] }}"><x-ic :name="$icon" /></span><div><b>{{ $rows->count() }}</b><span class="small muted">{{ \Illuminate\Support\Str::after($title, '· ') }}</span></div></a>
+        @endforeach
+    </div>
+
+    <div class="ov-grid">
+        @foreach ([['main', ['input']], ['side', ['test', 'soon', 'live']]] as [$col, $keys])
+            <div class="ov-{{ $col }}">
+                @foreach ($keys as $key)
+                    @php [$k, $title, $icon, $chip, $rows, $empty] = $boxes[$key]; @endphp
+                    <section class="card pad ov-card" id="cd-{{ $key }}" wire:key="cd-{{ $key }}" aria-labelledby="cd-h-{{ $key }}">
+                        <div class="sh"><div><h3 id="cd-h-{{ $key }}">{{ $title }} @if ($rows->count())<span class="cnt {{ $key === 'input' ? 'bad' : '' }}">{{ $rows->count() }}</span>@endif</h3><div class="small muted">{{ $desc[$key] }}</div></div></div>
+                        @forelse (($key === 'input' && $many) ? $rows->groupBy(fn ($r) => $r->campaign->name) : collect(['' => $rows]) as $camp => $group)
+                            @if ($camp !== '')<div class="cd-g">{{ $camp }}</div>@endif
+                            @foreach ($group as $r)<div wire:key="cd-{{ $key }}-{{ $r->id }}">{!! $row($key, $r) !!}</div>@endforeach
+                        @empty
+                        @endforelse
+                        @if ($rows->isEmpty())<div class="ov-empty">{{ $empty }}</div>@endif
+                    </section>
+                @endforeach
+            </div>
         @endforeach
     </div>
 </div>

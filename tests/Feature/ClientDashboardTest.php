@@ -45,7 +45,7 @@ class ClientDashboardTest extends TestCase
         $this->assertSame(['Attendance Map (Old)'], $b['live']);
         $this->assertNotContains('H5 Chest Open (CS:GO)', array_merge(...array_values($b)));   // On hold: in no box
 
-        $this->get('/portal')->assertOk()->assertSee('Hello <b>Minh Anh</b>', false)->assertSee('Needs your input')
+        $this->get('/portal')->assertOk()->assertSee('Minh')->assertSee('Needs your input')
             ->assertSee('https://neko89.example/events/attendance')                       // Live → Open the live site
             ->assertDontSee('Festive Fortune Race')->assertDontSee("SANTA'S GIFT GIVEAWAY", false)   // other clients' brands
             ->assertDontSee('Christmas Event');                                            // one campaign only: no campaign name on the rows

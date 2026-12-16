@@ -3711,3 +3711,12 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .cd-t span{font-size:11px}
 .cd-item .btn{height:26px;padding:0 10px;font-size:12px}
 .cd-box>p.small{font-size:12px}
+
+/* Client Dashboard: the same layout as the staff Overview (greeting, count tiles, main + side cards) (owner 2026-12-16) */
+.cd-row{grid-template-columns:minmax(0,1fr) auto;cursor:default}
+.cd-row .ov-m a{color:inherit}
+.cd-row .ov-m a:hover b{color:var(--blue-t)}
+.cd-row .ov-m b{font-size:13px;font-weight:600}
+.cd-g{font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:10px 0 2px}
+.cd-g:first-of-type{margin-top:2px}
+.ov-tile{scroll-behavior:smooth}
