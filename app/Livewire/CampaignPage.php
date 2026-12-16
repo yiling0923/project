@@ -1328,12 +1328,31 @@ class CampaignPage extends Component
             'submit' => \App\Support\FeatureTaskFlow::canSubmit($t, $this->me),
             'flag' => \App\Support\FeatureTaskFlow::canFlag($t, $this->me, $this->canManage()),
             'ext' => \App\Support\FeatureTaskFlow::canAskExtension($t, $this->me),
+            'comments' => \App\Support\FeatureTaskFlow::canComment($t, $this->me, $this->canManage()),
             default => false,
         };
         if ($ok) {
             $this->f = ['fid' => $t->campaign_feature_id, 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all', 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'rid' => $id, 'rmode' => $mode, 'reason' => '', 'links' => '', 'cat' => '', 'days' => '', 'extreason' => config('pms.ext_reasons')[0], 'details' => ''];
             $this->err = null;
         }
+    }
+
+    /** Post the comment typed in the open task's Comments box (the box stays open). */
+    public function postFeatureComment(): void
+    {
+        $t = $this->featureTaskFor((int) ($this->f['rid'] ?? 0));
+        if (! $t || ($this->f['rmode'] ?? '') !== 'comments') {
+            return;
+        }
+        $r = \App\Support\FeatureTaskFlow::comment($t, $this->me, (string) ($this->f['reason'] ?? ''), $this->canManage());
+        if ($r !== true) {
+            $this->err = $r;
+
+            return;
+        }
+        $this->err = null;
+        $this->f['reason'] = '';
+        $this->dispatch('toast', message: 'Comment posted · the team is told', icon: 'message-square');
     }
 
     public function cancelFeatureReason(): void

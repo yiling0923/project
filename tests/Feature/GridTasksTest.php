@@ -36,4 +36,28 @@ class GridTasksTest extends TestCase
         $this->assertDatabaseHas('user_notifications', ['user_id' => $lead, 'link_type' => 'campaign', 'link_id' => $c->id]);
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $doer, 'title' => \App\Models\User::findOrFail($doer)->name.' started a task: Start me zz']);
     }
+
+    public function test_everyone_on_a_task_can_comment_and_the_others_are_told(): void
+    {
+        $this->seed(PmsDemoSeeder::class);
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->get()->first();
+        $lead = $c->members->whereIn('role', ['pm', 'pic'])->first()->user_id;
+        $doer = $c->members->first(fn ($m) => $m->user_id !== $lead)->user_id;
+        $t = $r->feature->tasks()->create(['rollout_id' => $r->id, 'name' => 'Talk about me zz', 'description' => 'x', 'due_date' => '2027-01-05', 'assignee_id' => $doer, 'created_by' => $lead]);
+        $me = \App\Models\User::findOrFail($doer);
+        $this->assertTrue(\App\Support\FeatureTaskFlow::comment($t->fresh(), $me, 'Logo file is in the shared folder'));
+        $this->assertDatabaseHas('feature_task_updates', ['feature_task_id' => $t->id, 'kind' => 'comment', 'user_id' => $doer, 'note' => 'Logo file is in the shared folder']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $lead, 'title' => $me->name.' commented on a task: Talk about me zz']);
+        $this->assertSame('Write your comment first.', \App\Support\FeatureTaskFlow::comment($t->fresh(), $me, ' '));
+        $client = \App\Models\User::whereHas('clientContact')->firstOrFail();
+        $this->assertFalse(\App\Support\FeatureTaskFlow::canComment($t->fresh(), $client));
+        // the box in the task pop-up on the Tasks page
+        Livewire::actingAs($me)->test(\App\Livewire\TaskList::class)->call('openFeatureModal', $t->id, 'view')->set('fs.comment', 'Second note')->call('postFeatureComment')
+            ->assertSee('Logo file is in the shared folder')->assertSee('Second note');
+        // the box under the task in the brand task pop-up
+        Livewire::actingAs(\App\Models\User::findOrFail($lead))->test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])
+            ->call('openFeatureTasks', $r->campaign_feature_id, $r->id)->call('askFeatureReason', $t->id, 'comments')->assertSee('Add a comment')->assertSee('Second note')
+            ->set('f.reason', 'Thanks, checked')->call('postFeatureComment')->assertSee('Thanks, checked');
+    }
 }

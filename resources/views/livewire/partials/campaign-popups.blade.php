@@ -52,6 +52,7 @@
                     @if ($dex)<x-ib icon="calendar-check" tip="Approve the extra time" tone="ok" wire:click="decideFeatureExtension({{ $t->id }}, true)" /><x-ib icon="calendar-x" tip="Reject the extra time" wire:click="decideFeatureExtension({{ $t->id }}, false)" />@endif
                     @if ($flg)<x-ib icon="flag" tip="Flag" wire:click="askFeatureReason({{ $t->id }}, 'flag')" />@endif @if ($clr)<x-ib icon="flag-off" tip="Problem solved" tone="ok" wire:click="clearFeatureFlag({{ $t->id }})" />@endif
                     @if ($reo)<x-ib icon="rotate-ccw" tip="Reopen the task" wire:click="askFeatureReason({{ $t->id }}, 'reopen')" />@endif
+                    @if (\App\Support\FeatureTaskFlow::canComment($t, $me, $this->canManage()))@php $ncm = $t->updates->where('kind', 'comment')->count(); @endphp<span class="ftk-cb"><x-ib icon="message-square" :tip="$ncm ? 'Comments ('.$ncm.')' : 'Comments'" wire:click="askFeatureReason({{ $t->id }}, 'comments')" />@if ($ncm)<i>{{ $ncm }}</i>@endif</span>@endif
                     @if ($mgT && ! $t->isDone() && $one !== 'edit')<x-ib icon="pencil" tip="Edit task" wire:click="editFeatureTask({{ $t->id }})" />@endif
                     @if ($mgT && $one !== 'edit')<x-ib icon="trash-2" tip="Remove" wire:click="deleteFeatureTask({{ $t->id }})" />@endif
                     </span>
@@ -59,7 +60,16 @@
                 @if (($f['rid'] ?? 0) === $t->id)
                     @php $rm = $f['rmode'] ?? ''; @endphp
                     <div class="ftk-rs" wire:key="ftr-{{ $t->id }}">
-                        @if ($rm === 'ext')
+                        @if ($rm === 'comments')
+                            @php $cms = $t->updates->where('kind', 'comment')->sortBy('id'); @endphp
+                            <div class="ftk-cm">
+                                @forelse ($cms as $cm)<div class="ftk-cmi" wire:key="cm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
+                                @empty<p class="small muted">No comments yet.</p>@endforelse
+                            </div>
+                            <label for="ft-cm">Add a comment</label>
+                            <textarea class="input grow" id="ft-cm" rows="2" maxlength="1000" placeholder="Write a comment. Everyone on the task is told." wire:model="f.reason"></textarea>
+                            <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Close</button><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post comment</button></div>
+                        @elseif ($rm === 'ext')
                             <div class="ftk-x"><div><label for="ft-xd">Extra days {!! $req !!}</label><input class="input" id="ft-xd" type="number" min="1" max="30" placeholder="1 to 30" wire:model="f.days"></div>
                                 <div><label for="ft-xr">Reason {!! $req !!}</label><select class="input" id="ft-xr" wire:model="f.extreason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div></div>
                             <label for="ft-xt" style="margin-top:8px">Details {!! $req !!}</label><textarea class="input" id="ft-xt" rows="2" maxlength="1000" placeholder="Please explain the reason for the delay and what you need." wire:model="f.details"></textarea>
@@ -68,7 +78,7 @@
                         <textarea class="input" id="ft-r" rows="2" maxlength="1000" placeholder="{{ $rm === 'submit' ? 'e.g. Artwork finished, files in the shared folder' : 'Tell '.($t->assignee?->name ?? 'them').' why (5 to 1000 characters)' }}" wire:model="f.reason"></textarea>
                         @if ($rm === 'submit')<label for="ft-l" style="margin-top:8px">Links (optional)</label><textarea class="input" id="ft-l" rows="2" placeholder="One link per line, e.g. https://www.figma.com/file/..." wire:model="f.links"></textarea>@endif
                         @endif
-                        <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review', 'flag' => 'Flag it', 'ext' => 'Send request'][$rm] ?? 'Return' }}</button></div></div>
+                        @if ($rm !== 'comments')<div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Cancel</button><button type="button" class="btn sm" wire:click="confirmFeatureReason">{{ ['reopen' => 'Reopen', 'submit' => 'Submit for review', 'flag' => 'Flag it', 'ext' => 'Send request'][$rm] ?? 'Return' }}</button></div>@endif</div>
                 @endif
             @empty<p class="small muted">No tasks yet for this feature.</p>@endforelse</div>@endif
             @if ($mgT)

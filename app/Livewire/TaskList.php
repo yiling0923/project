@@ -290,9 +290,27 @@ class TaskList extends Component
         if ($ok && ($mode === 'view' || $t->feature->campaign->isLive())) {
             $this->fsid = $id;
             $this->fmode = $mode;
-            $this->fs = ['note' => '', 'links' => '', 'pct' => (string) $t->progress, 'cat' => '', 'days' => '', 'reason' => config('pms.ext_reasons')[0], 'details' => ''];
+            $this->fs = ['note' => '', 'links' => '', 'pct' => (string) $t->progress, 'cat' => '', 'days' => '', 'reason' => config('pms.ext_reasons')[0], 'details' => '', 'comment' => ''];
             $this->fserr = '';
         }
+    }
+
+    /** A comment on the feature task that is open in the View pop-up. */
+    public function postFeatureComment(): void
+    {
+        $t = FeatureTask::with('feature.campaign.members')->find((int) $this->fsid);
+        if (! $t || $this->fmode !== 'view') {
+            return;
+        }
+        $r = FeatureTaskFlow::comment($t, $this->me, (string) ($this->fs['comment'] ?? ''));
+        if ($r !== true) {
+            $this->fserr = $r;
+
+            return;
+        }
+        $this->fserr = '';
+        $this->fs['comment'] = '';
+        $this->dispatch('toast', message: 'Comment posted · the team is told', icon: 'message-square');
     }
 
     public function openFeatureSubmit(int $id): void

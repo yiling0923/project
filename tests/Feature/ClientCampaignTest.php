@@ -109,6 +109,6 @@ class ClientCampaignTest extends TestCase
     {
         $this->actingAs($this->user('orchid.minhanh'));
         $this->get('/portal/work')->assertSee(route('client.campaign', $this->xmas), false);
-        $this->get('/portal')->assertSee('/portal/campaigns/', false)->assertSee('/grid/', false)->assertDontSee('?tab=', false);
+        $this->get('/portal')->assertSee('/portal/campaigns/', false)->assertSee('/grid/', false)->assertSee(route('client.work', ['tab' => 'attention']), false);   // the cards open the Campaigns list
     }
 }

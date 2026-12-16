@@ -3,7 +3,7 @@
                 $fd = $ft->due_date ? (int) today()->diffInDays($ft->due_date, false) : null;
                 $flate = ! $fdone && $fd !== null && $fd < 0;
                 $fnote = $fdone || $fd === null ? '' : ucfirst($fd < 0 ? (-$fd).' '.($fd === -1 ? 'day' : 'days').' late' : ($fd === 0 ? 'due today' : ($fd === 1 ? 'due tomorrow' : "in {$fd} days")));
-                $flast = $ft->updates->first(); $fpr = (int) $ft->progress;
+                $flast = $ft->updates->where('kind', '!=', 'comment')->first(); $fpr = (int) $ft->progress;
             @endphp
             <tr wire:key="ft-{{ $ft->id }}" class="mrow ftrow {{ $fdone ? 'is-done' : '' }} {{ $ft->isFlagged() ? 'flagged' : '' }}">
                 <td class="cbcol"><input type="checkbox" class="cb" @if (! $fcan) aria-disabled="true" onclick="return false" style="cursor:default" @else wire:click.prevent="openFeatureSubmit({{ $ft->id }})" data-tip="Submit for review" @endif aria-label="Submit for review: {{ $ft->name }}"></td>

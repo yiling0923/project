@@ -28,6 +28,38 @@ class FeatureTaskFlow
         return $ok && ($manager || $u->id !== $t->assignee_id);
     }
 
+    /** Everyone on the task may comment: the person doing it, whoever gave it, the campaign team and managers. Clients never see it. */
+    public static function canComment(FeatureTask $t, User $u, bool $manager = false): bool
+    {
+        if ($u->isClient()) {
+            return false;
+        }
+        $t->loadMissing('feature.campaign.members');
+
+        return $manager || $u->id === $t->assignee_id || $u->id === $t->created_by || $t->feature->campaign->members->contains('user_id', $u->id);
+    }
+
+    /** Add a comment to the task (any time, also after it is Done). Returns an error text, or true. */
+    public static function comment(FeatureTask $t, User $u, string $text, bool $manager = false): bool|string
+    {
+        $text = trim($text);
+        if (! self::canComment($t, $u, $manager)) {
+            return 'You cannot comment on this task.';
+        }
+        if (mb_strlen($text) < 2) {
+            return 'Write your comment first.';
+        }
+        if (mb_strlen($text) > 1000) {
+            return 'Use at most 1000 characters for a comment.';
+        }
+        self::note($t, $u, 'comment', $text);
+        self::log($t, $u, 'Feature task comment', mb_strimwidth($text, 0, 120, '…'));
+        [$c, $sub] = self::where($t);
+        Notify::send(array_values(array_unique(array_filter([...self::audience($t), $t->assignee_id]))), 'info', $u->name.' commented on a task: '.$t->name, mb_strimwidth($text, 0, 140, '…').' · '.$sub, 'campaign', $c->id, $u);
+
+        return true;
+    }
+
     public static function canStart(FeatureTask $t, User $u): bool
     {
         return $t->assignee_id === $u->id && in_array($t->st(), [TaskStatus::NotStarted, TaskStatus::Rework], true);

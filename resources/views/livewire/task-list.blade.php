@@ -193,7 +193,7 @@
                 'ext' => ['Request extension', $sft->name.' · now due '.$sft->due_date?->format('d/m/y'), 'calendar-plus', ''], 'flag' => ['Flag', $sft->name, 'flag', 'bad'], 'unflag' => ['Problem solved?', null, 'flag-off', '']][$fmode];
             $revNames = \App\Models\User::whereIn('id', \App\Support\FeatureTaskFlow::reviewers($sft))->pluck('name')->implode(', ') ?: 'The campaign team';
             $revIs = count(\App\Support\FeatureTaskFlow::reviewers($sft)) === 1 ? 'is' : 'are';
-            $kinds = ['update' => 'Update', 'start' => 'Started', 'submit' => 'Submitted for review', 'accept' => 'Accepted', 'return' => 'Returned for rework', 'reopen' => 'Reopened', 'flag' => 'Flagged', 'unflag' => 'Problem solved', 'ext' => 'Extension asked', 'ext-yes' => 'Extension approved', 'ext-no' => 'Extension rejected'];
+            $kinds = ['comment' => 'Commented', 'update' => 'Update', 'start' => 'Started', 'submit' => 'Submitted for review', 'accept' => 'Accepted', 'return' => 'Returned for rework', 'reopen' => 'Reopened', 'flag' => 'Flagged', 'unflag' => 'Problem solved', 'ext' => 'Extension asked', 'ext-yes' => 'Extension approved', 'ext-no' => 'Extension rejected'];
         @endphp
         <div class="overlay" id="overlay" wire:key="ov-fmodal-{{ $fmode }}" x-data x-on:mousedown.self="$wire.closeFeatureModal()" x-on:keydown.escape.window="$wire.closeFeatureModal()">
             <form class="modal {{ in_array($fmode, ['unflag'], true) ? '' : 'wide' }}" role="dialog" aria-modal="true" aria-labelledby="fs-title" wire:submit="saveFeatureModal" novalidate>
@@ -234,6 +234,14 @@
                                 @if ($vprog->count())
                                     <ol>@foreach ($vprog as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user?->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
                                 @else<div class="small muted">No updates yet.</div>@endif
+                            </div>
+                            @php $vcm = $sft->updates->where('kind', 'comment')->sortBy('id'); @endphp
+                            <div class="tv-l tv-cm"><span class="k">Comments ({{ $vcm->count() }})</span>
+                                @forelse ($vcm as $cm)<div class="ftk-cmi" wire:key="vcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
+                                @empty<div class="small muted">No comments yet.</div>@endforelse
+                                <textarea class="input grow" rows="2" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment. Everyone on the task is told." wire:model="fs.comment"></textarea>
+                                @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
+                                <div><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post comment</button></div>
                             </div>
                             @if ($sft->updates->count())
                                 <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $sft->updates->count()) }})</span><x-ic name="chevron-down" /></button>

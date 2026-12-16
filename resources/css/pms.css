@@ -3734,3 +3734,11 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 
 /* Client Dashboard: the two columns share the width equally, so the main box is not too wide (2026-12-16) */
 @media(min-width:1101px){.ov-grid.cd-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+
+/* Task comments: a small list under the task (2026-12-16) */
+.ftk-cm{display:flex;flex-direction:column;gap:8px;margin-bottom:8px;max-height:220px;overflow:auto}
+.ftk-cmi{display:flex;gap:8px;align-items:flex-start}
+.ftk-cmi>div{min-width:0;flex:1}.ftk-cmi .small{overflow-wrap:anywhere}
+.ftk-cb{position:relative;display:inline-flex}
+.ftk-cb>i{position:absolute;top:-4px;right:-4px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#2f7de1;color:#fff;font-size:9px;font-weight:600;line-height:14px;font-style:normal;text-align:center;pointer-events:none}
+.tv-cm{display:flex;flex-direction:column;gap:8px}.tv-cm .btn{align-self:flex-start}

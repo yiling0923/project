@@ -1090,3 +1090,8 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Dashboard Columns Narrower
 - Client portal › Dashboard: the main box (Needs Your Input) and the side boxes now share the width equally, so rows and their buttons are not stretched across the screen. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Comments On Campaign Tasks
+- Campaign tasks now have a Comments box. Anyone on the task can write: the person doing it, whoever gave it, the campaign team (PM, PIC, Designer) and managers. Clients never see it. Comments are allowed at any stage, also after the task is Done.
+- Where: the speech-bubble icon on each task in the brand task pop-up (with a count), and a Comments section in the View Task pop-up on the Tasks page. Each comment shows the name, the time and the text (up to 1000 characters).
+- Everyone related is told (the person doing it, the creator, PM / PIC and Designers), except the writer. It is also written in the campaign activity. Comments are kept in the task history (no new table, no migration); the "no update yet" line ignores them. Needs `npm run build`.
