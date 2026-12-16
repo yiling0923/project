@@ -62,13 +62,13 @@
                     <div class="ftk-rs" wire:key="ftr-{{ $t->id }}">
                         @if ($rm === 'comments')
                             @php $cms = $t->updates->where('kind', 'comment')->sortBy('id'); @endphp
-                            <div class="ftk-cm">
-                                @forelse ($cms as $cm)<div class="ftk-cmi" wire:key="cm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
-                                @empty<p class="small muted">No comments yet.</p>@endforelse
+                            <div class="tv-cp ftk-cp">
+                                @forelse ($cms as $cm)<div class="tv-cmi" wire:key="cm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
+                                @empty<div class="small muted tv-none">No comments yet.</div>@endforelse
+                                <div class="tv-cmp"><textarea rows="1" maxlength="1000" id="ft-cm" aria-label="Add a comment" placeholder="Write a comment…" wire:model="f.reason" x-data x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 140) + 'px'" x-init="$watch('$wire.f.reason', v => { if (!v) $el.style.height = '' })"></textarea><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post</button></div>
+                                @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+                                <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Close</button></div>
                             </div>
-                            <label for="ft-cm">Add a comment</label>
-                            <textarea class="input grow" id="ft-cm" rows="2" maxlength="1000" placeholder="Write a comment. Everyone on the task is told." wire:model="f.reason"></textarea>
-                            <div class="ftk-rb"><button type="button" class="btn sm sec" wire:click="cancelFeatureReason">Close</button><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post comment</button></div>
                         @elseif ($rm === 'ext')
                             <div class="ftk-x"><div><label for="ft-xd">Extra days {!! $req !!}</label><input class="input" id="ft-xd" type="number" min="1" max="30" placeholder="1 to 30" wire:model="f.days"></div>
                                 <div><label for="ft-xr">Reason {!! $req !!}</label><select class="input" id="ft-xr" wire:model="f.extreason">@foreach (config('pms.ext_reasons') as $r)<option>{{ $r }}</option>@endforeach</select></div></div>

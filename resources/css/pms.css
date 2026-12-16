@@ -3772,3 +3772,8 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .tv-cmp textarea{flex:1;border:0;background:transparent;outline:0;resize:none;font:inherit;font-size:13px;line-height:1.4;padding:6px 0;min-height:30px;max-height:140px;color:inherit}
 .tv-cmp .btn{flex:none}
 .tv-cp .err{margin-top:6px}
+/* Tasks pop-up comments: same style as the View Task tab */
+.ftk .ftk-rs:has(.ftk-cp){padding:4px 10px 8px}
+.ftk .ftk-cp .tv-cmi:first-child{padding-top:2px}
+.ftk .ftk-cp .tv-cmp{margin-top:6px}
+.ftk .ftk-cp .ftk-rb{margin-top:6px}

@@ -1139,3 +1139,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — View Task: Comments And History Tabs
 - View Task pop-up (project tasks and campaign tasks): Comments and History are now one block with two tabs (before: a Comments section, then a closed History drop-down). Comments are a plain list with a thin line between them; the box under it is one line (it grows as you type) with a small blue "Post" button inside. The campaign task History no longer repeats the comments. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Tasks Pop-up Comments: Same Style
+- Brand task › Tasks pop-up: the Comments panel under a task now looks like the View Task tab: plain list with avatars, a one-line box that grows, and a small blue "Post" button inside it; "Close" below. Needs `npm run build`. No migration.
