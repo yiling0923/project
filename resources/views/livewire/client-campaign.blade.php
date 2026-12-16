@@ -89,7 +89,6 @@
                         <div class="stt"><small>{{ ['done' => 'Done', 'now' => 'In progress', 'next' => 'Next'][$st] }}</small><b>{{ $s }}</b><span>{{ $n }} brand {{ $n === 1 ? 'task' : 'tasks' }}</span></div></div>
                 @endforeach
             </div>
-            <div class="segbar">@foreach (Rollout::STAGES as $s)@php $n = $all->where('stage', $s)->count(); @endphp @if ($n)<i style="flex:{{ $n }};background:{{ RR::COLOR[$s] }}" data-tip="{{ $s }}: {{ $n }}"></i>@endif @endforeach</div>
             <div class="xs muted st-how"><x-ic name="info" />Your part is complete when every brand task is Live.@if ($hold) {{ $hold }} on hold.@endif</div>
         </section>
 
@@ -97,7 +96,7 @@
             $soonAll = $act->filter(fn ($r) => $r->stage !== 'Live' && $r->publish_at)->sortBy(fn ($r) => $r->publish_at->timestamp)->values();
             $soon = $soonAll->take(5); $soonMore = $soonAll->count() - $soon->count();
         @endphp
-        <section class="card pad">
+        <section class="card pad cd-soon">
             <div class="sh"><div><h3>Going live soon</h3><div class="small muted">The next brand tasks to publish.</div></div></div>
             @forelse ($soon as $r)
                 @php $d = (int) today()->diffInDays($r->publish_at->copy()->startOfDay(), false); @endphp
