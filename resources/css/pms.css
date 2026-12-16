@@ -3581,3 +3581,10 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .drawer.dr-pop>.modal-h{padding:12px 20px 8px}
 .dr-pop .dr-body{padding-top:8px;gap:8px}
 .dr-pop .dr-top{margin:0}
+
+/* Brand tasks grid: tighter rows (user 2026-12-16) */
+.cgrid td{padding:4px 6px}
+.cgrid thead th{padding:6px 10px}
+.cg-desk .cgrid th.feat{padding:6px 8px 6px 12px}
+.cg-desk .cgrid th.corner{padding-top:6px;padding-bottom:6px}
+.cell-tl{margin-top:4px;padding-top:4px;gap:2px}

@@ -998,3 +998,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Then 3px less (user): the gap is 9px on Brand tasks and History, kept the same on both.
 - Then 5px less (user): the gap is 4px on Brand tasks and History.
 - Then 3px less (user): the gap is 1px on Brand tasks and History.
+
+## 2026-12-16 — Brand Tasks Grid Row Spacing
+- Brand tasks grid: smaller padding around the cells, the header row and the feature column, and a tighter task list inside each cell. CSS only, no migration.
