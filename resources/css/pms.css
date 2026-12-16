@@ -3495,3 +3495,5 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .modal .fgrid>div>label{margin-bottom:3px}
 /* Task rows in the Task pop-up: less space before the name (owner 2026-12-16) */
 .ftk .ftk-r{padding-left:6px}
+/* Edit Task summary strip: its own rule beat the status tint, so no colour showed; now the tint and the status edge show (owner 2026-12-16) */
+.ftk.one .ftk-r{background:var(--tb,#e3edfb);border:1px solid #c6d6ee;border-left:3px solid var(--tn,#2f7de1);padding-left:8px}

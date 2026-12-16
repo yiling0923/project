@@ -944,3 +944,6 @@ Owner (Requirements pop-up): too much space between a text box and the next labe
 
 ## 2026-12-16 — Task pop-up: less space before the task name
 Owner: the summary strip at the top of Edit Task had space in front of the name. The row's left padding is 6px now (was 10px, plus the 3px coloured edge). CSS only, no migration.
+
+## 2026-12-16 — Edit Task summary strip shows its status colour
+Owner could not see the background colour of the strip at the top of Edit Task. Cause: a more specific rule (`.ftk.one .ftk-r`, pale #f4f8fe) overrode the status tint I had strengthened. The strip now uses the status tint (In Progress = #dce9ff) with a 3px edge in the status colour. CSS only, no migration.
