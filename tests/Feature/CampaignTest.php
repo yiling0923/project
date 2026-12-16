@@ -174,6 +174,21 @@ class CampaignTest extends TestCase
         $this->assertSame('active', $c->fresh()->status);
     }
 
+    public function test_a_feature_task_can_carry_an_optional_api_or_staging_link(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->with('brand')->get()->first();
+        $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $r->campaign_feature_id, $r->id);
+        $who = (string) $p->instance()->featureTaskPeople()->first()->id;
+        $p->set('f.name', 'Wire the API')->set('f.desc', 'Hook up')->set('f.who', $who)->set('f.d', '2027-01-05')
+            ->set('f.link', 'not a link')->call('addFeatureTask')->assertSet('err', 'Check the API / staging link: it must start with http:// or https://.')
+            ->set('f.link', 'https://staging.example.com/api')->call('addFeatureTask')->assertSet('err', null);
+        $this->assertSame('https://staging.example.com/api', \App\Models\FeatureTask::where('name', 'Wire the API')->value('ref_link'));
+        $p->set('f.name', 'No link task')->set('f.desc', 'x')->set('f.who', $who)->set('f.d', '2027-01-05')->set('f.link', '')->call('addFeatureTask')->assertSet('err', null);
+        $this->assertNull(\App\Models\FeatureTask::where('name', 'No link task')->value('ref_link'));
+    }
+
     public function test_tasks_belong_to_a_brand_box_or_to_every_brand(): void
     {
         $this->actingAs($this->user('joe.ho'));

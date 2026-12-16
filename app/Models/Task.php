@@ -19,7 +19,7 @@ class Task extends Model
         'project_id', 'milestone_id', 'assignee_id', 'reviewer_id', 'name', 'description', 'status', 'priority', 'progress',
         'due_date', 'created_on', 'started_on', 'started_at', 'submitted_at', 'done_on', 'accepted_by', 'accepted_on',
         'rework_count', 'recorded_minutes', 'previous_status', 'blocked_category', 'blocked_note', 'blocked_since',
-        'blocked_by', 'unblock_requested_at', 'group_key', 'from_template',
+        'blocked_by', 'unblock_requested_at', 'group_key', 'from_template', 'ref_link',
     ];
 
     protected function casts(): array

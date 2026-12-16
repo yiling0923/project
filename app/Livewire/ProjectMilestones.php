@@ -431,7 +431,7 @@ class ProjectMilestones extends Component
         $this->mid = $m->id;
         $this->modal = 'task';
         $this->err = null;
-        $this->f = ['name' => '', 'desc' => '', 'who' => [], 'due' => $m->due_date->toDateString(), 'pri' => $p->priority ?: 'normal'];
+        $this->f = ['name' => '', 'desc' => '', 'who' => [], 'due' => $m->due_date->toDateString(), 'pri' => $p->priority ?: 'normal', 'link' => ''];
     }
 
     public function saveTask(): void
@@ -451,7 +451,9 @@ class ProjectMilestones extends Component
         $due = (string) ($this->f['due'] ?? '');
         $pri = (string) ($this->f['pri'] ?? '');
         $desc = trim((string) ($this->f['desc'] ?? ''));
+        $link = trim((string) ($this->f['link'] ?? ''));
         $this->err = match (true) {
+            $link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link)) => 'Check the API / staging link: it must start with http:// or https://.',
             $name === '' => 'Fill in "Task name".',
             mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
             mb_strlen($desc) > 2000 => 'Use at most 2000 characters for the description.',
@@ -468,7 +470,7 @@ class ProjectMilestones extends Component
         }
         $group = count($who) > 1 ? 'g'.Str::lower(Str::random(12)) : null;
         $tasks = DB::transaction(fn () => collect($who)->map(fn ($id) => Task::create([
-            'project_id' => $p->id, 'milestone_id' => $m->id, 'assignee_id' => $id, 'reviewer_id' => $revOf($id), 'name' => $name, 'description' => $desc !== '' ? $desc : null,
+            'project_id' => $p->id, 'milestone_id' => $m->id, 'assignee_id' => $id, 'reviewer_id' => $revOf($id), 'name' => $name, 'description' => $desc !== '' ? $desc : null, 'ref_link' => $link !== '' ? $link : null,
             'status' => TaskStatus::NotStarted, 'priority' => $pri, 'progress' => 0, 'due_date' => $due, 'created_on' => today(), 'group_key' => $group,
         ])));
         $names = User::whereIn('id', $who)->pluck('name')->implode(', ');

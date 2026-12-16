@@ -520,7 +520,7 @@ class TaskList extends Component
         }
         $this->f = match ($modal) {
             'edit' => ['name' => $t->name, 'desc' => (string) $t->description, 'mid' => (string) $t->milestone_id, 'who' => (string) $t->assignee_id, 'due' => $t->due_date->toDateString(),
-                'pri' => $t->priority->value, 'reason' => ''],
+                'pri' => $t->priority->value, 'link' => (string) $t->ref_link, 'reason' => ''],
             'update' => ['pct' => $t->prog(), 'note' => '', 'send' => true],
             'submit' => ['note' => '', 'links' => ''],
             'return' => ['cat' => '', 'reason' => ''],
@@ -947,8 +947,15 @@ class TaskList extends Component
         if (mb_strlen($desc) > 2000) {
             return 'Use at most 2000 characters for the description.';
         }
+        $link = trim((string) ($this->f['link'] ?? ''));
+        if ($link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link))) {
+            return 'Check the API / staging link: it must start with http:// or https://.';
+        }
 
         $ch = [];
+        if ($link !== (string) $t->ref_link) {
+            $ch[] = 'API / staging link changed';
+        }
         if ($desc !== (string) $t->description) {
             $ch[] = 'description updated';
         }
@@ -974,8 +981,8 @@ class TaskList extends Component
             return 'Nothing was changed.';
         }
         $old = [$t->assignee_id, $t->reviewer_id];
-        DB::transaction(function () use ($t, $name, $desc, $m2, $due, $pri, $rev, $who, $ch, $p) {
-            $t->update(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'milestone_id' => $m2->id, 'due_date' => $due, 'priority' => $pri, 'reviewer_id' => $rev->id,
+        DB::transaction(function () use ($t, $name, $desc, $link, $m2, $due, $pri, $rev, $who, $ch, $p) {
+            $t->update(['name' => $name, 'description' => $desc !== '' ? $desc : null, 'ref_link' => $link !== '' ? $link : null, 'milestone_id' => $m2->id, 'due_date' => $due, 'priority' => $pri, 'reviewer_id' => $rev->id,
                 'assignee_id' => $who->id, 'from_template' => false]);
             ActivityLog::create(['project_id' => $p->id, 'task_id' => $t->id, 'user_id' => $this->me->id, 'action' => 'Task edited',
                 'detail' => "{$name} · ".implode(' · ', $ch), 'reason' => trim($this->f['reason']) ?: null]);

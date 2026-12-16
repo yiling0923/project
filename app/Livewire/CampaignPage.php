@@ -1160,7 +1160,9 @@ class CampaignPage extends Component
         $desc = trim((string) ($this->f['desc'] ?? ''));
         $who = (int) ($this->f['who'] ?? 0);
         $d = (string) ($this->f['d'] ?? '');
+        $link = trim((string) ($this->f['link'] ?? ''));
         $this->err = match (true) {
+            $link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link)) => 'Check the API / staging link: it must start with http:// or https://.',
             $name === '' => 'Fill in "Task name".',
             mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
             $desc === '' => 'Fill in "Description".',
@@ -1180,11 +1182,11 @@ class CampaignPage extends Component
             return;
         }
         $rid = ($this->f['scope'] ?? 'all') === 'brand' && ! empty($this->f['bid']) && $this->campaign->rollouts->where('campaign_feature_id', $fe->id)->contains('id', (int) $this->f['bid']) ? (int) $this->f['bid'] : null;
-        $made = $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'created_by' => $this->me->id]);
+        $made = $fe->tasks()->create(['rollout_id' => $rid, 'name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'ref_link' => $link !== '' ? $link : null, 'created_by' => $this->me->id]);
         $this->joinBrandTeam($made);
         WorkLog::record($this->campaign, $this->me, 'Feature task added', "{$fe->name}".($rid ? ' · '.$this->campaign->rollouts->firstWhere('id', $rid)?->brand?->label() : ' · all brands')." · {$name}");
         Notify::send($who, 'act', "{$this->me->name} gave you a task: {$name}", "{$this->campaign->name} · {$fe->name}", 'campaign', $this->campaign->id, $this->me);   // shows in My Tasks too (owner 2026-12-10)
-        $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = '';
+        $this->f['name'] = $this->f['desc'] = $this->f['who'] = $this->f['d'] = $this->f['link'] = '';
         $this->err = null;
         if (($this->f['mode'] ?? '') === 'add') {   // opened with "Add task": one task, then back to the brand box
             $this->closeModal();
@@ -1212,7 +1214,7 @@ class CampaignPage extends Component
         if (! $t || $t->isDone() || ! $this->canManage() || ! $this->campaign->isLive()) {
             return;
         }
-        $this->f = ['fid' => $t->campaign_feature_id, 'eid' => $t->id, 'name' => $t->name, 'desc' => (string) $t->description, 'who' => (string) $t->assignee_id, 'd' => $t->due_date?->toDateString() ?? '', 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
+        $this->f = ['fid' => $t->campaign_feature_id, 'eid' => $t->id, 'name' => $t->name, 'desc' => (string) $t->description, 'who' => (string) $t->assignee_id, 'd' => $t->due_date?->toDateString() ?? '', 'link' => (string) $t->ref_link, 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
         $this->err = null;
     }
 
@@ -1223,7 +1225,7 @@ class CampaignPage extends Component
 
             return;
         }
-        $this->f = ['fid' => $this->f['fid'] ?? 0, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
+        $this->f = ['fid' => $this->f['fid'] ?? 0, 'name' => '', 'desc' => '', 'who' => '', 'd' => '', 'link' => '', 'mode' => $this->f['mode'] ?? '', 'bid' => $this->f['bid'] ?? '', 'scope' => $this->f['scope'] ?? 'all'];
         $this->err = null;
     }
 
@@ -1247,6 +1249,10 @@ class CampaignPage extends Component
         if ($d !== ($t->due_date?->toDateString() ?? '')) {
             $ch[] = 'due '.($t->due_date?->format('d/m/y') ?? '—').' → '.date('d/m/y', strtotime($d));
         }
+        $link = trim((string) ($this->f['link'] ?? ''));
+        if ($link !== (string) $t->ref_link) {
+            $ch[] = 'API / staging link changed';
+        }
         $old = $t->assignee_id;
         $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';
         if ($who !== $old) {
@@ -1257,7 +1263,7 @@ class CampaignPage extends Component
 
             return;
         }
-        $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d] + ($who !== $old ? ['status' => 'Not started', 'submitted_at' => null] : []));
+        $t->update(['name' => $name, 'description' => $desc, 'assignee_id' => $who, 'due_date' => $d, 'ref_link' => $link !== '' ? $link : null] + ($who !== $old ? ['status' => 'Not started', 'submitted_at' => null] : []));
         $this->joinBrandTeam($t);
         $c = $this->campaign;
         $sub = "{$c->name} · {$fe->name}";

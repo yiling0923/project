@@ -967,3 +967,8 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Employees Column Title Row Colour
 - By Team tables: the column-title row now has a visible blue tint (`#e6eef9`); before it was almost white. CSS only, no migration.
+
+## 2026-12-16 — Optional API / Staging Link On Tasks
+- Every task (campaign feature tasks and project tasks) has an optional "API / Staging Link" field in Add / Edit Task. It must start with http:// or https://. It shows as a link in the task row (campaigns) and in View Task (projects). Changes go to the task history.
+- New migration `2026_12_16_000001_add_ref_link_to_tasks` (column `ref_link` on `tasks` and `feature_tasks`). Tasks are not part of DataPackage, so no export change.
+- Access: "PIC sees the team's tasks" and "Joe, Ee Xin, Wei Ee see every campaign and project" are already rules (PIC / PM see all; Access Roles › See all projects and campaigns); nothing to build. ❓ Confirm those three users have the role with that setting.
