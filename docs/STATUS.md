@@ -1006,9 +1006,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - The optional "API / Staging Link" on tasks is renamed **Material** and is now a text area (up to 1000 characters; links, files, notes, one per line) that can be pulled longer. Web addresses in it are clickable on the task row (campaigns) and View Task (projects). Description boxes in Add / Edit Task are taller and can also be pulled longer.
 - New migration `2026_12_16_000002_make_task_ref_link_text` (column `ref_link` becomes text). New helper `App\Support\Material`.
 
-## 2026-12-16 — View Task As Soft Cards
-- View Task pop-ups (campaign and project tasks): Description, each detail (Feature, Due, Assigned To, Reviewer, Created, Started, Time Used), Progress and Progress Updates are separate white cards with a thin border, a coloured left edge (blue details, grey description, green progress, violet updates) and a light shadow. Owner picked option A from the design image. CSS only, no migration.
-
 ## 2026-12-16 — Brand Tasks Search Full Width
 - Brand tasks toolbar: the search box now fills all the free width (it stopped at 420px before). CSS only, no migration.
 
@@ -1019,3 +1016,5 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Task actions in campaigns now tell everyone related: **Started** (new), extra-time approved / rejected (the other reviewers too), task added, edited, reassigned and removed (now also the PM / PIC and Designers, not only the giver and the doer). Submit, accept, return, reopen, flag, solved, progress update and extension request already told the reviewers. New helper `FeatureTaskFlow::audience()` = task creator + campaign PM / PIC + campaign Designers.
 - Nobody is told about their own action, so testing with one account shows nothing: use two accounts (the doer and a PM). Project tasks already notify the doer, PIC, PMs and Designers for every action.
 - No migration. Test: `GridTasksTest` (+1).
+
+- Reverted the View Task soft-card design (owner 2026-12-16: back to the earlier look).
