@@ -60,7 +60,7 @@
         </div>
         <div class="toolbar">
             <div class="search"><x-ic name="search" />
-                <input wire:model.live.debounce.150ms="q" placeholder="Search by name or client" aria-label="Search campaigns" autocomplete="off">
+                <input wire:model.live.debounce.150ms="q" placeholder="Search campaigns by name or client" aria-label="Search campaigns" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
             <select class="input sel f-wl {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
@@ -73,7 +73,7 @@
 
         <div class="scroll mcards"><table class="tbl wl cwl mcards">
             <thead><tr>
-                {!! $th('name', 'Name') !!}{!! $th('prog', 'Progress') !!}{!! $th('next', 'Next') !!}<th>Managed by</th><th>Needs attention</th>{!! $th('upd', 'Last updated') !!}
+                {!! $th('name', 'Name') !!}{!! $th('prog', 'Progress') !!}{!! $th('next', 'Next') !!}<th>Managed by</th><th>Requires Attention</th>{!! $th('upd', 'Last updated') !!}
             </tr></thead>
             <tbody>
             @forelse ($rows as $r)

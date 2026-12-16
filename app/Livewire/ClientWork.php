@@ -23,7 +23,7 @@ class ClientWork extends Component
     public const SIZES = [10, 25, 50, 100];
 
     /** [key, label] (Meridian WL_TABS; a client never sees the Archived tab) */
-    public const TABS = [['active', 'Active'], ['soon', 'Going live this week'], ['attention', 'Needs attention'], ['done', 'Done']];
+    public const TABS = [['active', 'Active'], ['soon', 'Going Live This Week'], ['attention', 'Requires Attention'], ['done', 'Completed']];
 
     public const SORTS = ['next', 'name', 'prog', 'upd'];
 
