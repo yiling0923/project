@@ -989,3 +989,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Brand Tasks Toolbar Padding
 - Brand Tasks toolbar (search, Filters, Grid/List, Select, Feature, Brand): smaller padding above and below, so the bar is slimmer. CSS only, no migration.
 - Also less space between the toolbar and the grid below it.
+
+## 2026-12-16 — Brand Pop-up Header Spacing
+- Brand pop-up: smaller gap between the title / code line and the stage steps row, and between the sections below. CSS only, no migration.

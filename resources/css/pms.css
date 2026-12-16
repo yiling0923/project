@@ -3574,3 +3574,8 @@ form.modal.ftk.one{overflow-x:visible}
 .cg-bar .cg-row{padding:6px 12px;gap:8px}
 .cg-bar{margin-bottom:-6px}   /* less space between the bar and the grid */
 .cg-bar~.cg-desk{margin-top:0}
+
+/* Brand pop-up: less space between the title block and the stage steps (user 2026-12-16) */
+.drawer.dr-pop>.modal-h{padding:12px 20px 8px}
+.dr-pop .dr-body{padding-top:8px;gap:8px}
+.dr-pop .dr-top{margin:0}
