@@ -1087,3 +1087,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Dashboard Cards Open The Campaigns List
 - Client portal › Dashboard: the four cards at the top now open the Campaigns list on the matching tab (Needs Your Input and Ready For You To Test → Requires Attention; Coming Up → Going Live This Week; Live → Active). Before, they only jumped to a box on the same page, so nothing seemed to happen. No migration.
+
+## 2026-12-16 — Client Dashboard Columns Narrower
+- Client portal › Dashboard: the main box (Needs Your Input) and the side boxes now share the width equally, so rows and their buttons are not stretched across the screen. Needs `npm run build`. No migration.

@@ -44,7 +44,7 @@
         @endforeach
     </div>
 
-    <div class="ov-grid">
+    <div class="ov-grid cd-grid">
         @foreach ([['main', ['input']], ['side', ['test', 'soon', 'live']]] as [$col, $keys])
             <div class="ov-{{ $col }}">
                 @foreach ($keys as $key)
