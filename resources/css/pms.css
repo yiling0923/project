@@ -3572,4 +3572,5 @@ form.modal.ftk.one{overflow-x:visible}
 /* Brand Tasks toolbar: slimmer bar (user 2026-12-16) */
 .card.cg-bar{padding:0}
 .cg-bar .cg-row{padding:6px 12px;gap:8px}
-.cg-bar{margin-bottom:8px}
+.cg-bar{margin-bottom:-6px}   /* less space between the bar and the grid */
+.cg-bar~.cg-desk{margin-top:0}
