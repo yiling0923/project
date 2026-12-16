@@ -3471,3 +3471,6 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 /* Notifications: closed until the bell is pressed (a new one only shows on the red badge); opens right under the bell (owner 2026-12-16) */
 .np[hidden],[x-cloak]{display:none!important}
 .np{top:52px}
+/* Projects & Campaigns toolbar: Status, Client and Managed By are three drop-down buttons; no Sort box (owner 2026-12-16) */
+.toolbar>.input.sel.f-wl{flex:0 0 160px;width:160px;min-width:0;max-width:none;text-overflow:ellipsis}
+@media(max-width:1023px){.toolbar>.input.sel.f-wl{flex:1 1 140px;width:auto}}

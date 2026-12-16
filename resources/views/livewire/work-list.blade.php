@@ -93,7 +93,6 @@
 
         return $main.$menu;
     };
-    $sorts = ['def:1' => 'Sort: Open first, urgent first', 'name:1' => 'Sort: Name A–Z', 'stage:1' => 'Sort: Stage', 'end:1' => 'Sort: End date (soonest)', 'end:-1' => 'Sort: End date (latest)', 'prog:1' => 'Sort: Progress (lowest)', 'id:1' => 'Sort: ID'];
     $isStatusTab = ! in_array($tab, ['all', 'project', 'campaign'], true);
     $chips = array_filter([
         'tab' => $isStatusTab ? 'Status: '.collect(WorkList::TABS)->firstWhere(0, $tab)[1] : null,
@@ -138,20 +137,15 @@
                 <input wire:model.live.debounce.150ms="q" placeholder="Search by name, client or person" aria-label="Search projects and campaigns" autocomplete="off">
                 <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button>
             </div>
-            <x-filter-pop :count="count($chips)" clear="clearFilters">
-            <div class="flp-r"><label>Status</label><select class="input sel {{ $isStatusTab ? 'on' : '' }}" aria-label="Filter by status" wire:change="setTab($event.target.value || 'all')">
-                <option value="">Any status</option>
+            <select class="input sel f-wl {{ $isStatusTab ? 'on' : '' }}" aria-label="Filter by status" wire:change="setTab($event.target.value || 'all')">
+                <option value="">All Statuses</option>
                 @foreach (array_slice(WorkList::TABS, 3) as [$k, $l])<option value="{{ $k }}" @selected($tab === $k)>{{ $l }} ({{ $base->filter(fn ($r) => $this->inTab($r, $k))->count() }})</option>@endforeach
-            </select></div>
-            <div class="flp-r"><label>Client</label><select class="input sel {{ $fClient !== '' ? 'on' : '' }}" aria-label="Filter by client" wire:model.live="fClient">
-                <option value="">All clients</option>@foreach ($clients as $c)<option value="{{ $c }}">{{ $c }}</option>@endforeach
-            </select></div>
-            <div class="flp-r"><label>Managed By</label><select class="input sel {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
-                <option value="">Managed by anyone</option>@foreach ($people as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
-            </select></div>
-            </x-filter-pop>
-            <select class="input sel m-only" aria-label="Sort" wire:change="sortPick($event.target.value)">
-                @foreach ($sorts as $v => $l)<option value="{{ $v }}" @selected($v === $sort.':'.($sort === 'def' ? 1 : $dir))>{{ $l }}</option>@endforeach
+            </select>
+            <select class="input sel f-wl {{ $fClient !== '' ? 'on' : '' }}" aria-label="Filter by client" wire:model.live="fClient">
+                <option value="">All Clients</option>@foreach ($clients as $c)<option value="{{ $c }}">{{ $c }}</option>@endforeach
+            </select>
+            <select class="input sel f-wl {{ $fLead !== '' ? 'on' : '' }}" aria-label="Filter by manager" wire:model.live="fLead">
+                <option value="">All Managers</option>@foreach ($people as $u)<option value="{{ $u->id }}">{{ $u->name }}</option>@endforeach
             </select>
             <button type="button" class="btn sec" wire:click="export(false)"><x-ic name="download" />Export CSV</button>
         </div>

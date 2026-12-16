@@ -932,3 +932,6 @@ Owner: the tint on every other row was too dark. The stripe is now #f3f7fd and t
 
 ## 2026-12-16 — Notifications panel stays closed until the bell is pressed
 Owner: the panel looked always open and had a gap above it. It is closed on every page load here (checked on Overview, Employees and My Profile at desktop and phone width). To make sure it can never show by itself, `hidden` now wins over every other rule (`!important`) and the panel has `x-cloak`. New notifications show on the red badge on the bell; the panel opens only when the bell is pressed. It also sits closer to the bell (52px from the top). CSS and view only, no migration.
+
+## 2026-12-16 — Projects & Campaigns toolbar: three filter buttons, no Sort box
+Owner: remove the Sort box and show the three filters as buttons. The Filters pop-over is gone; Status, Client and Managed By are now three drop-downs in the toolbar (All Statuses / All Clients / All Managers), like Employees. The Sort box is removed (the column headers still sort). The filter chips and Clear all below the toolbar stay. View and CSS only, no migration.
