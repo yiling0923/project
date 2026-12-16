@@ -982,3 +982,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Tasks Inside The Brand Tasks Grid Cells
 - Brand Tasks › Grid: each brand cell lists its tasks (name · first name of the person · status, in the status colours), max 2 and then "+ n more". A task made for all brands shows in every brand cell of its feature. Replaces the "0/1 tasks" line. Not shown to clients. Click a cell as before to open the brand drawer, where the tasks can be edited.
 - CSS + view only, no migration. Test: `GridTasksTest`.
+
+## 2026-12-16 — Campaign / Project Header Spacing
+- Header card (ring, code, stats): smaller gap under the ring and above the stats row; the card no longer stretches to the height of the card beside it. CSS only, no migration.

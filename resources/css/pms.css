@@ -3560,3 +3560,11 @@ form.modal.ftk.one{overflow-x:visible}
 .cell-tk.tn-c-violet{--tn:#8a63d9;--tb:#e8e0fc}
 .cell-tk.tn-c-amber{--tn:#e0a032;--tb:#ffecc2}
 .cell-tk.tn-c-orange{--tn:#e8772e;--tb:#ffe3d0}
+
+/* Campaign / Project header: less space under the ring and above the stats (user 2026-12-16) */
+.phead.phero{gap:6px;padding:12px 16px}
+.phero .ptop{margin:0}
+.phero .pstats{padding-top:8px}
+.phero-row .phero .pstats{row-gap:8px}
+.phero-row .phero .pstats>div:nth-child(n+4){padding-top:0}
+.phero-row>.phero{align-self:start}
