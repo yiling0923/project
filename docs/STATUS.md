@@ -1129,3 +1129,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Comments Box Tighter
 - Tasks pop-up › Comments: less padding around the list, the label, the box (shorter) and the buttons. Needs `npm run build`. No migration.
+- Comments box: the left padding is now 3px, so the comments line up with the task row above. No migration.

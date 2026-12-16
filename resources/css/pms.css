@@ -3754,3 +3754,5 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .ftk .ftk-rs:has(.ftk-cm) label{margin:2px 0 2px}
 .ftk .ftk-rs textarea.input.grow{min-height:50px!important;height:50px}
 .ftk .ftk-rs .ftk-rb{margin-top:6px}
+.ftk .ftk-rs:has(.ftk-cm){padding:4px 4px 6px 3px;margin:0}
+.ftk .ftk-rs .ftk-cmi{gap:6px}
