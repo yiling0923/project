@@ -1100,3 +1100,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Project tasks now have the same Comments box as campaign tasks, in the View Task pop-up (Tasks page, Review page and the project's Milestones tab). Who can write: the person doing the task, its reviewer, the project team (PM, PIC, Designer, members) and managers. Clients never see it. 2 to 1000 characters, at any stage, also when the task is Done.
 - Everyone related is told (the person doing it, the reviewer, PM / PIC / Designer), except the writer; it is also written in the project history ("Task comment").
 - New migration `2026_12_16_000003_create_task_comments_table` (table `task_comments`). Run `php artisan migrate`. Comments are not edited or deleted.
+
+## 2026-12-16 — Menu Button Hover Text
+- The hover text of the sidebar button is now "Collapse Menu" / "Expand Menu" / "Open Menu" (the stray "[" is gone; the [ key still works). Needs `npm run build`. No migration.

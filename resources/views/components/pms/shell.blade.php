@@ -79,7 +79,7 @@
     <main class="main">
         {{-- Top bar (layout of the HR system, owner 2026-12-09): menu button, search, bell, who is signed in --}}
         <div class="topbar">
-            <button type="button" class="icon-btn sb-toggle" id="sb-toggle" onclick="sbButton()" data-tip="Collapse menu  [" aria-label="Collapse menu" aria-keyshortcuts="["><x-ic name="panel-left-close" /></button>
+            <button type="button" class="icon-btn sb-toggle" id="sb-toggle" onclick="sbButton()" data-tip="Collapse Menu" aria-label="Collapse menu" aria-keyshortcuts="["><x-ic name="panel-left-close" /></button>
             @unless ($client)
                 <form class="tb-search" role="search" method="GET" action="{{ route($built['work']) }}" onsubmit="if (!this.q.value.trim()) { event.preventDefault(); }">
                     <x-ic name="search" /><input type="search" name="q" id="tb-q" placeholder="Search projects, campaigns…" aria-label="Search projects and campaigns" autocomplete="off"><kbd>Ctrl K</kbd>

@@ -13,7 +13,7 @@ const smallScreen = () => matchMedia('(max-width: 1023px)').matches;
 function paintToggle() {
     const b = $('#sb-toggle'); if (!b) return;
     const rail = document.documentElement.dataset.sb === 'rail', small = smallScreen();
-    const tip = small ? 'Open menu' : rail ? 'Expand menu  [' : 'Collapse menu  [';
+    const tip = small ? 'Open Menu' : rail ? 'Expand Menu' : 'Collapse Menu';
     b.innerHTML = svg(small || rail ? 'panel-left-open' : 'panel-left-close');
     b.dataset.tip = tip; b.setAttribute('aria-label', tip.replace(/\s+\[$/, '')); b.setAttribute('aria-keyshortcuts', '[');
 }
