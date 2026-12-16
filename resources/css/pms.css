@@ -3508,4 +3508,4 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .rp-row.on,.rp-main .rp-row.on{background:#dcebff;border-color:#9dbbe6}
 
 /* Wizard steps: original chips, joined by a plain line without an arrowhead (user 2026-12-16) */
-.np-steps li.cn::after{display:none!important}
+.np-steps li.cn::after,.np-steps li.cn::before{display:none!important}
