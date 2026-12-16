@@ -941,3 +941,6 @@ Owner screenshots: (1) the "Assign To" list was wider than its box (the pick lis
 
 ## 2026-12-16 — Less space between fields in pop-ups
 Owner (Requirements pop-up): too much space between a text box and the next label. Boxes in pop-up forms are block elements now (no extra line gap under them) and the row gap is 6px, label gap 3px. CSS only, no migration.
+
+## 2026-12-16 — Task pop-up: less space before the task name
+Owner: the summary strip at the top of Edit Task had space in front of the name. The row's left padding is 6px now (was 10px, plus the 3px coloured edge). CSS only, no migration.

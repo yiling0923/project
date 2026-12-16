@@ -3493,3 +3493,5 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .fgrid textarea.input,.fgrid select.input,.fgrid input.input{display:block}
 .modal .fgrid{row-gap:6px}
 .modal .fgrid>div>label{margin-bottom:3px}
+/* Task rows in the Task pop-up: less space before the name (owner 2026-12-16) */
+.ftk .ftk-r{padding-left:6px}
