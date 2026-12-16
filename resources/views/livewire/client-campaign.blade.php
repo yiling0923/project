@@ -226,18 +226,22 @@
             $safe = fn ($u) => $u && preg_match('#^https?://#i', $u);
         @endphp
         <div class="overlay dr" id="overlay" wire:key="cdr-{{ $r->id }}" x-data x-on:mousedown.self="$wire.closeDrawer()" x-on:keydown.escape.window="$wire.closeDrawer()">
-            <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+            <aside class="drawer dr-pop" role="dialog" aria-modal="true" aria-labelledby="dr-title">
                 <div class="modal-h">{!! $stageChip($r->stage) !!}<div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $r->title }}</h3><div class="xs muted">{{ $r->brand?->label() }} · {{ $r->feature?->name }} · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeDrawer" /></div>
                 <div class="dr-body">
+                    <div class="dr-top">
                     @if ($r->stage !== 'On hold')
-                        <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
+                        <ol class="track">@foreach (array_slice(Rollout::STAGES, 0, 5) as $i => $s)@if ($i)<li class="cn {{ $i <= $ix ? 'd' : '' }}" aria-hidden="true"></li>@endif<li class="{{ $i < $ix ? 'done' : ($i === $ix ? 'now' : '') }}" style="--c:{{ RR::COLOR[$s] }}"><span>@if ($i < $ix)<x-ic name="check" />@else{{ $i + 1 }}@endif</span>{{ $s }}</li>@endforeach</ol>
                     @else
                         <div class="alert warn"><x-ic name="pause" /><div><b>On hold since {{ $r->hold_since?->format('d/m/y') }}.</b></div></div>
                     @endif
+                    </div>
                     @if ($r->stage === 'Client testing')
                         <div class="alert info"><x-ic name="flask-conical" /><div style="flex:1"><b>{{ $r->client_ok_at ? 'You approved it.' : 'Ready for you to test.' }}</b>@if (! $r->client_ok_at && $safe($r->staging_url)) Open the <a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">test site</a>, then tell us if it's good to go.@endif
                             @unless ($r->client_ok_at)<div class="wc"><a class="btn sm" href="{{ route('requirements', $r) }}"><x-ic name="badge-check" />Test and approve</a></div>@endunless</div></div>
                     @endif
+                    <div class="dr-grid">
+<div class="dr-card">
                     <div class="sec-h"><x-ic name="info" />Details</div>
                     <dl class="dl">
                         <dt>Go-live</dt><dd>@if ($r->stage === 'Live')<span style="color:#128a79">Went live {{ $fmtDT($r->lived_at ?? $r->publish_at) }}</span>@elseif ($r->publish_at){{ $fmtDT($r->publish_at) }}@else<span class="muted">Not set</span>@endif</dd>
@@ -245,6 +249,9 @@
                         <dt>Live site</dt><dd>@if ($safe($r->live_url))<a class="link" href="{{ $r->live_url }}" target="_blank" rel="noopener noreferrer">{{ $r->live_url }}</a>@else—@endif</dd>
                         @if ($r->note && $r->stage !== 'On hold')<dt>Note</dt><dd>{{ $r->note }}</dd>@endif
                     </dl>
+</div>
+<div class="dr-col">
+<div class="dr-card">
                     <div class="sec-h"><x-ic name="file-pen-line" />Requirements @if ($r->needsRequirements())<span class="chip sm c-violet"><x-ic name="file-question" />Still needed</span>@endif</div>
                     @if ($req)
                         <dl class="dl">@foreach (RolloutRequirement::FIELDS as $k => $l)@if (! empty($req->fields[$k]))<dt>{{ $l }}</dt><dd style="white-space:pre-line">{{ $req->fields[$k] }}</dd>@endif @endforeach</dl>
@@ -253,6 +260,9 @@
                         <p class="small muted">No requirements yet.</p>
                     @endif
                     <div class="wc"><a class="btn sm {{ $req ? 'sec' : '' }}" href="{{ route('requirements', $r) }}"><x-ic :name="$edit ? 'file-pen-line' : 'eye'" />{{ ! $edit ? 'View requirements' : ($req ? 'Update requirements' : 'Fill in requirements') }}</a></div>
+</div>
+</div>
+                    </div>
                 </div>
             </aside>
         </div>

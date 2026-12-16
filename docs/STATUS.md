@@ -1070,3 +1070,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Overview: No Colour Bar, Shorter Going Live Soon
 - Client campaign › Overview: the coloured bar under Campaign stages is removed, and the Going live soon card is at most 620px wide with tighter rows (it no longer stretches across the whole page). No migration.
+
+## 2026-12-16 — Client Brand-Task Pop-up Like The Staff One
+- Client campaign › brand task pop-up: same centred two-column pop-up as the staff one (stage steps with connectors on top; Details on the left; Requirements on the right), instead of the narrow side panel. Still read-only for the client: no code, team, tasks, copy or edit buttons; only the existing Test / Fill in / View requirements links. CSS classes only (`dr-pop`, `dr-grid`), no migration.
