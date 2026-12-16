@@ -996,3 +996,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Same Gap Under Search Bars On Every Tab
 - Brand tasks and History (campaign and project): the gap between the search bar and the content below is now the same 12px. Brand tasks had a different gap from my earlier spacing change. CSS only, no migration.
 - Then 3px less (user): the gap is 9px on Brand tasks and History, kept the same on both.
+- Then 5px less (user): the gap is 4px on Brand tasks and History.
