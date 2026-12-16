@@ -290,7 +290,10 @@ class FeatureTaskFlow
     /** Who has to review: whoever gave the task and the campaign's PM and PIC. */
     public static function reviewers(FeatureTask $t): array
     {
-        return array_values(array_unique(array_filter([$t->created_by, ...$t->feature->campaign->leadIds()])));
+        // a task the person gave themself is reviewed by the PM / PIC, not by that person
+        $giver = $t->created_by && $t->created_by === $t->assignee_id ? null : $t->created_by;
+
+        return array_values(array_unique(array_filter([$giver, ...$t->feature->campaign->leadIds()])));
     }
 
     /** Who hears about what happens to a task: the reviewers plus the campaign's Designers (owner 2026-12-16: everyone related is told). */

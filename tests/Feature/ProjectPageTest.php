@@ -369,4 +369,22 @@ class ProjectPageTest extends TestCase
         $done(5);
         $this->assertTrue(\App\Support\ProjectStages::allMilestonesDone($p->fresh(['milestones', 'tasks'])));
     }
+
+    /* A member of the project adds a task for themself (owner 2026-12-16): no Assign to, the PIC reviews it when it is done. */
+    public function test_a_member_adds_a_task_for_themself(): void
+    {
+        $p = $this->project();
+        $gary = $this->user('gary');
+        $p->members()->where('user_id', $gary->id)->delete();
+        $p->members()->create(['user_id' => $gary->id, 'role' => 'member', 'confirmation' => 'accepted']);
+        $m = $p->milestones()->firstOrFail();
+        $m->update(['due_date' => today()->addDays(5)]);
+        $c = Livewire::actingAs($gary)->test(ProjectMilestones::class, ['pid' => $p->id])->call('openTask', $m->id)->assertSet('modal', 'task')
+            ->assertSee('This task is assigned to you')->assertDontSee('Add a person');
+        $c->set('f.name', 'My own task zz')->set('f.due', today()->addDays(2)->toDateString())->call('saveTask')->assertSet('err', null);
+        $t = \App\Models\Task::where('name', 'My own task zz')->firstOrFail();
+        $this->assertSame($gary->id, $t->assignee_id);
+        $this->assertNotNull($t->reviewer_id);
+        $this->assertNotSame($gary->id, $t->reviewer_id);
+    }
 }

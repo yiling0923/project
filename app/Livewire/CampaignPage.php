@@ -1150,15 +1150,35 @@ class CampaignPage extends Component
         return $this->me->isClient() ? null : $this->campaign->features->firstWhere('id', (int) ($this->f['fid'] ?? 0));
     }
 
+    /** Staff on the campaign (its team, or the people of one of the feature's brand boxes) may add a task for themself (owner 2026-12-16); the PM / PIC reviews it when it is done. */
+    public function canAddOwnFeatureTask(): bool
+    {
+        $fe = $this->featureOf();
+        if ($this->me->isClient() || ! $fe || ! $this->campaign->isLive()) {
+            return false;
+        }
+        $c = $this->campaign;
+
+        return $c->members->contains('user_id', $this->me->id)
+            || $c->rollouts->where('campaign_feature_id', $fe->id)->contains(fn ($r) => $r->people->contains('id', $this->me->id));
+    }
+
+    /** True when this person can only add tasks for themself. */
+    public function ownFeatureTasksOnly(): bool
+    {
+        return ! $this->canManage() && $this->canAddOwnFeatureTask();
+    }
+
     public function addFeatureTask(): void
     {
         $fe = $this->featureOf();
-        if (! $fe || ! $this->canManage() || ! $this->campaign->isLive()) {
+        $own = $this->ownFeatureTasksOnly();
+        if (! $fe || ! ($this->canManage() || $own) || ! $this->campaign->isLive() || ($own && ! empty($this->f['eid']))) {
             return;
         }
         $name = preg_replace('/\s+/', ' ', trim((string) ($this->f['name'] ?? '')));
         $desc = trim((string) ($this->f['desc'] ?? ''));
-        $who = (int) ($this->f['who'] ?? 0);
+        $who = $own ? $this->me->id : (int) ($this->f['who'] ?? 0);
         $d = (string) ($this->f['d'] ?? '');
         $link = trim((string) ($this->f['link'] ?? ''));
         $this->err = match (true) {
@@ -1168,7 +1188,7 @@ class CampaignPage extends Component
             $desc === '' => 'Fill in "Description".',
             mb_strlen($desc) > 1000 => 'Use at most 1000 characters for the description.',
             ! $who => 'Choose who it is for in "Assign to".',
-            ! $this->featureTaskPeople()->contains('id', $who) => 'Pick someone from the campaign team.',
+            ! $own && ! $this->featureTaskPeople()->contains('id', $who) => 'Pick someone from the campaign team.',
             $d === '' => 'Fill in "Due date".',
             ! $this->isDate($d) => 'Check the due date.',
             default => null,

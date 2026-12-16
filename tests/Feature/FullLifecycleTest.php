@@ -130,7 +130,7 @@ foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as
         // 3. the client writes the requirements
         $minh = $this->user('orchid.minhanh');
         $this->actingAs($minh);
-        Livewire::test(RequirementsForm::class, ['rollout' => $r])->set('f.objective', 'More daily logins over Lunar New Year')->call('save');
+        Livewire::test(RequirementsForm::class, ['rollout' => $r, 'popup' => true])->set('f.objective', 'More daily logins over Lunar New Year')->call('save');
         $this->assertSame(1, $r->requirements()->count());
 
         // 4. staff: build it, send it to the client for testing
@@ -142,7 +142,7 @@ foreach (\App\Support\WorkPeople::picDeptOptions((int) $gan->id)->pluck('id') as
 
         // 5. the client tests it and approves
         $this->actingAs($minh);
-        Livewire::test(RequirementsForm::class, ['rollout' => $r->fresh()])->call('approve');
+        Livewire::test(RequirementsForm::class, ['rollout' => $r->fresh(), 'popup' => true])->call('approve');
         $this->assertNotNull($r->fresh()->client_ok_at);
 
         // 6. staff: schedule the go-live, then it goes live

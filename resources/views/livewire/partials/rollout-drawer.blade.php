@@ -6,6 +6,7 @@
     $r = $this->roll;
     $mv = $this->rules->canMove($c, $r);
     $mgr = $this->canManage();
+    $canAdd = $mgr || $this->ownFeatureTasksOnly();
     $req = $r->requirements->last();
     $ix = array_search($r->stage, Rollout::STAGES, true);
     $isLive = $r->stage === 'Live';
@@ -80,7 +81,7 @@
             @php $rts = $r->feature?->tasks->filter(fn ($x) => $x->rollout_id === null || $x->rollout_id === $r->id)->values() ?? collect(); @endphp
             <div class="sec-h"><x-ic name="list-checks" />Tasks <span class="xs muted">{{ $rts->whereNotNull('done_at')->count() }}/{{ $rts->count() }} done</span></div>
             @forelse ($rts as $tk)<div class="dr-tk tn-{{ $tk->st()->chip() }}"><span class="dr-tk-n">{{ $tk->name }}@unless ($tk->rollout_id)<span class="xs muted"> · all brands</span>@endunless</span><span class="xs muted">{{ $tk->assignee?->name ?? 'Not assigned' }}</span><span class="chip sm {{ $tk->st()->chip() }}">{{ $tk->st()->value }}</span>@if ($mgr && $c->isLive() && ! $tk->isDone())<x-ib icon="pencil" tip="Edit task" wire:click="openFeatureTasks({{ $r->campaign_feature_id }}, {{ $r->id }}, 'edit', {{ $tk->id }})" />@else<span></span>@endif</div>@empty<p class="small muted">No tasks yet. Add the small jobs for this brand here: who does what, by when.</p>@endforelse
-            @unless ($me->isClient())<div class="wc"><button type="button" class="btn sm sec" wire:click="openFeatureTasks({{ $r->campaign_feature_id }}, {{ $r->id }}{{ $mgr && $c->isLive() ? ", 'add'" : '' }})"><x-ic name="{{ $mgr && $c->isLive() ? 'plus' : 'list-checks' }}" />{{ $mgr && $c->isLive() ? 'Add task' : 'Open tasks' }}</button></div>@endunless
+            @unless ($me->isClient())<div class="wc"><button type="button" class="btn sm sec" wire:click="openFeatureTasks({{ $r->campaign_feature_id }}, {{ $r->id }}{{ $canAdd && $c->isLive() ? ", 'add'" : '' }})"><x-ic name="{{ $canAdd && $c->isLive() ? 'plus' : 'list-checks' }}" />{{ $canAdd && $c->isLive() ? 'Add task' : 'Open tasks' }}</button></div>@endunless
 </div>
 </div>
             </div>

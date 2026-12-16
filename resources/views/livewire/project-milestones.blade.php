@@ -70,7 +70,7 @@
                                             <td class="nowrap">{{ $fmt($rep->created_on) }}</td><td class="nowrap"><b class="{{ $g->contains(fn ($gt) => $gt->isDueOrLate()) ? 'due-red' : '' }}">{{ $fmt($rep->due_date) }}</b></td><td class="nowrap">–</td>
                                             <td class="pcol"><b>{{ $ag['pr'] }}%</b>{!! $bar($ag['pr']) !!}<span class="xs muted">average of {{ $ag['n'] }} people</span></td>
                                             <td><span class="chip {{ PM::TC[$ag['st']] ?? 'c-gray' }}">{{ $ag['st'] }}</span>@if (! in_array($ag['st'], ['Done', 'Not started'], true))<div class="xs muted" style="margin-top:4px">{{ $ag['sub'] }} of {{ $ag['n'] }} submitted</div>@endif</td>
-                                            <td><div class="tact"><x-ib icon="eye" tip="View task" onclick="{{ $openTask('view', $rep->id) }}" />@if ($addT && $rep->status !== TaskStatus::Done)<x-ib icon="pencil" tip="Edit task" onclick="{{ $openTask('edit', $rep->id) }}" />@endif</div></td></tr>
+                                            <td><div class="tact"><x-ib icon="eye" tip="View task" onclick="{{ $openTask('view', $rep->id) }}" />@if ($addT && ! $this->ownTasksOnly() && $rep->status !== TaskStatus::Done)<x-ib icon="pencil" tip="Edit task" onclick="{{ $openTask('edit', $rep->id) }}" />@endif</div></td></tr>
                                         @if ($gOpen)@foreach ($g as $t)@include('livewire.partials.ms-task-row', ['t' => $t, 'sub' => true])@endforeach @endif
                                     @else
                                         @include('livewire.partials.ms-task-row', ['t' => $g->first(), 'sub' => false])
@@ -143,6 +143,8 @@
                 @php $pics = $this->picOptions(); @endphp
                 @if ($pics->isEmpty())
                     <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>This project has no PIC yet. Add one in People &amp; roles first.</span></div></div>
+                @elseif ($this->ownTasksOnly())
+                    <div class="full"><div class="note"><x-ic name="info" /><span>This task is assigned to you. Your PIC reviews it when you finish.</span></div></div>
                 @elseif ($this->peopleOptions()->isEmpty())
                     <div class="full"><label>Assign to {!! $req !!}</label><div class="note"><x-ic name="info" /><span>No members yet. Add people in Project Team › Manage first.</span></div></div>
                 @else

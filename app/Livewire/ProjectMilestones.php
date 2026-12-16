@@ -31,7 +31,7 @@ class ProjectMilestones extends Component
 {
     public const NOT_CONFIRMED = 'Tasks open once one of the Project Managers, PIC or Designers presses Start project.';
 
-    public const NO_ASSIGN = 'Only the Project Manager, PIC or designer can assign people.';
+    public const NO_ASSIGN = 'Only members of this project can add tasks. Ask the Project Manager or PIC to add you to the team.';
 
     /** Mock TC: task status → chip class */
     public const TC = ['Done' => 'c-green', 'In progress' => 'c-sky', 'In review' => 'c-violet', 'Not started' => 'c-gray', 'Paused' => 'c-amber', 'Rework' => 'c-red', 'Blocked' => 'c-orange'];
@@ -144,8 +144,28 @@ class ProjectMilestones extends Component
 
     public function canAddTask(): bool
     {
-        // tasks come after Start project, inside a milestone
+        return $this->canAssignTask() || $this->canAddOwnTask();
+    }
+
+    /** PM / PIC / Designer / managers: tasks come after Start project, inside a milestone, and can go to anyone on the team. */
+    public function canAssignTask(): bool
+    {
         return $this->teamOk() && $this->project->stage !== 1 && $this->access->canAssign($this->project);
+    }
+
+    /** Any other member of the project may add a task for themself (owner 2026-12-16); the PIC reviews it when it is done. */
+    public function canAddOwnTask(): bool
+    {
+        $p = $this->project;
+
+        return ! $this->me->isClient() && $p->isLive() && ! $p->isShelved() && $p->allConfirmed() && $p->stage !== 1
+            && $p->members->contains(fn ($m) => $m->user_id === $this->me->id && $m->confirmation !== 'declined');
+    }
+
+    /** True when this person can only add tasks for themself. */
+    public function ownTasksOnly(): bool
+    {
+        return ! $this->canAssignTask() && $this->canAddOwnTask();
     }
 
     /** "Joe Ho (Project Manager), Gan (PIC, declined)" (mock waitingNames). */
@@ -447,7 +467,7 @@ class ProjectMilestones extends Component
         $pools = $this->picPools();
         $valid = $this->peopleOptions()->pluck('id')->all();   // project members only (checked again here)
         $revOf = fn (int $id) => (int) (collect($pools)->search(fn ($l) => $l->contains('id', $id)) ?: ($this->picOptions()->first()['id'] ?? 0));
-        $who = array_values(array_intersect(array_map('intval', array_unique($this->f['who'] ?? [])), $valid));
+        $who = $this->ownTasksOnly() ? [$this->me->id] : array_values(array_intersect(array_map('intval', array_unique($this->f['who'] ?? [])), $valid));
         $due = (string) ($this->f['due'] ?? '');
         $pri = (string) ($this->f['pri'] ?? '');
         $desc = trim((string) ($this->f['desc'] ?? ''));

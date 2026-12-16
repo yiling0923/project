@@ -60,4 +60,21 @@ class GridTasksTest extends TestCase
             ->call('openFeatureTasks', $r->campaign_feature_id, $r->id)->call('askFeatureReason', $t->id, 'comments')->assertSee('Add a comment')->assertSee('Second note')
             ->set('f.reason', 'Thanks, checked')->call('postFeatureComment')->assertSee('Thanks, checked');
     }
+
+    public function test_a_campaign_member_adds_a_task_for_themself_and_the_lead_reviews_it(): void
+    {
+        $this->seed(PmsDemoSeeder::class);
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->get()->first();
+        $lead = $c->members->whereIn('role', ['pm', 'pic'])->first()->user_id;
+        $doer = \App\Models\User::findOrFail($c->members->first(fn ($m) => ! in_array($m->role, ['pm', 'pic'], true))->user_id);
+        $page = Livewire::actingAs($doer)->test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid']);
+        $page->call('openFeatureTasks', $r->campaign_feature_id, $r->id, 'add')->assertSee('This task is assigned to you')->assertDontSee('Choose a person')
+            ->set('f.name', 'Mine zz')->set('f.desc', 'Do it')->set('f.d', '2027-01-05')->call('addFeatureTask')->assertSet('err', null);
+        $t = \App\Models\FeatureTask::where('name', 'Mine zz')->firstOrFail();
+        $this->assertSame($doer->id, $t->assignee_id);
+        $this->assertSame($doer->id, $t->created_by);
+        $this->assertNotContains($doer->id, \App\Support\FeatureTaskFlow::reviewers($t));   // the PM / PIC reviews it
+        $this->assertContains($lead, \App\Support\FeatureTaskFlow::reviewers($t));
+    }
 }
