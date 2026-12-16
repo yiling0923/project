@@ -23,13 +23,12 @@
     <div class="pf-split">
         <div class="pf-main"><div class="pf-col">
             @if ($client)
-                <section class="card pf-head"><div class="pf-top"><span class="av pf-av" style="{{ $me->avatarStyle() }}">{{ $me->initials() }}</span>
+                <section class="card pf-card"><div class="pf-top pf-merged"><span class="av pf-av" style="{{ $me->avatarStyle() }}">{{ $me->initials() }}</span>
                     <div class="pf-who"><h2>{{ $me->name }}</h2><div class="small muted">{{ $me->posLine() }}</div></div>
-                    <button type="button" class="btn sec pf-pw" wire:click="openPassword"><x-ic name="key-round" />Change Password</button></div></section>
-                <div class="pf-colh"><x-ic name="briefcase" />Company</div>
-                <section class="card pf-card"><dl class="pf-f">
-                    <div><dt>Company</dt><dd>{{ $dash($me->clientContact?->client?->name) }}</dd></div>
-                    <div><dt>Position</dt><dd>{{ $dash($me->clientContact?->title) }}</dd></div></dl>
+                    <button type="button" class="btn sec pf-pw" wire:click="openPassword"><x-ic name="key-round" />Change Password</button></div>
+                    <dl class="pf-f">
+                        <div><dt>Company</dt><dd>{{ $dash($me->clientContact?->client?->name) }}</dd></div>
+                        <div><dt>Position</dt><dd>{{ $dash($me->clientContact?->title) }}</dd></div></dl>
                     <p class="xs muted pf-lock"><x-ic name="lock" />Only your account manager can change these details. Ask them if something is wrong.</p></section>
             @else
                 @php $years = $e?->joined_on ? number_format(max(0, $e->joined_on->diffInDays(today())) / 365.25, 1).' yrs' : null; @endphp

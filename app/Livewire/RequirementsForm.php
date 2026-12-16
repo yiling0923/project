@@ -28,12 +28,22 @@ class RequirementsForm extends Component
 
     public bool $history = false;
 
+    /** Shown as a pop-up inside the client campaign page (not as its own page). */
+    #[Locked]
+    public bool $popup = false;
+
     public ?string $err = null;
 
-    public function mount(Rollout $rollout): void
+    public function mount(Rollout $rollout, bool $popup = false): void
     {
         $this->rid = $rollout->id;
+        $this->popup = $popup;
         abort_unless($this->allowed(), 404);   // before anything is loaded into the page (2026-11-25)
+        if (! $popup && $this->me->isClient()) {   // the client's form is a pop-up on the campaign page
+            $this->redirect(route('client.campaign.roll', [$rollout->campaign, $rollout]).'?req=1');
+
+            return;
+        }
         $cur = $rollout->requirements()->reorder('version', 'desc')->first()?->fields ?? [];
         $this->f = collect(RolloutRequirement::FIELDS)->map(fn ($l, $k) => (string) ($cur[$k] ?? ''))->all();
     }

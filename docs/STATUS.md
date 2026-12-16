@@ -1080,3 +1080,7 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Campaigns: Progress Column Matches Staff
 - Client portal › Campaigns: the Progress column now uses the same plain bar as the staff list ("x of y live" above, bar, then the percentage), instead of the coloured stage bar. No migration.
+
+## 2026-12-16 — Client Requirements Pop-up And Profile Layout
+- Client portal: the requirements form is now a pop-up over the brand task on the campaign page (same look as the staff pop-up: title, brand, History, Cancel and Save), not a separate page. "Test and approve" and "Fill in / Update requirements" open it. Old links to the form (Dashboard, shared link) go to the campaign page with the pop-up open. Staff still use their own pop-up on the campaign page; the staff form page is unchanged.
+- Client portal › My Profile: same layout as the staff profile (one card with the name, Change Password and the company details, then the three Account and Security cards). The separate "Company" heading and card are gone. No migration.

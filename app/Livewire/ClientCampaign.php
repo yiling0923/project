@@ -42,6 +42,10 @@ class ClientCampaign extends Component
     #[Locked]
     public ?int $rid = null;
 
+    /** The requirements form is open as a pop-up over the brand task. */
+    #[\Livewire\Attributes\Url(as: 'req', history: false)]
+    public bool $reqOpen = false;
+
     public function mount(Campaign $campaign, ?string $tab = null, ?\App\Models\Rollout $roll = null): void
     {
         $this->cid = $campaign->id;
@@ -151,6 +155,13 @@ class ClientCampaign extends Component
     public function viewRoll(int $id): void
     {
         $this->rid = $this->rolls->contains('id', $id) ? $id : null;
+        unset($this->roll);
+    }
+
+    #[\Livewire\Attributes\On('req-close')]
+    public function closeReq(): void
+    {
+        $this->reqOpen = false;
         unset($this->roll);
     }
 

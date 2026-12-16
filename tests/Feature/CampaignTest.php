@@ -386,9 +386,11 @@ class CampaignTest extends TestCase
     {
         $r = $this->roll('Lucky Spin', 'Neko89');   // Client testing, 2 versions by Minh Anh
         $minh = $this->user('orchid.minhanh');
-        $this->actingAs($minh)->get(route('requirements', $r))->assertOk()->assertSee('Ready for you to test')->assertSee('Change history (2)')
+        // the client opens it as a pop-up over the brand task, not as its own page (2026-12-16)
+        $this->actingAs($minh)->get(route('requirements', $r))->assertRedirect(route('client.campaign.roll', [$r->campaign, $r]).'?req=1');
+        $this->actingAs($minh)->get(route('client.campaign.roll', [$r->campaign, $r]).'?req=1')->assertOk()->assertSee('Ready for you to test')->assertSee('History (2)')
             ->assertSee('x-on:input="fit()"', false);   // every box grows to show all its text (2026-11-24)
-        $f = Livewire::actingAs($minh)->test(RequirementsForm::class, ['rollout' => $r])->call('save')->assertSet('err', 'Nothing was changed.')
+        $f = Livewire::actingAs($minh)->test(RequirementsForm::class, ['rollout' => $r, 'popup' => true])->call('save')->assertSet('err', 'Nothing was changed.')
             ->call('approve');
         $this->assertNotNull($r->fresh()->client_ok_at);
         $this->assertDatabaseHas('activity_logs', ['action' => 'Client approved']);

@@ -238,7 +238,7 @@
                     </div>
                     @if ($r->stage === 'Client testing')
                         <div class="alert info"><x-ic name="flask-conical" /><div style="flex:1"><b>{{ $r->client_ok_at ? 'You approved it.' : 'Ready for you to test.' }}</b>@if (! $r->client_ok_at && $safe($r->staging_url)) Open the <a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">test site</a>, then tell us if it's good to go.@endif
-                            @unless ($r->client_ok_at)<div class="wc"><a class="btn sm" href="{{ route('requirements', $r) }}"><x-ic name="badge-check" />Test and approve</a></div>@endunless</div></div>
+                            @unless ($r->client_ok_at)<div class="wc"><button type="button" class="btn sm" wire:click="$set('reqOpen', true)"><x-ic name="badge-check" />Test and approve</button></div>@endunless</div></div>
                     @endif
                     <div class="dr-grid cl-grid">
 <div class="dr-card">
@@ -259,12 +259,15 @@
                     @else
                         <p class="small muted">No requirements yet.</p>
                     @endif
-                    <div class="wc"><a class="btn sm {{ $req ? 'sec' : '' }}" href="{{ route('requirements', $r) }}"><x-ic :name="$edit ? 'file-pen-line' : 'eye'" />{{ ! $edit ? 'View requirements' : ($req ? 'Update requirements' : 'Fill in requirements') }}</a></div>
+                    <div class="wc"><button type="button" class="btn sm {{ $req ? 'sec' : '' }}" wire:click="$set('reqOpen', true)"><x-ic :name="$edit ? 'file-pen-line' : 'eye'" />{{ ! $edit ? 'View requirements' : ($req ? 'Update requirements' : 'Fill in requirements') }}</button></div>
 </div>
 </div>
                     </div>
                 </div>
             </aside>
         </div>
+    @endif
+    @if ($this->reqOpen && ($r = $this->roll))
+        <livewire:requirements-form :rollout="$r" :popup="true" :key="'rq-'.$r->id" />
     @endif
 </div>

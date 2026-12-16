@@ -14,12 +14,18 @@
         <a class="btn sec" href="{{ $isClient ? route('portal') : route('work') }}"><x-ic name="arrow-left" />Back</a></div></div>
 @else
     @php $edit = $this->canEdit(); $n = $r->requirements->count(); @endphp
+    @if ($popup)
+    <div class="overlay" id="overlay" wire:key="ov-rq" x-data x-on:mousedown.self="$wire.dispatch('req-close')" x-on:keydown.escape.window="$wire.dispatch('req-close')">
+        <form class="modal wide" wire:submit="save" novalidate role="dialog" aria-modal="true" aria-labelledby="rq-title">
+            <div class="modal-h"><span class="modal-ico"><x-ic name="file-pen-line" /></span><div style="flex:1;min-width:0"><h3 id="rq-title" style="padding-top:0">Requirements</h3><div class="small muted">{{ $r->title }} · {{ $r->brand?->label() }}</div></div>@if ($n)<button type="button" class="btn sm sec" wire:click="$set('history', true)"><x-ic name="history" />History ({{ $n }})</button>@endif<x-ib icon="x" tip="Close" x-on:click="$wire.dispatch('req-close')" /></div>
+    @else
     <div style="display:flex;flex-direction:column;gap:18px">
         <section class="card pad req-head">
             <div><div class="xs muted">{{ $c->name }} · {{ $r->feature?->name }}</div><h2>{{ $r->title }}</h2>
                 <div class="wc"><span class="chip c-gray">{{ $r->brand?->label() }}</span><span class="chip st-chip" style="--c:{{ RR::COLOR[$r->stage] }}"><x-ic :name="RR::ICON[$r->stage]" />{{ $r->stage }}</span><span class="xs muted">Go-live {{ $fmtDT($r->publish_at) }}</span></div></div>
             @if ($n)<button type="button" class="btn sec" wire:click="$set('history', true)"><x-ic name="history" />Change history ({{ $n }})</button>@endif
         </section>
+    @endif
 
         @if ($isClient && $r->stage === 'Client testing')
             <div class="alert info"><x-ic name="flask-conical" /><div style="flex:1"><b>Ready for you to test.</b>@if ($r->staging_url) Open the <a class="link" href="{{ $r->staging_url }}" target="_blank" rel="noopener noreferrer">test site</a>, then tell us if it's good to go.@endif
@@ -27,8 +33,12 @@
                 @else<div class="wc" style="margin-top:10px"><button type="button" class="btn sm ok" wire:click="approve"><x-ic name="badge-check" />Looks good, approve</button><button type="button" class="btn sm sec" onclick="document.getElementById('rq-mechanics')?.focus()"><x-ic name="file-pen-line" />Ask for changes</button></div>@endif</div></div>
         @endif
 
+        @if ($popup)
+            <div class="note"><x-ic name="info" /><span>{{ $edit ? "Change anything that is different and save. Each save is kept as a new version with your name and the time, and the team is told what changed. Old versions can't be edited or deleted." : 'Read only.' }}</span></div>
+        @else
         <form class="card pad" wire:submit="save" novalidate>
             <div class="sh"><div><h3><x-ic name="file-pen-line" />Requirements</h3><div class="small muted">{{ $edit ? "Change anything that is different and save. Each save is kept as a new version with your name and the time, and the team is told what changed. Old versions can't be edited or deleted." : 'Read only.' }}</div></div></div>
+        @endif
             <div class="fgrid">
                 {{-- Draft A (user 2026-11-24): long fields full width; short ones in pairs, and both boxes of a pair are as tall
                      as the taller one. Every box shows all its text (no scrolling inside). --}}
@@ -40,9 +50,15 @@
                 @endforeach
             </div>
             @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+            @if ($popup)
+                <div class="modal-f"><button type="button" class="btn sec" x-on:click="$wire.dispatch('req-close')"><x-ic name="x" />{{ $edit ? 'Cancel' : 'Close' }}</button>@if ($edit)<button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="save" />Save{{ $n ? ' as version '.($n + 1) : '' }}</button>@endif</div>
+        </form>
+    </div>
+            @else
             @if ($edit)<div class="modal-f" style="margin-top:14px"><button type="submit" class="btn" wire:loading.attr="disabled"><x-ic name="save" />Save{{ $n ? ' as version '.($n + 1) : '' }}</button></div>@endif
         </form>
     </div>
+            @endif
 
     @if ($history)
         @php $V = $r->requirements->values(); @endphp
