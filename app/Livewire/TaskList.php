@@ -1227,6 +1227,11 @@ class TaskList extends Component
         if (! array_key_exists($this->tab, self::TABS)) {
             $this->tab = 'all';
         }
+        $ft = (int) request()->query('ft');   // a campaign task from the bell: its View Task pop-up (My Tasks)
+        if ($ft > 0 && ! $this->popupsOnly && $this->scope === 'mine') {
+            $this->openFeatureModal($ft, 'view');
+            $this->js("history.replaceState(history.state, '', location.pathname)");
+        }
         $task = request()->route('task');
         $id = $task instanceof \App\Models\Task ? $task->id : 0;
         if ($id > 0 && ! $this->popupsOnly && in_array($this->scope, ['mine', 'project'], true)) {

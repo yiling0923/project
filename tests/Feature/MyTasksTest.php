@@ -303,7 +303,7 @@ class MyTasksTest extends TestCase
         $this->assertSame(['https://www.figma.com/file/abc', 'https://drive.example.com/f/1'], $mine->fresh()->submit_links);
         $this->assertSame('In review', $mine->fresh()->status);
         foreach ([$giver->id, $pic->id] as $uid) {
-            $this->assertDatabaseHas('user_notifications', ['user_id' => $uid, 'kind' => 'act', 'link_type' => 'campaign', 'title' => 'Gary submitted a task for review: Design the wheel artwork']);
+            $this->assertDatabaseHas('user_notifications', ['user_id' => $uid, 'kind' => 'act', 'link_type' => 'ftask', 'title' => 'Gary submitted a task for review: Design the wheel artwork']);
         }
         $list()->call('openFeatureSubmit', $mine->id)->assertSet('fsid', null);   // already in review: no pop-up
         $this->assertNull($mine->fresh()->done_at);

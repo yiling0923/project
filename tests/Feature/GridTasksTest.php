@@ -33,7 +33,7 @@ class GridTasksTest extends TestCase
         $doer = $c->members->first(fn ($m) => $m->user_id !== $lead)->user_id;
         $t = $r->feature->tasks()->create(['rollout_id' => $r->id, 'name' => 'Start me zz', 'description' => 'x', 'due_date' => '2027-01-05', 'assignee_id' => $doer, 'created_by' => $lead]);
         $this->assertTrue(\App\Support\FeatureTaskFlow::start($t->fresh(), \App\Models\User::findOrFail($doer)));
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $lead, 'link_type' => 'campaign', 'link_id' => $c->id]);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $lead, 'link_type' => 'ftask', 'link_id' => $t->id]);
         $this->assertDatabaseMissing('user_notifications', ['user_id' => $doer, 'title' => \App\Models\User::findOrFail($doer)->name.' started a task: Start me zz']);
     }
 
@@ -78,5 +78,23 @@ class GridTasksTest extends TestCase
         $this->assertSame($doer->id, $t->created_by);
         $this->assertNotContains($doer->id, \App\Support\FeatureTaskFlow::reviewers($t));   // the PM / PIC reviews it
         $this->assertContains($lead, \App\Support\FeatureTaskFlow::reviewers($t));
+    }
+
+    public function test_a_campaign_task_notification_opens_that_task(): void
+    {
+        $this->seed(PmsDemoSeeder::class);
+        $c = Campaign::where('name', 'Christmas Event')->firstOrFail();
+        $r = $c->rollouts()->get()->first();
+        $lead = \App\Models\User::findOrFail($c->members->whereIn('role', ['pm', 'pic'])->first()->user_id);
+        $doer = \App\Models\User::findOrFail($c->members->first(fn ($m) => $m->user_id !== $lead->id)->user_id);
+        $t = $r->feature->tasks()->create(['rollout_id' => $r->id, 'name' => 'Open me zz', 'description' => 'x', 'due_date' => '2027-01-05', 'assignee_id' => $doer->id, 'created_by' => $lead->id]);
+        // the reviewer lands on the brand task with the Tasks list open
+        $url = \App\Support\Waiting::url('ftask', $t->id, $lead);
+        $this->assertStringContainsString('?ft='.$t->id, (string) $url);
+        $this->actingAs($lead)->get($url)->assertOk()->assertSee('Open me zz');
+        // the person doing it lands on My Tasks with the View Task pop-up
+        $mine = \App\Support\Waiting::url('ftask', $t->id, $doer);
+        $this->assertStringContainsString('/my-tasks?ft='.$t->id, (string) $mine);
+        $this->actingAs($doer)->get($mine)->assertOk()->assertSee('FTK-');
     }
 }

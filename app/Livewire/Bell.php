@@ -21,7 +21,7 @@ class Bell extends Component
 {
     public const IC = ['act' => 'clipboard-check', 'good' => 'circle-check', 'warn' => 'pause', 'bad' => 'undo-2', 'info' => 'bell'];
 
-    public const LINKS = ['confirm', 'project', 'campaign', 'roll', 'task'];
+    public const LINKS = ['confirm', 'project', 'campaign', 'roll', 'task', 'ftask'];
 
     /** The list is only worked out once the bell is opened (the number on the bell comes from the shell). */
     public bool $loaded = false;

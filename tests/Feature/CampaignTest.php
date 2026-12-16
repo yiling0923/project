@@ -322,7 +322,7 @@ class CampaignTest extends TestCase
         // a task given to someone else tells them (the bell); one given to yourself does not
         $mate = $c->members->first(fn ($m) => $m->user_id !== $this->user('leon.ong')->id)->user_id;
         $p->set('f.name', 'Get legal approval')->set('f.desc', 'Prize wording')->set('f.who', (string) $mate)->set('f.d', '2027-01-06')->call('addFeatureTask')->set('f.name', 'My own reminder')->set('f.desc', 'Self')->set('f.who', (string) $this->user('leon.ong')->id)->set('f.d', '2027-01-07')->call('addFeatureTask');
-        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'campaign', 'link_id' => $c->id]);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $mate, 'kind' => 'act', 'link_type' => 'ftask']);
         // the list is the whole team: also people who are only assigned to a brand task, not PM / PIC / Designer
         $workerOnly = $c->rollouts()->with('people')->get()->flatMap(fn ($r) => $r->people->pluck('id'))->unique()->first(fn ($id) => ! $c->members->contains('user_id', $id));
         if ($workerOnly) {

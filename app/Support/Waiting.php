@@ -67,9 +67,28 @@ class Waiting
             'confirm', 'project' => ($p = Project::find($id)) && $see->canOpenOverview($p) ? route('project', $p) : null,
             'campaign' => ($c = Campaign::find($id)) && $see->canOpenOverview($c) ? route('campaign', $c) : null,
             'roll' => ($r = Rollout::with('campaign')->find($id)) && $see->campaignVisible($r->campaign) ? route('campaign.roll', [$r->campaign, $r]) : null,
+            'ftask' => ($f = \App\Models\FeatureTask::with('feature.campaign')->find($id)) ? self::featureTaskLink($f, $me, $see) : null,
             'task' => ($t = Task::with('project')->find($id)) && ($t->assignee_id === $me->id || $t->reviewer_id === $me->id || $see->projectVisible($t->project)) ? self::taskLink($t, $me, $act) : null,
             default => null,
         };
+    }
+
+    /** A campaign task: the person doing it opens it in My Tasks; everyone else on the campaign sees it in its brand task. */
+    public static function featureTaskLink(\App\Models\FeatureTask $f, User $me, \App\Support\WorkAccess $see): ?string
+    {
+        $c = $f->feature?->campaign;
+        if (! $c) {
+            return null;
+        }
+        if ($f->assignee_id === $me->id && $me->hasPermission('mytasks')) {
+            return route('my-tasks', ['ft' => $f->id]);
+        }
+        if (! $see->campaignVisible($c)) {
+            return null;
+        }
+        $r = $f->rollout_id ? $f->rollout : $c->rollouts()->where('campaign_feature_id', $f->campaign_feature_id)->first();
+
+        return ($r ? route('campaign.roll', [$c, $r]) : route('campaign', $c)).'?ft='.$f->id;
     }
 
     /** Your own task opens in My tasks; anyone else's in the project's Tasks tab. Both open the task's view, or the popup named by $act. */

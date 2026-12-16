@@ -1133,3 +1133,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Tasks Pop-up Gap
 - Tasks pop-up: the add form (Task Name …) sits 8px closer to the task list above it. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Campaign Task Notifications Open The Task
+- Clicking a notification about a campaign task (given, edited, moved, started, updated, submitted, accepted, returned, reopened, flagged, extension, comment) now opens that task: the person doing it lands on My Tasks with the View Task pop-up; everyone else lands on the campaign's brand task with the Tasks list open. Before, it only opened the campaign page. New link type `ftask` in `user_notifications` (old notifications still open the campaign). "Removed a task" still opens the campaign (the task is gone). No migration.
