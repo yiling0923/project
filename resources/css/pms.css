@@ -3672,7 +3672,7 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 /* Milestones list: tighter cards, smaller milestone titles, tighter task rows (owner 2026-12-16) */
 .ms-list{gap:8px}
 .ms-h{padding:6px 14px;gap:6px 10px}
-.ms-h .t b{font-size:13px;font-weight:600}
+.ms-h .t b{font-size:14px;font-weight:600}
 .ms-h .t .xs{font-size:11px}
 .ms-h .dot{width:22px;height:22px;font-size:11px}
 .ms-prog{flex:0 0 150px}

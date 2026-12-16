@@ -1047,3 +1047,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Milestone title in the list is 12px (3px smaller than the original 15px).
 - Milestone title in the list is 10.5px (owner asked for 3px smaller than the 13.5px version).
 - Milestone title in the list is 13px (owner asked for bigger than 10.5px).
+- Milestone title in the list is 14px (owner's choice).
