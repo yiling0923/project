@@ -1045,3 +1045,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Milestones List Spacing
 - Milestones › List: less space between milestone cards, a thinner milestone header with a smaller title (15 → 13.5px), and tighter header and task rows. CSS only, no migration.
 - Milestone title in the list is 12px (3px smaller than the original 15px).
+- Milestone title in the list is 10.5px (owner asked for 3px smaller than the 13.5px version).
