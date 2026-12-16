@@ -3784,3 +3784,9 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .np-steps li.go{cursor:pointer}
 .np-steps li.go:hover{filter:brightness(.96);text-decoration:none}
 .np-steps li.go:focus-visible{outline:2px solid #2f7de1;outline-offset:2px}
+
+/* Company box in New Project: a drop-down like the others, with a text box inside (2026-12-16) */
+.cs-b .cs-in{flex:1;min-width:0;border:0;background:transparent;outline:0;padding:0;font:inherit;color:inherit;height:100%;box-shadow:none}
+.cs-b .cs-in::placeholder{color:#7a8aa8}
+.cs-b:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,111,224,.18)}
+.cs-b .cs-c{cursor:pointer}

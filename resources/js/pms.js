@@ -77,6 +77,45 @@ window.toast = toast;document.addEventListener('livewire:init', () => {
    <x-pick>: opts = [{id, label: "Name · rest", group}], model = $wire.entangle(...) for one person,
    or field = 'who' etc. to add a person through $wire.pickAdd(field, id) (chips above it). */
 document.addEventListener('alpine:init', () => {
+    /* Company box (New Project): the same look as the other drop-downs, but you may also type a name that is not in the list. */
+    window.Alpine.data('combo', (opts, model) => ({
+        opts, val: model, open: false, act: -1, pos: '', panelEl: null, _l: null,
+        get vis() {
+            const q = String(this.val ?? '').trim().toLowerCase();
+            const hit = this.opts.filter(o => o.toLowerCase().includes(q));
+            return !q || hit.length === 1 && hit[0].toLowerCase() === q ? this.opts : hit;   // an exact match still shows the whole list
+        },
+        toggle() { this.open ? this.close() : (this.$refs.inp.focus(), this.show()); },
+        show() {
+            if (this.open) { this.$nextTick(() => this.place()); return; }
+            this.act = -1; this.open = true;
+            this.$nextTick(() => this.place());
+            const out = e => { if (!this.panelEl.contains(e.target) && !this.$refs.btn.contains(e.target)) this.close(); };
+            const scr = e => { if (!this.panelEl.contains(e.target)) this.close(); };
+            const rs = () => this.close();
+            document.addEventListener('mousedown', out, true);
+            window.addEventListener('scroll', scr, true);
+            window.addEventListener('resize', rs);
+            this._l = () => { document.removeEventListener('mousedown', out, true); window.removeEventListener('scroll', scr, true); window.removeEventListener('resize', rs); };
+        },
+        close() { if (!this.open) return; this.open = false; this._l?.(); this._l = null; },
+        destroy() { this._l?.(); },
+        place() {
+            const r = this.$refs.btn.getBoundingClientRect(), w = r.width, h = this.panelEl.offsetHeight, below = innerHeight - r.bottom;
+            const up = below < Math.min(h, 300) + 16 && r.top > below;
+            this.pos = `width:${w}px;left:${Math.max(8, Math.min(r.left, innerWidth - w - 8))}px;` + (up ? `bottom:${innerHeight - r.top + 6}px` : `top:${r.bottom + 6}px`);
+        },
+        scroll() { this.$nextTick(() => this.panelEl?.querySelector('.cs-o.act')?.scrollIntoView({ block: 'nearest' })); },
+        pick(o) { if (o == null) return; this.val = o; this.close(); this.$refs.inp.focus(); },
+        key(e) {
+            if (e.key === 'ArrowDown') { e.preventDefault(); if (!this.open) this.show(); this.act = Math.min(this.vis.length - 1, this.act + 1); this.scroll(); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); this.act = Math.max(0, this.act - 1); this.scroll(); }
+            else if (e.key === 'Enter' && this.open && this.act >= 0) { e.preventDefault(); this.pick(this.vis[this.act]); }
+            else if (e.key === 'Escape' && this.open) { e.preventDefault(); e.stopPropagation(); this.close(); }   // only the list closes, not the popup
+            else if (e.key === 'Tab') { this.close(); }
+        },
+    }));
+
     window.Alpine.data('pick', (opts, model, field) => ({
         opts, sel: model, field, open: false, q: '', act: 0, pos: '', panelEl: null, _l: null,
         get chosen() { return this.opts.find(o => o.id === String(this.sel ?? '')); },

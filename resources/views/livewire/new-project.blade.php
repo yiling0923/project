@@ -30,8 +30,26 @@
                 @if ($step === 1)
                 <div class="fgrid">
                     <div><label for="np-n">Project Name {!! $req !!}</label><input class="input" id="np-n" maxlength="150" placeholder="e.g. Clinic Booking Platform" autocomplete="off" wire:model="f.name" autofocus></div>
-                    <div><label for="np-c">Company</label><input class="input" id="np-c" list="np-cl" maxlength="150" placeholder="Company name or Internal" autocomplete="off" wire:model="f.client">
-                        <datalist id="np-cl"><option value="Internal">@foreach ($this->clients as $c)<option value="{{ $c }}">@endforeach</datalist></div>
+                    <div><label for="np-c">Company</label>
+                        <div class="cs cs-combo" x-data="combo(@js(array_values(array_merge(['Internal'], $this->clients->all()))), $wire.entangle('f.client'))">
+                            <div class="cs-b" x-ref="btn" :aria-expanded="open">
+                                <input class="cs-in" id="np-c" x-ref="inp" x-model="val" maxlength="150" placeholder="Company name or Internal" autocomplete="off" role="combobox" aria-autocomplete="list" :aria-expanded="open" x-on:focus="show()" x-on:input="show()" x-on:keydown="key($event)">
+                                <svg class="cs-c" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" x-on:mousedown.prevent="toggle()"><path d="m6 9 6 6 6-6"/></svg>
+                            </div>
+                            <template x-teleport="body">
+                                <div class="cs-p" role="listbox" tabindex="-1" x-show="open" x-init="panelEl = $el" :style="pos" style="display:none">
+                                    <div class="cs-list" @mousedown.prevent>
+                                        <template x-for="(o, i) in vis" :key="o">
+                                            <div class="cs-o" role="option" :class="{ act: i === act, on: o === val }" :aria-selected="o === val" @click="pick(o)" @mousemove="act = i">
+                                                <span class="cs-tx"><b x-text="o"></b></span>
+                                                <svg x-show="o === val" class="cs-k" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                                            </div>
+                                        </template>
+                                        <div class="cs-e" x-show="!vis.length">Not in the list. It will be used as you typed it.</div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div></div>
                 </div>
                 <div class="fgrid g3">
                     <div><label for="np-s">Start {!! $req !!}</label><input class="input" id="np-s" type="date" wire:model.live="f.start"></div>
