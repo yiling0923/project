@@ -957,4 +957,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - No migration. Test: `TabRefreshTest` (2). Full suite: only the 4 known date-dependent failures.
 
 ## 2026-12-16 — Wizard Steps Without Arrows
-- New Project / New Campaign step bar: the connector lines and arrows are hidden; steps are plain numbered chips of equal width. CSS only, no migration.
+- New Project / New Campaign step bar: equal-width chips with one small chevron between them (no long connector line). CSS only, no migration.
