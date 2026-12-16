@@ -3662,3 +3662,9 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .gt-ext{top:11px;height:24px;border-radius:0 7px 7px 0}
 .gt-ol{font-size:11px;padding:1px 6px}
 .gt-chip{padding:5px 12px;font-size:12px}
+
+/* Timeline left column: less space around the arrow and the number dot (owner 2026-12-16) */
+.gt-l{gap:5px;padding:0 8px 0 4px}
+.gt-tg{width:20px;height:20px}
+.gt-r.t .gt-l{padding-left:30px}
+.gt-hd .gt-l{padding-left:12px}
