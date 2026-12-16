@@ -975,3 +975,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Add Task Focus Ring
 - Add / Edit Task pop-up (campaigns): the blue focus ring of the first field was cut at the left and right; the form now has 4px room around it. CSS only, no migration.
+
+## 2026-12-16 — Brand Drawer Task Rows Colour
+- Brand drawer › Tasks card: each task row now has the same strong status tint and coloured left edge as the Tasks pop-up. CSS plus a class on the row, no migration.

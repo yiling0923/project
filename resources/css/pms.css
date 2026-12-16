@@ -3534,3 +3534,14 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 /* Add / Edit Task pop-up: room for the focus ring so it is not cut at the sides (user 2026-12-16) */
 form.modal.ftk.one>.ftk-add{padding:4px!important;margin:0 -4px!important;overflow:visible}
 form.modal.ftk.one{overflow-x:visible}
+
+/* Brand drawer › Tasks card: each row has the strong status tint and edge, like the Tasks pop-up (user 2026-12-16) */
+.dr-tk{border:1px solid transparent;border-left:3px solid var(--tn,#9aa8c3);border-radius:8px;background:var(--tb,#e9eef6);padding:6px 8px;margin-bottom:4px}
+.dr-tk:last-of-type{border-bottom:1px solid transparent}
+.dr-tk.tn-c-gray{--tn:#9aa8c3;--tb:#e9eef6}
+.dr-tk.tn-c-blue,.dr-tk.tn-c-sky{--tn:#2f7de1;--tb:#dce9ff}
+.dr-tk.tn-c-green{--tn:#12a594;--tb:#d3f1ea}
+.dr-tk.tn-c-red{--tn:#d9534f;--tb:#fcdcdc}
+.dr-tk.tn-c-violet{--tn:#8a63d9;--tb:#e8e0fc}
+.dr-tk.tn-c-amber{--tn:#e0a032;--tb:#ffecc2}
+.dr-tk.tn-c-orange{--tn:#e8772e;--tb:#ffe3d0}
