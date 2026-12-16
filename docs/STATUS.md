@@ -1011,3 +1011,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Brand Tasks Search Full Width
 - Brand tasks toolbar: the search box now fills all the free width (it stopped at 420px before). CSS only, no migration.
+
+## 2026-12-16 — Same Title Row Colour On All Tables
+- Every table title row (lists, tables, and the Brand tasks grid header) uses the same light blue (`#e6eef9`) as the Employees By Team tables. CSS only, no migration.

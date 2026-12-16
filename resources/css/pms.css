@@ -3606,3 +3606,6 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 /* Brand tasks bar: the search takes all the free width (owner 2026-12-16) */
 .cg-bar .cg-row .search{flex:1 1 260px;max-width:none}
 .cg-bar .cg-sp{display:none}
+
+/* Table title rows: the same visible blue tint everywhere (owner 2026-12-16) */
+.tbl th,.tbl thead th,.cgrid thead th,.cg-desk .cgrid th.corner,.cgrid th.corner{background:#e6eef9;color:#4a5d86;border-bottom-color:#cfdcee}
