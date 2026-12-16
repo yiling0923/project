@@ -1005,3 +1005,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Task "Material" Box And Longer Description
 - The optional "API / Staging Link" on tasks is renamed **Material** and is now a text area (up to 1000 characters; links, files, notes, one per line) that can be pulled longer. Web addresses in it are clickable on the task row (campaigns) and View Task (projects). Description boxes in Add / Edit Task are taller and can also be pulled longer.
 - New migration `2026_12_16_000002_make_task_ref_link_text` (column `ref_link` becomes text). New helper `App\Support\Material`.
+
+## 2026-12-16 — View Task As Soft Cards
+- View Task pop-ups (campaign and project tasks): Description, each detail (Feature, Due, Assigned To, Reviewer, Created, Started, Time Used), Progress and Progress Updates are separate white cards with a thin border, a coloured left edge (blue details, grey description, green progress, violet updates) and a light shadow. Owner picked option A from the design image. CSS only, no migration.
