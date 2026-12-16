@@ -938,3 +938,6 @@ Owner: remove the Sort box and show the three filters as buttons. The Filters po
 
 ## 2026-12-16 — Pick list width, cut-off focus ring, stronger note colours
 Owner screenshots: (1) the "Assign To" list was wider than its box (the pick list had a 320px minimum); it now has the width of its box (200px minimum). (2) The blue focus ring of a field next to the edge of a pop-up was cut off at the left and right; the pop-up body now has 4px of room for it. (3) Info notes, the task rows and header of the task pop-up, and the Head of Department row of the Organization Chart have a stronger background colour (#dcebff note, status tints such as #dce9ff, #d3f1ea, #fcdcdc, #ffecc2). CSS and one JS number, no migration.
+
+## 2026-12-16 — Less space between fields in pop-ups
+Owner (Requirements pop-up): too much space between a text box and the next label. Boxes in pop-up forms are block elements now (no extra line gap under them) and the row gap is 6px, label gap 3px. CSS only, no migration.

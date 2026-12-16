@@ -3489,3 +3489,7 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .oc-hod{background:#dcebff}
 /* the focus ring of a field next to the edge of a pop-up body is no longer cut off */
 .modal .np-body{padding-left:4px;padding-right:4px;margin-left:-4px;margin-right:-4px}
+/* Pop-ups: less space between a box and the next label (owner 2026-12-16) */
+.fgrid textarea.input,.fgrid select.input,.fgrid input.input{display:block}
+.modal .fgrid{row-gap:6px}
+.modal .fgrid>div>label{margin-bottom:3px}
