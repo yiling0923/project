@@ -3568,3 +3568,8 @@ form.modal.ftk.one{overflow-x:visible}
 .phero-row .phero .pstats{row-gap:8px}
 .phero-row .phero .pstats>div:nth-child(n+4){padding-top:0}
 .phero-row>.phero{align-self:start}
+
+/* Brand Tasks toolbar: slimmer bar (user 2026-12-16) */
+.card.cg-bar{padding:0}
+.cg-bar .cg-row{padding:6px 12px;gap:8px}
+.cg-bar{margin-bottom:8px}

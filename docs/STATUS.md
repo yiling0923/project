@@ -985,3 +985,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Campaign / Project Header Spacing
 - Header card (ring, code, stats): smaller gap under the ring and above the stats row; the card no longer stretches to the height of the card beside it. CSS only, no migration.
+
+## 2026-12-16 — Brand Tasks Toolbar Padding
+- Brand Tasks toolbar (search, Filters, Grid/List, Select, Feature, Brand): smaller padding above and below, so the bar is slimmer. CSS only, no migration.
