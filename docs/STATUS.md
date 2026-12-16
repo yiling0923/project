@@ -935,3 +935,6 @@ Owner: the panel looked always open and had a gap above it. It is closed on ever
 
 ## 2026-12-16 — Projects & Campaigns toolbar: three filter buttons, no Sort box
 Owner: remove the Sort box and show the three filters as buttons. The Filters pop-over is gone; Status, Client and Managed By are now three drop-downs in the toolbar (All Statuses / All Clients / All Managers), like Employees. The Sort box is removed (the column headers still sort). The filter chips and Clear all below the toolbar stay. View and CSS only, no migration.
+
+## 2026-12-16 — Pick list width, cut-off focus ring, stronger note colours
+Owner screenshots: (1) the "Assign To" list was wider than its box (the pick list had a 320px minimum); it now has the width of its box (200px minimum). (2) The blue focus ring of a field next to the edge of a pop-up was cut off at the left and right; the pop-up body now has 4px of room for it. (3) Info notes, the task rows and header of the task pop-up, and the Head of Department row of the Organization Chart have a stronger background colour (#dcebff note, status tints such as #dce9ff, #d3f1ea, #fcdcdc, #ffecc2). CSS and one JS number, no migration.

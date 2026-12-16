@@ -3474,3 +3474,18 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 /* Projects & Campaigns toolbar: Status, Client and Managed By are three drop-down buttons; no Sort box (owner 2026-12-16) */
 .toolbar>.input.sel.f-wl{flex:0 0 160px;width:160px;min-width:0;max-width:none;text-overflow:ellipsis}
 @media(max-width:1023px){.toolbar>.input.sel.f-wl{flex:1 1 140px;width:auto}}
+/* Info notes and task rows: the background colour is easier to see (owner 2026-12-16) */
+.note{background:#dcebff;color:#26406b}
+.note.warn{background:#ffe7ad;color:#5f3d00}
+.note.bad{background:#fbd3d3}
+.ftk .ftk-r.tn-c-gray{--tb:#e9eef6}
+.ftk .ftk-r.tn-c-blue,.ftk .ftk-r.tn-c-sky{--tb:#dce9ff}
+.ftk .ftk-r.tn-c-green{--tb:#d3f1ea}
+.ftk .ftk-r.tn-c-red{--tb:#fcdcdc}
+.ftk .ftk-r.tn-c-violet{--tb:#e8e0fc}
+.ftk .ftk-r.tn-c-amber{--tb:#ffecc2}
+.ftk .ftk-r.tn-c-orange{--tb:#ffe3d0}
+.ftk .ftk-hd{background:#d6e3f7}
+.oc-hod{background:#dcebff}
+/* the focus ring of a field next to the edge of a pop-up body is no longer cut off */
+.modal .np-body{padding-left:4px;padding-right:4px;margin-left:-4px;margin-right:-4px}
