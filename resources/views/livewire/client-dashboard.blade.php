@@ -40,7 +40,7 @@
 
     <div class="ov-tiles">
         @foreach ($this->boxes as [$key, $title, $icon, $chip, $rows, $empty])
-            <a class="card ov-tile" href="#cd-{{ $key }}"><span class="ov-ic t-{{ $tone[$key] }}"><x-ic :name="$icon" /></span><div><b>{{ $rows->count() }}</b><span class="small muted">{{ \Illuminate\Support\Str::after($title, '· ') }}</span></div></a>
+            <a class="card ov-tile" href="{{ route('client.work', ['tab' => ['input' => 'attention', 'test' => 'attention', 'soon' => 'soon', 'live' => 'active'][$key] ?? 'active']) }}"><span class="ov-ic t-{{ $tone[$key] }}"><x-ic :name="$icon" /></span><div><b>{{ $rows->count() }}</b><span class="small muted">{{ \Illuminate\Support\Str::after($title, '· ') }}</span></div></a>
         @endforeach
     </div>
 
