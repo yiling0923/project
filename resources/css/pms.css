@@ -3696,3 +3696,18 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .modal-h>h3{padding-top:0;align-self:center;flex:1;min-width:0}
 .modal-h:has(>div>h3:only-child){align-items:center}
 .modal-h:has(>div>h3:only-child) h3{padding-top:0}
+
+/* Client Dashboard: same scale as the staff pages — smaller text, tighter boxes (owner 2026-12-16) */
+.cd-greet{padding:11px 16px;font-size:13px;line-height:1.45;border-radius:12px}
+.cd-grid{gap:12px}
+.cd-box{padding:12px 14px;gap:6px}
+.cd-h{gap:8px;margin-bottom:2px}
+.cd-h h3{font-size:13.5px;font-weight:600}
+.cd-h>b{font-size:15px;font-weight:600}
+.chip.cd-ico{padding:5px}
+.chip.cd-ico svg.lucide{width:14px;height:14px}
+.cd-item{padding:6px 10px;gap:8px;border-radius:9px}
+.cd-t b{font-size:12.5px;font-weight:600}
+.cd-t span{font-size:11px}
+.cd-item .btn{height:26px;padding:0 10px;font-size:12px}
+.cd-box>p.small{font-size:12px}

@@ -1054,3 +1054,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Pop-up Title Centred On The Icon
 - Pop-ups whose header has only a title (no grey line under it), e.g. "Add Attendance Map For E9 (VN)", now centre the title vertically on the icon; before it sat a little high. Headers with a sub line are unchanged. CSS only, no migration.
+
+## 2026-12-16 — Client Dashboard Smaller
+- Client portal › Dashboard: the greeting bar, the four boxes, titles, rows and buttons use the same smaller scale as the staff pages (title 13.5px, rows 12.5px / 11px, buttons 26px high). The sidebar is the same component as the staff one and is unchanged. CSS only, no migration.
