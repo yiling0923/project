@@ -1126,3 +1126,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Add Task Note Even Tighter
 - The "This task is assigned to you…" note in Add Task: padding 4px × 10px (was 7px × 10px), and it sits closer to the fields above and below. Needs `npm run build`. No migration.
+
+## 2026-12-16 — Comments Box Tighter
+- Tasks pop-up › Comments: less padding around the list, the label, the box (shorter) and the buttons. Needs `npm run build`. No migration.
