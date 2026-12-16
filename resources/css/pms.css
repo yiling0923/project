@@ -3530,3 +3530,7 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 
 /* Employees By Team: column-title row has a visible tint (user 2026-12-16) */
 .tbl.et thead th{background:#e6eef9;color:#4a5d86;border-bottom-color:#cfdcee}
+
+/* Add / Edit Task pop-up: room for the focus ring so it is not cut at the sides (user 2026-12-16) */
+form.modal.ftk.one>.ftk-add{padding:4px!important;margin:0 -4px!important;overflow:visible}
+form.modal.ftk.one{overflow-x:visible}

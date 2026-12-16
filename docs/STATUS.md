@@ -972,3 +972,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Every task (campaign feature tasks and project tasks) has an optional "API / Staging Link" field in Add / Edit Task. It must start with http:// or https://. It shows as a link in the task row (campaigns) and in View Task (projects). Changes go to the task history.
 - New migration `2026_12_16_000001_add_ref_link_to_tasks` (column `ref_link` on `tasks` and `feature_tasks`). Tasks are not part of DataPackage, so no export change.
 - Access: "PIC sees the team's tasks" and "Joe, Ee Xin, Wei Ee see every campaign and project" are already rules (PIC / PM see all; Access Roles › See all projects and campaigns); nothing to build. ❓ Confirm those three users have the role with that setting.
+
+## 2026-12-16 — Add Task Focus Ring
+- Add / Edit Task pop-up (campaigns): the blue focus ring of the first field was cut at the left and right; the form now has 4px room around it. CSS only, no migration.
