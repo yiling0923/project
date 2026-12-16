@@ -1153,8 +1153,7 @@ class CampaignPage extends Component
     /** Staff on the campaign (its team, or the people of one of the feature's brand boxes) may add a task for themself (owner 2026-12-16); the PM / PIC reviews it when it is done. */
     public function canAddOwnFeatureTask(): bool
     {
-        $fe = $this->featureOf();
-        if ($this->me->isClient() || ! $fe || ! $this->campaign->isLive()) {
+        if ($this->me->isClient() || ! $this->campaign->isLive()) {
             return false;
         }
         $c = $this->campaign;
