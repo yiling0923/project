@@ -3639,3 +3639,26 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 /* Roadmap: start / end dates sit under the line so the Today marker never covers them; no empty space under the cards */
 .rm-e{top:16px;font-size:10.5px}
 .rm-cards{padding:28px 30px 12px;align-items:start}
+
+/* Milestones Timeline: smaller scale — shorter rows, slimmer bars, smaller text (owner 2026-12-16). Left column 272 → 240px. */
+.gt{width:calc(240px + var(--w))}
+.gt-hd,.gt-r{grid-template-columns:240px var(--w,minmax(0,1fr))}
+.gt.fit .gt-hd,.gt.fit .gt-r{grid-template-columns:240px minmax(0,1fr)}
+.gt-gl{left:240px}
+.gt-hd .gt-l,.gt-hd .gt-t{height:32px}
+.gt-hd .gt-l{padding:9px 12px;font-size:11px}
+.gt-tk{top:9px;font-size:11px}
+.gt-tdl{top:5px;font-size:10px;padding:2px 7px}
+.gt-l{height:46px;gap:8px;padding:0 10px 0 12px}
+.gt-t{height:46px}
+.gt-r.t .gt-l{height:38px;padding-left:40px}.gt-r.t .gt-t{height:38px}
+.gt-n b{font-size:12.5px}.gt-r.t .gt-n b{font-size:12px}
+.gt-n span{font-size:11px}
+.gt-l .dot{width:22px;height:22px;font-size:11px}
+.gt-l .icon-btn{width:26px;height:26px}
+.gt-bar{top:11px;height:24px;border-radius:7px}
+.gt-r.t .gt-bar{top:12px;height:14px;border-radius:5px}
+.gt-bar span{font-size:11px;padding:0 9px}
+.gt-ext{top:11px;height:24px;border-radius:0 7px 7px 0}
+.gt-ol{font-size:11px;padding:1px 6px}
+.gt-chip{padding:5px 12px;font-size:12px}

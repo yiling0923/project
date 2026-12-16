@@ -321,7 +321,7 @@ document.addEventListener('click', e => { if (!e.target.closest('details.wl-dd')
 /* ---------- Project › Milestones › Timeline: scroll so "Today" is in view (mock tlJump) ---------- */
 window.tlJump = () => {
     const sc = document.getElementById('gt-scroll'), td = sc && sc.querySelector('.gt-today');
-    if (td && !sc.querySelector('.gt.fit')) sc.scrollLeft = Math.max(0, td.offsetLeft - 0.25 * (sc.clientWidth - 272));
+    if (td && !sc.querySelector('.gt.fit')) sc.scrollLeft = Math.max(0, td.offsetLeft - 0.25 * (sc.clientWidth - 240));
 };
 
 /* ---------- Bell (mock js/notify.js renderBell): the panel is the Bell Livewire component; these keep the two 🔔 buttons in step ---------- */
