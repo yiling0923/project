@@ -3527,3 +3527,6 @@ a:hover,button:hover,.link:hover,summary:hover{text-decoration:none}
 .tbl.et td{padding:5px 14px}
 .tbl.et tbody td[colspan]{padding-top:8px;padding-bottom:8px}
 .et-dt{padding:2px 0;margin:-2px 0}
+
+/* Employees By Team: column-title row has a visible tint (user 2026-12-16) */
+.tbl.et thead th{background:#e6eef9;color:#4a5d86;border-bottom-color:#cfdcee}

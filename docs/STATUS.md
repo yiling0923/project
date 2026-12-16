@@ -964,3 +964,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Employees By Team Spacing
 - By Team view: smaller gaps above the table, between departments and teams, and in the team header and table rows. CSS only, no migration.
+
+## 2026-12-16 — Employees Column Title Row Colour
+- By Team tables: the column-title row now has a visible blue tint (`#e6eef9`); before it was almost white. CSS only, no migration.
