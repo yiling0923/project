@@ -1025,3 +1025,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Professional Wording In Request Extension
 - Request Extension pop-up: reasons are now "Dependency delayed or incomplete", "Technical issue", "Effort underestimated", "Leave or illness", "Client or external dependency"; the hint, placeholder and approval note are rewritten in plain professional English. Extension requests saved earlier keep the old reason text. No migration.
+
+## 2026-12-16 — Staging And Live Links Smaller
+- Staging and Live Links card: the link is smaller (12.5px, one line, cut with … when long, the full address shows on hover), the icons and row padding are smaller. CSS plus a title on the link, no migration.

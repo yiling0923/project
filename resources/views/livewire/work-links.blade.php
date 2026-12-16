@@ -11,7 +11,7 @@
         @foreach (WorkLinks::KINDS as $k => [$label, $icon, $short])
             @php $v = $x->link($k); @endphp
             @if ($v)
-                <div class="lk-row"><span class="lk-ic {{ $k }}"><x-ic :name="$icon" /></span><div style="min-width:0"><div class="small"><b>{{ $label }}</b></div><a class="link lk-url" href="{{ $v->url }}" target="_blank" rel="noopener noreferrer">{{ $v->url }}</a><div class="xs muted">Added by {{ $v->adder?->name ?? '—' }} · {{ $v->added_on->format('d/m/y') }}</div></div>
+                <div class="lk-row"><span class="lk-ic {{ $k }}"><x-ic :name="$icon" /></span><div style="min-width:0"><div class="small"><b>{{ $label }}</b></div><a class="link lk-url" title="{{ $v->url }}" href="{{ $v->url }}" target="_blank" rel="noopener noreferrer">{{ $v->url }}</a><div class="xs muted">Added by {{ $v->adder?->name ?? '—' }} · {{ $v->added_on->format('d/m/y') }}</div></div>
                     <div class="tact"><x-ib icon="copy" tip="Copy link" tone="bd" x-on:click="navigator.clipboard.writeText(@js($v->url)).then(() => toast('Link copied', 'check'))" />
                         @if ($can)<x-ib icon="pencil" tip="Change the {{ $short }} link" tone="bd" wire:click="openLink('{{ $k }}')" /><x-ib icon="trash-2" tip="Remove the {{ $short }} link" tone="bd dng" wire:click="askRemove('{{ $k }}')" />@endif</div></div>
             @else
