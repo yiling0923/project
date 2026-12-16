@@ -3756,3 +3756,5 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .ftk .ftk-rs .ftk-rb{margin-top:6px}
 .ftk .ftk-rs:has(.ftk-cm){padding:4px 4px 6px 3px;margin:0}
 .ftk .ftk-rs .ftk-cmi{gap:6px}
+/* Tasks pop-up: the add form sits closer to the task list above it (2026-12-16) */
+form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
