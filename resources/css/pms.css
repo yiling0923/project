@@ -3668,3 +3668,14 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .gt-tg{width:20px;height:20px}
 .gt-r.t .gt-l{padding-left:30px}
 .gt-hd .gt-l{padding-left:12px}
+
+/* Milestones list: tighter cards, smaller milestone titles, tighter task rows (owner 2026-12-16) */
+.ms-list{gap:8px}
+.ms-h{padding:6px 14px;gap:6px 10px}
+.ms-h .t b{font-size:13.5px;font-weight:600}
+.ms-h .t .xs{font-size:11px}
+.ms-h .dot{width:22px;height:22px;font-size:11px}
+.ms-prog{flex:0 0 150px}
+.ms .tbl th{padding:5px 12px}
+.ms .tbl td{padding:5px 12px}
+.ms-none{padding:8px 16px;font-size:12.5px}

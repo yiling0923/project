@@ -1041,3 +1041,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Milestones Timeline Smaller
 - Milestones › Timeline: shorter rows (64 → 46px), slimmer bars, smaller text and dots, narrower left column (272 → 240px); the header row and the Today flag are smaller too. CSS (+ one number in the scroll-to-today script), no migration.
 - Timeline left column: smaller gaps between the open arrow, the number dot and the name (arrow 20px, gap 5px, left padding 4px).
+
+## 2026-12-16 — Milestones List Spacing
+- Milestones › List: less space between milestone cards, a thinner milestone header with a smaller title (15 → 13.5px), and tighter header and task rows. CSS only, no migration.
