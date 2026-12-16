@@ -206,10 +206,11 @@ class MyTasksTest extends TestCase
         $this->actingAs($this->user('gan.siong.yi'));
         \App\Models\ActivityLog::create(['project_id' => $t->project_id, 'task_id' => $t->id, 'action' => 'Started', 'detail' => $t->name]);   // so History shows
 
-        // View task: History is behind a switch that starts off
+        // View task: Comments and History are two tabs (2026-12-16); History is the second tab and starts hidden
         $html = Livewire::test(TaskList::class, ['scope' => 'review'])->call('open', 'view', $t->id)->html();
-        $this->assertStringContainsString('aria-label="Show history"', $html);
-        $this->assertMatchesRegularExpression('/<div x-show="open" style="display:none/', $html);
+        $this->assertStringContainsString('History (1)', $html);
+        $this->assertStringContainsString('Comments (0)', $html);
+        $this->assertMatchesRegularExpression('/x-show="tab === .h."\s+style="display:none"/', $html);
 
         // Back = one level up (2026-11-24): a project page goes to Projects & Campaigns; menu pages have no Back
         $this->get(route('project', $t->project))->assertSee('class="icon-btn bd back-btn" href="'.route('work').'"', false);

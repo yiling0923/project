@@ -77,21 +77,23 @@
                             <ol>@foreach ($t->updates as $u)<li class="{{ str_starts_with((string) $u->note, 'Returned') ? 'r' : ($u->progress >= 100 ? 'g' : '') }}"><div class="t"><b>{{ $u->progress }}% done</b><span>· {{ $u->user->name }} · {{ $u->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $u->note) !== '')<div class="d">{{ $u->note }}</div>@endif</li>@endforeach</ol>
                         @else<div class="small muted">No updates yet.</div>@endif
                     </div>
-                    @if ($this->rules->canComment($t) || $t->comments->count())
-                        <div class="tv-l tv-cm"><span class="k">Comments ({{ $t->comments->count() }})</span>
-                            @forelse ($t->comments as $cm)<div class="ftk-cmi" wire:key="tcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->body)) !!}</div></div></div>
-                            @empty<div class="small muted">No comments yet.</div>@endforelse
-                            @if ($this->rules->canComment($t))
-                                <textarea class="input grow" rows="2" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment. Everyone on the task is told." wire:model="cmt"></textarea>
-                                @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
-                                <div><button type="button" class="btn sm" wire:click="postComment"><x-ic name="send" />Post comment</button></div>
+                    @php $canCm = $this->rules->canComment($t); $nCm = $t->comments->count(); $nHist = min(10, $t->logs->count()); @endphp
+                    @if ($canCm || $nCm || $nHist)
+                        {{-- Comments and History share one block with two tabs (owner 2026-12-16, option B) --}}
+                        <div class="tv-l tv-tabs" x-data="{ tab: '{{ $canCm || $nCm ? 'c' : 'h' }}' }">
+                            <div class="tv-tb" role="tablist">@if ($canCm || $nCm)<button type="button" role="tab" :class="{ on: tab === 'c' }" x-on:click="tab = 'c'">Comments ({{ $nCm }})</button>@endif @if ($nHist)<button type="button" role="tab" :class="{ on: tab === 'h' }" x-on:click="tab = 'h'">History ({{ $nHist }})</button>@endif</div>
+                            @if ($canCm || $nCm)
+                            <div x-show="tab === 'c'" class="tv-cp">
+                                @forelse ($t->comments as $cm)<div class="tv-cmi" wire:key="tcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->body)) !!}</div></div></div>
+                                @empty<div class="small muted tv-none">No comments yet.</div>@endforelse
+                                @if ($canCm)
+                                    <div class="tv-cmp"><textarea rows="1" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment…" wire:model="cmt" x-data x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 140) + 'px'" x-init="$watch('$wire.cmt', v => { if (!v) $el.style.height = '' })"></textarea><button type="button" class="btn sm" wire:click="postComment"><x-ic name="send" />Post</button></div>
+                                    @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+                                @endif
+                            </div>
                             @endif
+                            @if ($nHist)<div x-show="tab === 'h'" @if ($canCm || $nCm) style="display:none" @endif><ol>@foreach ($t->logs->take(10) as $h)@php $ha = strtolower((string) $h->action); $hc = \Illuminate\Support\Str::contains($ha, ['rework', 'flagged', 'return']) ? 'r' : (\Illuminate\Support\Str::contains($ha, ['cleared', 'accept', 'done', 'submitted']) ? 'g' : ''); @endphp<li class="{{ $hc }}"><div class="t"><b>{{ $h->action }}</b><span>· {{ $h->user?->name }} · {{ $h->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $h->detail) !== '')<div class="d">{{ $h->detail }}</div>@endif @if ($h->reason)<q>{{ $h->reason }}</q>@endif</li>@endforeach</ol></div>@endif
                         </div>
-                    @endif
-                    @if ($t->logs->count())
-                        {{-- History is a drop-down, closed by default (user 2026-11-24) --}}
-                        <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $t->logs->count()) }})</span><x-ic name="chevron-down" /></button>
-                            <div x-show="open" style="display:none;margin-top:6px"><ol>@foreach ($t->logs->take(10) as $h)@php $ha = strtolower((string) $h->action); $hc = \Illuminate\Support\Str::contains($ha, ['rework', 'flagged', 'return']) ? 'r' : (\Illuminate\Support\Str::contains($ha, ['cleared', 'accept', 'done', 'submitted']) ? 'g' : ''); @endphp<li class="{{ $hc }}"><div class="t"><b>{{ $h->action }}</b><span>· {{ $h->user?->name }} · {{ $h->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $h->detail) !== '')<div class="d">{{ $h->detail }}</div>@endif @if ($h->reason)<q>{{ $h->reason }}</q>@endif</li>@endforeach</ol></div></div>
                     @endif
                 </div>
                 @break

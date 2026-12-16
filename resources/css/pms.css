@@ -3758,3 +3758,17 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .ftk .ftk-rs .ftk-cmi{gap:6px}
 /* Tasks pop-up: the add form sits closer to the task list above it (2026-12-16) */
 form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
+
+/* View Task: Comments and History in one block with two tabs; the Post button is a small blue button in the box (owner 2026-12-16) */
+.tv-tabs{margin-top:12px}
+.tv-tb{display:flex;gap:4px;border-bottom:1px solid var(--line2);margin-bottom:8px}
+.tv-tb button{background:none;border:0;padding:6px 12px;font-size:12.5px;font-weight:600;color:var(--mut,#6b7aa0);border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tv-tb button.on{color:#2f7de1;border-bottom-color:#2f7de1}
+.tv-tb button:hover{text-decoration:none;color:#2f7de1}
+.tv-cmi{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line2)}
+.tv-cmi>div{min-width:0;flex:1}.tv-cmi .small{overflow-wrap:anywhere}
+.tv-none{padding:4px 0 6px}
+.tv-cmp{display:flex;gap:8px;align-items:flex-end;background:#f4f8fe;border:1px solid #d3e0f3;border-radius:10px;padding:5px 5px 5px 10px;margin-top:8px}
+.tv-cmp textarea{flex:1;border:0;background:transparent;outline:0;resize:none;font:inherit;font-size:13px;line-height:1.4;padding:6px 0;min-height:30px;max-height:140px;color:inherit}
+.tv-cmp .btn{flex:none}
+.tv-cp .err{margin-top:6px}

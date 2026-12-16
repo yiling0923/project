@@ -1136,3 +1136,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Campaign Task Notifications Open The Task
 - Clicking a notification about a campaign task (given, edited, moved, started, updated, submitted, accepted, returned, reopened, flagged, extension, comment) now opens that task: the person doing it lands on My Tasks with the View Task pop-up; everyone else lands on the campaign's brand task with the Tasks list open. Before, it only opened the campaign page. New link type `ftask` in `user_notifications` (old notifications still open the campaign). "Removed a task" still opens the campaign (the task is gone). No migration.
+
+## 2026-12-16 — View Task: Comments And History Tabs
+- View Task pop-up (project tasks and campaign tasks): Comments and History are now one block with two tabs (before: a Comments section, then a closed History drop-down). Comments are a plain list with a thin line between them; the box under it is one line (it grows as you type) with a small blue "Post" button inside. The campaign task History no longer repeats the comments. Needs `npm run build`. No migration.

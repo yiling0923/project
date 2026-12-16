@@ -235,18 +235,17 @@
                                     <ol>@foreach ($vprog as $u)<li><span>{{ $u->created_at->format('d/m/y H:i') }}</span><div><b>{{ $u->user?->name }}</b> · {{ $u->progress }}% · {{ $u->note }}</div></li>@endforeach</ol>
                                 @else<div class="small muted">No updates yet.</div>@endif
                             </div>
-                            @php $vcm = $sft->updates->where('kind', 'comment')->sortBy('id'); @endphp
-                            <div class="tv-l tv-cm"><span class="k">Comments ({{ $vcm->count() }})</span>
-                                @forelse ($vcm as $cm)<div class="ftk-cmi" wire:key="vcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
-                                @empty<div class="small muted">No comments yet.</div>@endforelse
-                                <textarea class="input grow" rows="2" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment. Everyone on the task is told." wire:model="fs.comment"></textarea>
-                                @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
-                                <div><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post comment</button></div>
+                            @php $vcm = $sft->updates->where('kind', 'comment')->sortBy('id'); $vhist = $sft->updates->where('kind', '!=', 'comment'); @endphp
+                            <div class="tv-l tv-tabs" x-data="{ tab: 'c' }">
+                                <div class="tv-tb" role="tablist"><button type="button" role="tab" :class="{ on: tab === 'c' }" x-on:click="tab = 'c'">Comments ({{ $vcm->count() }})</button>@if ($vhist->count())<button type="button" role="tab" :class="{ on: tab === 'h' }" x-on:click="tab = 'h'">History ({{ min(10, $vhist->count()) }})</button>@endif</div>
+                                <div x-show="tab === 'c'" class="tv-cp">
+                                    @forelse ($vcm as $cm)<div class="tv-cmi" wire:key="vcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->note)) !!}</div></div></div>
+                                    @empty<div class="small muted tv-none">No comments yet.</div>@endforelse
+                                    <div class="tv-cmp"><textarea rows="1" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment…" wire:model="fs.comment" x-data x-on:input="$el.style.height = 'auto'; $el.style.height = Math.min($el.scrollHeight, 140) + 'px'" x-init="$watch('$wire.fs.comment', v => { if (!v) $el.style.height = '' })"></textarea><button type="button" class="btn sm" wire:click="postFeatureComment"><x-ic name="send" />Post</button></div>
+                                    @if ($fserr)<div class="err" role="alert">{{ $fserr }}</div>@endif
+                                </div>
+                                @if ($vhist->count())<div x-show="tab === 'h'" style="display:none"><ol>@foreach ($sft->updates->where('kind', '!=', 'comment')->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $kinds[$h->kind] ?? $h->kind }}@if ($h->note) · {{ $h->note }}@endif</div></li>@endforeach</ol></div>@endif
                             </div>
-                            @if ($sft->updates->count())
-                                <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $sft->updates->count()) }})</span><x-ic name="chevron-down" /></button>
-                                    <ol x-show="open" style="display:none;margin-top:8px">@foreach ($sft->updates->take(10) as $h)<li><span>{{ $h->created_at->format('d/m/y H:i') }}</span><div><b>{{ $h->user?->name }}</b> · {{ $kinds[$h->kind] ?? $h->kind }}@if ($h->note) · {{ $h->note }}@endif</div></li>@endforeach</ol></div>
-                            @endif
                         </div>
                         @break
                     @case('update')
