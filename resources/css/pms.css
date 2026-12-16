@@ -3572,10 +3572,10 @@ form.modal.ftk.one{overflow-x:visible}
 /* Brand Tasks toolbar: slimmer bar (user 2026-12-16) */
 .card.cg-bar{padding:0}
 .cg-bar .cg-row{padding:6px 12px;gap:8px}
-/* one gap (12px) between a search bar and the content below it, on every tab (user 2026-12-16) */
-.card.cg-bar{margin:0 0 12px!important}
+/* one gap (9px) between a search bar and the content below it, on every tab (user 2026-12-16) */
+.card.cg-bar{margin:0 0 9px!important}
 .cg-bar~*{margin-top:0!important}
-section.card.tl:has(>.toolbar){margin-bottom:12px!important}
+section.card.tl:has(>.toolbar){margin-bottom:9px!important}
 
 /* Brand pop-up: less space between the title block and the stage steps (user 2026-12-16) */
 .drawer.dr-pop>.modal-h{padding:12px 20px 8px}
