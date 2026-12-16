@@ -1036,3 +1036,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Roadmap: Today Label Inside, Smaller
 - Milestones › Roadmap: when Today is near the end of the line its label was cut at the box edge; now it is right-aligned and stays inside. The line, dots, cards and text are a little smaller. View class + CSS, no migration.
+- Fix: the end date was hidden behind the Today marker; the start and end dates now sit under the line. The cards keep their own height (no empty space under short cards) and the bottom padding is smaller.

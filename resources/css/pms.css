@@ -3635,3 +3635,7 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .rm-c b{font-size:12.5px;padding-right:26px}
 .rm-c .d{font-size:11px;margin-bottom:4px}
 .rm-c .s{font-size:11px;margin-top:4px}
+
+/* Roadmap: start / end dates sit under the line so the Today marker never covers them; no empty space under the cards */
+.rm-e{top:16px;font-size:10.5px}
+.rm-cards{padding:28px 30px 12px;align-items:start}
