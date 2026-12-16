@@ -1032,3 +1032,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-16 — Toolbar Drop-Down Lists Match The Button Width
 - Drop-down pick lists opened from a toolbar button (Status, Department, …) are as wide as the button (at least 140px) instead of a fixed 200px. Lists in forms keep the 200px minimum. JS only, no migration.
 - Then (owner): every pick list is exactly as wide as its field or button, with no minimum.
+- The Tasks list filter drop-downs (Employee, Status; class `fb-p`) are a separate component from the pick lists: they had a fixed 190px minimum. They are now exactly as wide as their button too. CSS only.
