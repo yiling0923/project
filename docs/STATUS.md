@@ -1073,3 +1073,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Client Brand-Task Pop-up Like The Staff One
 - Client campaign › brand task pop-up: same centred two-column pop-up as the staff one (stage steps with connectors on top; Details on the left; Requirements on the right), instead of the narrow side panel. Still read-only for the client: no code, team, tasks, copy or edit buttons; only the existing Test / Fill in / View requirements links. CSS classes only (`dr-pop`, `dr-grid`), no migration.
+- Fix: the client pop-up had an empty left column under Details; Details is now one short row (Go-live, Test site, Live site, Note) across the top and Requirements runs full width below it. No migration.

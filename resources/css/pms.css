@@ -3724,3 +3724,10 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 /* Client campaign Overview: Going live soon is not stretched across the whole page (owner 2026-12-16) */
 .cd-soon{max-width:620px}
 .cd-soon .gl-r{padding-top:6px;padding-bottom:6px}
+
+/* Client brand-task pop-up: Details is one short row across the top, Requirements below it — no empty left column (owner 2026-12-16) */
+.dr-grid.cl-grid{grid-template-columns:1fr}
+.cl-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:6px 24px}
+.cl-det small{display:block;font-size:11px;color:var(--muted);margin-bottom:1px}
+.cl-det b{display:block;font-size:13px;font-weight:500;overflow-wrap:anywhere}
+.cl-grid .dl{grid-template-columns:150px minmax(0,1fr)}
