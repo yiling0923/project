@@ -67,6 +67,12 @@ class Task extends Model
         return $this->belongsTo(User::class, 'blocked_by');
     }
 
+    /** Comments, oldest first. */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(TaskComment::class)->oldest()->oldest('id');
+    }
+
     public function updates(): HasMany
     {
         return $this->hasMany(TaskUpdate::class)->latest()->latest('id');

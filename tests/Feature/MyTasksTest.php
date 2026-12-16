@@ -366,4 +366,20 @@ class MyTasksTest extends TestCase
         $this->assertNull($t->fresh()->ext_days);
         $this->assertDatabaseHas('user_notifications', ['user_id' => $me->id, 'kind' => 'good', 'title' => 'Tang approved your extra time: Design the wheel artwork']);
     }
+
+    public function test_everyone_on_a_project_task_can_comment_and_the_others_are_told(): void
+    {
+        $auth = $this->task('Auth token refresh', 'gary');
+        $gary = $this->user('gary');
+        $rev = $auth->reviewer;
+        $c = Livewire::actingAs($gary)->test(TaskList::class)->call('open', 'view', $auth->id)->assertSet('modal', 'view')->assertSee('Comments (0)')
+            ->call('postComment')->assertSet('err', 'Write your comment first.')
+            ->set('cmt', 'The token still expires early')->call('postComment')->assertSet('cmt', '')->assertSee('The token still expires early')->assertSee('Comments (1)');
+        $this->assertDatabaseHas('task_comments', ['task_id' => $auth->id, 'user_id' => $gary->id, 'body' => 'The token still expires early']);
+        $this->assertDatabaseHas('user_notifications', ['user_id' => $rev->id, 'title' => 'Gary commented on a task: Auth token refresh']);
+        // the reviewer reads it and answers
+        Livewire::actingAs($rev)->test(TaskList::class, ['scope' => 'review'])->call('open', 'view', $auth->id)->assertSee('The token still expires early')
+            ->set('cmt', 'Please check the server clock')->call('postComment')->assertSee('Please check the server clock');
+        $this->assertSame(2, $auth->comments()->count());
+    }
 }

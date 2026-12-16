@@ -1095,3 +1095,8 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Campaign tasks now have a Comments box. Anyone on the task can write: the person doing it, whoever gave it, the campaign team (PM, PIC, Designer) and managers. Clients never see it. Comments are allowed at any stage, also after the task is Done.
 - Where: the speech-bubble icon on each task in the brand task pop-up (with a count), and a Comments section in the View Task pop-up on the Tasks page. Each comment shows the name, the time and the text (up to 1000 characters).
 - Everyone related is told (the person doing it, the creator, PM / PIC and Designers), except the writer. It is also written in the campaign activity. Comments are kept in the task history (no new table, no migration); the "no update yet" line ignores them. Needs `npm run build`.
+
+## 2026-12-16 — Comments On Project Tasks
+- Project tasks now have the same Comments box as campaign tasks, in the View Task pop-up (Tasks page, Review page and the project's Milestones tab). Who can write: the person doing the task, its reviewer, the project team (PM, PIC, Designer, members) and managers. Clients never see it. 2 to 1000 characters, at any stage, also when the task is Done.
+- Everyone related is told (the person doing it, the reviewer, PM / PIC / Designer), except the writer; it is also written in the project history ("Task comment").
+- New migration `2026_12_16_000003_create_task_comments_table` (table `task_comments`). Run `php artisan migrate`. Comments are not edited or deleted.

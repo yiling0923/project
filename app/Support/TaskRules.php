@@ -25,6 +25,16 @@ class TaskRules
             || $t->project->isManagedBy($this->me);
     }
 
+    /** Everyone on the task: the person doing it, its reviewer, the project team (PM, PIC, Designer) and managers. Clients never. */
+    public function canComment(Task $t): bool
+    {
+        if ($this->me->isClient()) {
+            return false;
+        }
+
+        return $this->isMine($t) || $t->reviewer_id === $this->me->id || $this->canManage($t) || $t->project->members->contains('user_id', $this->me->id);
+    }
+
     public function canEdit(Task $t): bool
     {
         $p = $t->project;

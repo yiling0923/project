@@ -295,6 +295,37 @@ class TaskList extends Component
         }
     }
 
+    /** The comment typed in the View Task pop-up of a project task. */
+    public string $cmt = '';
+
+    public function postComment(): void
+    {
+        $t = $this->task;
+        if (! $t || $this->modal !== 'view' || ! $this->rules->canComment($t)) {
+            return;
+        }
+        $text = trim($this->cmt);
+        if (mb_strlen($text) < 2) {
+            $this->err = 'Write your comment first.';
+
+            return;
+        }
+        if (mb_strlen($text) > 1000) {
+            $this->err = 'Use at most 1000 characters for a comment.';
+
+            return;
+        }
+        $this->err = '';
+        $t->comments()->create(['user_id' => $this->me->id, 'body' => $text]);
+        ActivityLog::create(['project_id' => $t->project_id, 'task_id' => $t->id, 'user_id' => $this->me->id, 'action' => 'Task comment', 'detail' => $t->name.' · '.mb_strimwidth($text, 0, 120, '…')]);
+        $t->loadMissing('project.members');
+        $to = array_values(array_unique(array_filter([$t->assignee_id, $t->reviewer_id, ...$t->project->members->whereIn('role', ['pm', 'pic', 'designer'])->pluck('user_id')->all()])));
+        Notify::send($to, 'info', $this->me->name.' commented on a task: '.$t->name, mb_strimwidth($text, 0, 140, '…').' · '.$t->project->name, 'task', $t->id, $this->me);
+        $this->cmt = '';
+        unset($this->task);
+        $this->dispatch('toast', message: 'Comment posted · the team is told', icon: 'message-square');
+    }
+
     /** A comment on the feature task that is open in the View pop-up. */
     public function postFeatureComment(): void
     {
@@ -516,7 +547,7 @@ class TaskList extends Component
     #[Computed]
     public function task(): ?Task
     {
-        return $this->tid ? Task::with(['project.members.user', 'project.milestones', 'milestone', 'assignee', 'reviewer', 'updates.user', 'pendingExtension.requester', 'logs.user', 'blocker', 'latestUpdate', 'timeLogs'])->find($this->tid) : null;
+        return $this->tid ? Task::with(['project.members.user', 'project.milestones', 'milestone', 'assignee', 'reviewer', 'updates.user', 'pendingExtension.requester', 'logs.user', 'blocker', 'latestUpdate', 'timeLogs', 'comments.user'])->find($this->tid) : null;
     }
 
     public function open(string $modal, int $id): void
@@ -531,6 +562,7 @@ class TaskList extends Component
         }
         $this->modal = $modal;
         $this->err = '';
+        $this->cmt = '';
         if ($modal === 'start') {   // mock: Start has no popup, the clock starts at once
             $this->save();
 

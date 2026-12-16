@@ -77,6 +77,17 @@
                             <ol>@foreach ($t->updates as $u)<li class="{{ str_starts_with((string) $u->note, 'Returned') ? 'r' : ($u->progress >= 100 ? 'g' : '') }}"><div class="t"><b>{{ $u->progress }}% done</b><span>· {{ $u->user->name }} · {{ $u->created_at->format('d/m/y H:i') }}</span></div>@if (trim((string) $u->note) !== '')<div class="d">{{ $u->note }}</div>@endif</li>@endforeach</ol>
                         @else<div class="small muted">No updates yet.</div>@endif
                     </div>
+                    @if ($this->rules->canComment($t) || $t->comments->count())
+                        <div class="tv-l tv-cm"><span class="k">Comments ({{ $t->comments->count() }})</span>
+                            @forelse ($t->comments as $cm)<div class="ftk-cmi" wire:key="tcm-{{ $cm->id }}"><span class="av sm" style="{{ $cm->user?->avatarStyle() }}">{{ $cm->user?->initials() }}</span><div><div class="xs"><b>{{ $cm->user?->name ?? '—' }}</b> <span class="muted">· {{ $cm->created_at->format('j M, H:i') }}</span></div><div class="small">{!! nl2br(e($cm->body)) !!}</div></div></div>
+                            @empty<div class="small muted">No comments yet.</div>@endforelse
+                            @if ($this->rules->canComment($t))
+                                <textarea class="input grow" rows="2" maxlength="1000" aria-label="Add a comment" placeholder="Write a comment. Everyone on the task is told." wire:model="cmt"></textarea>
+                                @if ($err)<div class="err" role="alert">{{ $err }}</div>@endif
+                                <div><button type="button" class="btn sm" wire:click="postComment"><x-ic name="send" />Post comment</button></div>
+                            @endif
+                        </div>
+                    @endif
                     @if ($t->logs->count())
                         {{-- History is a drop-down, closed by default (user 2026-11-24) --}}
                         <div class="tv-l" x-data="{ open: false }"><button type="button" class="hist-dd" :aria-expanded="open.toString()" aria-label="Show history" x-on:click="open = !open"><span class="k" style="margin:0">History ({{ min(10, $t->logs->count()) }})</span><x-ic name="chevron-down" /></button>
