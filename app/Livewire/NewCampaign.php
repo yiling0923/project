@@ -198,6 +198,25 @@ class NewCampaign extends Component
         return null;
     }
 
+    /** A click on a step at the top: back is free; forward goes one step at a time and stops at the first mistake (owner 2026-12-16). */
+    public function goTo(int $n): void
+    {
+        $n = max(0, min(count(self::STEPS) - 1, $n));
+        if ($n < $this->step) {
+            $this->err = null;
+            $this->step = $n;
+
+            return;
+        }
+        while ($this->step < $n) {
+            $before = $this->step;
+            $this->go(1);
+            if ($this->err || $this->step === $before) {
+                break;
+            }
+        }
+    }
+
     public function go(int $d): void
     {
         $this->err = $d > 0 ? $this->check() : null;

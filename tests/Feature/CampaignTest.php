@@ -97,6 +97,13 @@ class CampaignTest extends TestCase
         $this->assertDatabaseHas('activity_logs', ['campaign_id' => $camp->id, 'action' => 'Created']);
     }
 
+    public function test_the_steps_at_the_top_can_be_clicked(): void
+    {
+        $this->actingAs($this->user('joe.ho'));
+        $c = Livewire::test(NewCampaign::class)->call('start')->call('goTo', 3)->assertSet('step', 0)->assertSet('err', 'Give the campaign a name.')   // stops at the first mistake
+            ->set('f.name', 'Click steps')->call('goTo', 2)->assertSet('step', 2)->assertSet('err', null)->call('goTo', 0)->assertSet('step', 0);   // back is free
+    }
+
     public function test_the_wizard_refuses_dates_in_the_past(): void
     {
         $this->actingAs($this->user('joe.ho'));   // Product Team: is the Project Manager by default

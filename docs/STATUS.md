@@ -1150,3 +1150,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - When a brand task goes to **Client testing**, the client's people who can see that brand (active accounts of the company) get a bell message "Ready for you to test: {brand task}" (brand · campaign). Clicking it opens that brand task in the portal.
 - The client portal now has the bell: the 🔔 in the top bar and sidebar header, the panel (only the **Updates** list; no "Waiting for you", which is staff work), the number, the ding and the pop-out card (live sync). `POST /sync` is open to clients too (it only returns their own messages). Before, clients had no bell and no sync (the two tests that said so were changed).
 - ui-standards: a difference from the mock (the client side had no bell). No migration.
+
+## 2026-12-16 — New Project / New Campaign: Steps Can Be Clicked
+- In the New Project and New Campaign pop-ups, the steps at the top (Details, People & Roles …) are buttons now. Going back is free; going forward moves one step at a time and stops at the first thing that is missing (the message shows as with the Next button). Needs `npm run build`. No migration.

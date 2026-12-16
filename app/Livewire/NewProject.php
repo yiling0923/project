@@ -195,6 +195,25 @@ class NewProject extends Component
         $this->step++;
     }
 
+    /** A click on a step at the top: back is free; forward goes one step at a time and stops at the first mistake (owner 2026-12-16). */
+    public function goTo(int $n): void
+    {
+        $n = max(1, min(count(self::STEPS), $n));
+        if ($n < $this->step) {
+            $this->err = null;
+            $this->step = $n;
+
+            return;
+        }
+        while ($this->step < $n) {
+            $before = $this->step;
+            $this->next();
+            if ($this->err || $this->step === $before) {
+                break;
+            }
+        }
+    }
+
     public function back(): void
     {
         $this->err = null;

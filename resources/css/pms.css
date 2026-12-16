@@ -3779,3 +3779,8 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .ftk .ftk-cp .ftk-rb{margin-top:6px}
 /* the Post button in the comment box has the same text size as the pop-up's buttons (Close, Edit Task) */
 .tv-cmp .btn{font-size:13px!important;font-weight:600!important;height:30px;padding:0 14px}
+
+/* New Project / New Campaign: the steps at the top can be clicked (2026-12-16) */
+.np-steps li.go{cursor:pointer}
+.np-steps li.go:hover{filter:brightness(.96);text-decoration:none}
+.np-steps li.go:focus-visible{outline:2px solid #2f7de1;outline-offset:2px}

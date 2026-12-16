@@ -128,4 +128,13 @@ class NewProjectStepsTest extends TestCase
         $this->assertSame(3, $p->fresh()->stage);
         $this->assertSame(0, $p->members()->whereIn('role', ['pm', 'pic'])->where('confirmation', '!=', 'accepted')->count());
     }
+
+    public function test_the_steps_at_the_top_can_be_clicked(): void
+    {
+        $this->seed(PmsDemoSeeder::class);
+        $this->actingAs($this->user('joe.ho'));
+        $c = Livewire::test(NewProject::class)->call('start')->call('goTo', 3)->assertSet('step', 1);   // Details are not filled in: stays and shows why
+        $this->assertNotEmpty($c->get('err'));
+        $c->call('goTo', 1)->assertSet('step', 1);
+    }
 }
