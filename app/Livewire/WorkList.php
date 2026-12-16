@@ -49,6 +49,7 @@ class WorkList extends Component
     public const CARDS = [['open', 'Open projects', ''], ['confirm', 'Waiting to start', 'var(--amber)'], ['plan', 'Planning', 'var(--violet)'],
         ['dev', 'In development', 'var(--sky)'], ['hold', 'On hold', '#9a4300'], ['over', 'Overdue or past end date', 'var(--red)']];
 
+    #[\Livewire\Attributes\Url(as: 'tab', history: false)]
     public string $tab = 'all';
 
     public string $card = '';
@@ -226,6 +227,13 @@ class WorkList extends Component
         }
         if ($name === 'size' && ! in_array($this->size, self::SIZES, true)) {
             $this->size = 10;
+        }
+    }
+
+    public function mount(): void
+    {
+        if (! in_array($this->tab, array_column(self::TABS, 0), true)) {   // a wrong ?tab= in the address
+            $this->tab = 'all';
         }
     }
 

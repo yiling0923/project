@@ -52,7 +52,8 @@ class TaskList extends Component
     #[Reactive]
     public ?string $sub = '';
 
-    // list state (mock listState)
+    // list state (mock listState); the tab stays in the address so a refresh stays on it (alias tt: the Project page has its own ?tab=)
+    #[\Livewire\Attributes\Url(as: 'tt', history: false)]
     public string $tab = 'all';
     public string $q = '';
     public string $fStatus = '';
@@ -1166,6 +1167,9 @@ class TaskList extends Component
     /** A link from the bell or Overview (/my-tasks/{task}/accept …) opens that popup if it is allowed now, else the task's view (mock openNote → taskViewPopup). */
     public function mount(): void
     {
+        if (! array_key_exists($this->tab, self::TABS)) {
+            $this->tab = 'all';
+        }
         $task = request()->route('task');
         $id = $task instanceof \App\Models\Task ? $task->id : 0;
         if ($id > 0 && ! $this->popupsOnly && in_array($this->scope, ['mine', 'project'], true)) {

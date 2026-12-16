@@ -950,3 +950,8 @@ Owner could not see the background colour of the strip at the top of Edit Task. 
 
 ## 2026-12-16 — The stronger background colour on the other pale boxes
 Owner could see the Edit Task strip colour and asked for the same on the others. The how-to bars, forward bars, quotes in the activity and time lists, change lists, the Organization Chart card headers, the Time Report header strip, selected rows and selected role rows now use the same stronger blue (#dcebff, or #e6eefb / #e9f0fa for the quieter ones). Table header rows stay pale. CSS only, no migration.
+
+## 2026-12-16 — Tabs Stay After Refresh
+- The open tab is now kept in the address (`?tab=`) so a browser refresh stays on the same tab. Pages: Project, Campaign, Client Campaign, Projects & Campaigns list, Client Work, and the Tasks list (`?tt=`) and Milestones view (`?mv=`) inside a project. Templates, Access Roles and Global Settings already did this.
+- A wrong or not-allowed value in the address falls back to the first tab (Overview-only users cannot open other tabs by the address).
+- No migration. Test: `TabRefreshTest` (2). Full suite: only the 4 known date-dependent failures.

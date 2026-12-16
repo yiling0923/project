@@ -39,6 +39,7 @@ class ProjectMilestones extends Component
     #[Locked]
     public int $pid;
 
+    #[\Livewire\Attributes\Url(as: 'mv', history: false)]
     public string $view = 'list';
 
     public string $zoom = 'month';
@@ -67,6 +68,9 @@ class ProjectMilestones extends Component
 
     public function mount(int $pid): void
     {
+        if (! in_array($this->view, ['list', 'timeline', 'roadmap'], true)) {
+            $this->view = 'list';
+        }
         $this->pid = $pid;
         abort_unless($this->access->projectVisible($this->project), 404);
     }

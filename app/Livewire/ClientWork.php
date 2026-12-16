@@ -27,6 +27,7 @@ class ClientWork extends Component
 
     public const SORTS = ['next', 'name', 'prog', 'upd'];
 
+    #[\Livewire\Attributes\Url(as: 'tab', history: false)]
     public string $tab = 'active';
 
     public string $q = '';
@@ -143,6 +144,13 @@ class ClientWork extends Component
         }
         if ($name === 'size' && ! in_array($this->size, self::SIZES, true)) {
             $this->size = 10;
+        }
+    }
+
+    public function mount(): void
+    {
+        if (! in_array($this->tab, array_column(self::TABS, 0), true)) {   // a wrong ?tab= in the address
+            $this->tab = 'active';
         }
     }
 

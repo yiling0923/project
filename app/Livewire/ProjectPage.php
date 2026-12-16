@@ -46,6 +46,8 @@ class ProjectPage extends Component
     public int $pid;
 
     /** The open tab: from the path (/projects/{uuid}/tasks), then kept in the page only — never in a ?query (2026-11-25). */
+    /** The tab stays in the address (?tab=), so a refresh stays on it (owner 2026-12-16). */
+    #[\Livewire\Attributes\Url(as: 'tab', history: false)]
     public string $tab = 'overview';
 
     /** People & roles popup: ['pms' => [ids], 'pics' => [ids], 'designers' => [ids]] */
@@ -59,6 +61,10 @@ class ProjectPage extends Component
         abort_if($task instanceof \App\Models\Task && $task->project_id !== $project->id, 404);   // a task of another project: not here
         // owns a prerequisite but is not on the team: the Overview and nothing else (user 2026-11-25)
         abort_if($this->access->overviewOnly($this->project) && ($task || ($tab !== null && $tab !== 'overview')), 404);
+        $q = request()->query('tab');   // a refresh keeps the tab the person was on
+        if (! $task && ! $this->access->overviewOnly($this->project) && is_string($q) && in_array($q, array_column(self::TABS, 0), true)) {
+            $tab = $q;
+        }
         $this->tab = $task ? 'tasks' : (in_array($tab, array_column(self::TABS, 0), true) ? $tab : 'overview');
         if (ProjectStages::sync($this->project)) {
             unset($this->project);

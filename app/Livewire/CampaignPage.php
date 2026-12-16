@@ -46,6 +46,8 @@ class CampaignPage extends Component
     public int $cid;
 
     /** The open tab: from the path, then kept in the page only (2026-11-25). */
+    /** The tab stays in the address (?tab=), so a refresh stays on it (owner 2026-12-16). */
+    #[\Livewire\Attributes\Url(as: 'tab', history: false)]
     public string $tab = 'overview';
 
     public string $q = '';
@@ -83,6 +85,10 @@ class CampaignPage extends Component
         abort_unless($this->access->canOpenOverview($this->campaign), 404);
         // owns a prerequisite but is not on the team: the Overview and nothing else (user 2026-11-25)
         abort_if($this->access->overviewOnly($this->campaign) && ($roll || ($tab !== null && $tab !== 'overview')), 404);
+        $q = request()->query('tab');   // a refresh keeps the tab the person was on
+        if (! $roll && ! $this->access->overviewOnly($this->campaign) && is_string($q) && in_array($q, array_column(self::TABS, 0), true)) {
+            $tab = $q;
+        }
         $this->tab = in_array($tab, array_column(self::TABS, 0), true) ? $tab : 'overview';
         // a link from the bell or Overview (/campaigns/{uuid}/grid/{brand task uuid}) opens that brand task
         if ($roll) {

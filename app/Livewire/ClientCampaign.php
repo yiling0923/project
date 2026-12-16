@@ -28,6 +28,7 @@ class ClientCampaign extends Component
     public int $cid;
 
     /** The open tab: from the path, then kept in the page only (2026-11-25). */
+    #[\Livewire\Attributes\Url(as: 'tab', history: false)]
     public string $tab = 'overview';
 
     public string $q = '';
@@ -46,6 +47,10 @@ class ClientCampaign extends Component
         $this->cid = $campaign->id;
         // not this client's campaign, archived or cancelled: same answer as a campaign that does not exist
         abort_if($campaign->is_archived || $campaign->status === 'cancelled' || $this->rolls->isEmpty(), 404);
+        $q = request()->query('tab');   // a refresh keeps the tab the person was on
+        if (! $roll && is_string($q) && in_array($q, array_column(self::TABS, 0), true)) {
+            $tab = $q;
+        }
         $this->tab = in_array($tab, array_column(self::TABS, 0), true) ? $tab : 'overview';
         // /portal/campaigns/{uuid}/grid/{brand task uuid} (from the Dashboard) opens that brand task
         if ($roll) {
