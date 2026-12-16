@@ -3545,3 +3545,18 @@ form.modal.ftk.one{overflow-x:visible}
 .dr-tk.tn-c-violet{--tn:#8a63d9;--tb:#e8e0fc}
 .dr-tk.tn-c-amber{--tn:#e0a032;--tb:#ffecc2}
 .dr-tk.tn-c-orange{--tn:#e8772e;--tb:#ffe3d0}
+
+/* Brand tasks grid: each brand cell lists its tasks (max 2, then + n more) (owner 2026-12-16) */
+.cell-tl{display:flex;flex-direction:column;gap:3px;margin-top:6px;padding-top:5px;border-top:1px dashed rgba(60,90,140,.35);width:100%;text-align:left}
+.cell-tk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;font-size:11.5px;font-weight:400;border-radius:6px;padding:3px 6px;border-left:3px solid var(--tn,#9aa8c3);background:var(--tb,#e9eef6);color:var(--text)}
+.cell-tn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cell-tn em{font-style:normal;color:var(--muted);font-size:10.5px}
+.cell-ts{font-size:10.5px;font-weight:600;color:var(--tn,#5b6a86);white-space:nowrap}
+.cell-tm{font-size:10.5px;font-weight:600;color:var(--blue);padding-left:6px}
+.cell-tk.tn-c-gray{--tn:#9aa8c3;--tb:#e9eef6}
+.cell-tk.tn-c-blue,.cell-tk.tn-c-sky{--tn:#2f7de1;--tb:#dce9ff}
+.cell-tk.tn-c-green{--tn:#12a594;--tb:#d3f1ea}
+.cell-tk.tn-c-red{--tn:#d9534f;--tb:#fcdcdc}
+.cell-tk.tn-c-violet{--tn:#8a63d9;--tb:#e8e0fc}
+.cell-tk.tn-c-amber{--tn:#e0a032;--tb:#ffecc2}
+.cell-tk.tn-c-orange{--tn:#e8772e;--tb:#ffe3d0}

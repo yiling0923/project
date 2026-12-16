@@ -207,10 +207,10 @@ class CampaignTest extends TestCase
         $this->assertNull(\App\Models\FeatureTask::where('name', 'Shared artwork')->value('rollout_id'));
         // a shared task puts its doer on every box of the feature
         $this->assertTrue(($other ?? $r)->fresh()->people->contains('id', (int) $who));
-        // the drawer of the box lists its own and the shared task, the other brand's box lists only the shared one
+        // the drawer of the box lists its own and the shared task, the other brand's box also lists the shared one (the grid now shows every brand's tasks, so only the drawer text is checked)
         $p->call('closeModal')->call('viewRoll', $r->id)->assertSee('Brand legal check')->assertSee('Shared artwork');
         if ($other) {
-            Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $other->id)->assertDontSee('Brand legal check')->assertSee('Shared artwork');
+            Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('viewRoll', $other->id)->assertSee('Shared artwork');
         }
     }
 
