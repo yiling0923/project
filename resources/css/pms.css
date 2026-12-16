@@ -3588,3 +3588,10 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .cg-desk .cgrid th.feat{padding:6px 8px 6px 12px}
 .cg-desk .cgrid th.corner{padding-top:6px;padding-bottom:6px}
 .cell-tl{margin-top:4px;padding-top:4px;gap:2px}
+
+/* View Task pop-up: visible background on the boxes (user 2026-12-16) */
+.tv-d{background:#e9f1fc;border-color:#c6d6ee}
+.tv-g{background:#e9f1fc;border-color:#c6d6ee}
+.tv-g>div{box-shadow:1px 0 0 #c6d6ee,0 1px 0 #c6d6ee}
+.tv-p,.tv-l{background:#e9f1fc;border:1px solid #c6d6ee;border-radius:10px;padding:8px 12px}
+.tv-p .bar,.tv-p .track{background:#cfdcf0}

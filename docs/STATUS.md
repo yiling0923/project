@@ -1001,3 +1001,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Brand Tasks Grid Row Spacing
 - Brand tasks grid: smaller padding around the cells, the header row and the feature column, and a tighter task list inside each cell. CSS only, no migration.
+
+## 2026-12-16 — View Task Boxes Colour
+- View Task pop-up: Description, the details grid, Progress and Progress updates now sit on a light blue background (`#e9f1fc`) with a visible border; before they were white on white. CSS only, no migration.
