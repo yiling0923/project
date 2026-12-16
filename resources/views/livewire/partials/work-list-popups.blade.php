@@ -25,7 +25,7 @@
         </div>
 
     @elseif ($modal === 'team')
-        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+        <div class="modal team-pop" role="dialog" aria-modal="true" aria-labelledby="m-title">
             <div class="modal-h"><span class="modal-ico"><x-ic name="users" /></span><div class="team-h"><h3 id="m-title">Managed by</h3><p class="xs muted">{{ $x->name }}</p></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <ul class="team-list">
                 @foreach ($x->team() as [$u, $role])

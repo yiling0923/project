@@ -1048,3 +1048,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Milestone title in the list is 10.5px (owner asked for 3px smaller than the 13.5px version).
 - Milestone title in the list is 13px (owner asked for bigger than 10.5px).
 - Milestone title in the list is 14px (owner's choice).
+
+## 2026-12-16 — Managed By Pop-up Smaller
+- Managed By pop-up (staff and client lists): narrower (360px), smaller title, avatars, names and lines, tighter rows. Class `team-pop` + CSS, no migration.

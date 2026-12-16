@@ -3679,3 +3679,15 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .ms .tbl th{padding:5px 12px}
 .ms .tbl td{padding:5px 12px}
 .ms-none{padding:8px 16px;font-size:12.5px}
+
+/* Managed By pop-up: smaller (owner 2026-12-16) */
+.modal.team-pop{max-width:360px;padding:14px 16px;gap:8px}
+.team-pop .modal-ico{width:34px;height:34px;border-radius:10px}
+.team-pop .modal-h{gap:10px}
+.team-pop .team-h h3{font-size:14px;padding-top:0}
+.team-pop .team-h .xs{font-size:11px}
+.team-pop .team-list{padding-top:0;gap:0}
+.team-pop .team-list li{padding:5px 4px;gap:10px}
+.team-pop .team-list .av{width:28px;height:28px;font-size:10.5px}
+.team-pop .team-list b{font-size:12.5px;font-weight:600}
+.team-pop .team-list .xs{font-size:11px}
