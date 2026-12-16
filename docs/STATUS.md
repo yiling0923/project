@@ -1051,3 +1051,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — Managed By Pop-up Smaller
 - Managed By pop-up (staff and client lists): narrower (360px), smaller title, avatars, names and lines, tighter rows. Class `team-pop` + CSS, no migration.
+
+## 2026-12-16 — Pop-up Title Centred On The Icon
+- Pop-ups whose header has only a title (no grey line under it), e.g. "Add Attendance Map For E9 (VN)", now centre the title vertically on the icon; before it sat a little high. Headers with a sub line are unchanged. CSS only, no migration.

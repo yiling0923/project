@@ -3691,3 +3691,8 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .team-pop .team-list .av{width:28px;height:28px;font-size:10.5px}
 .team-pop .team-list b{font-size:12.5px;font-weight:600}
 .team-pop .team-list .xs{font-size:11px}
+
+/* Pop-up headers with a title only (no sub line): the title is centred on the icon (owner 2026-12-16) */
+.modal-h>h3{padding-top:0;align-self:center;flex:1;min-width:0}
+.modal-h:has(>div>h3:only-child){align-items:center}
+.modal-h:has(>div>h3:only-child) h3{padding-top:0}
