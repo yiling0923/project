@@ -453,7 +453,7 @@ class ProjectMilestones extends Component
         $desc = trim((string) ($this->f['desc'] ?? ''));
         $link = trim((string) ($this->f['link'] ?? ''));
         $this->err = match (true) {
-            $link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link)) => 'Check the API / staging link: it must start with http:// or https://.',
+            mb_strlen($link) > 1000 => 'Use at most 1000 characters for the material.',
             $name === '' => 'Fill in "Task name".',
             mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
             mb_strlen($desc) > 2000 => 'Use at most 2000 characters for the description.',

@@ -3588,3 +3588,8 @@ section.card.tl:has(>.toolbar){margin-bottom:1px!important}
 .cg-desk .cgrid th.feat{padding:6px 8px 6px 12px}
 .cg-desk .cgrid th.corner{padding-top:6px;padding-bottom:6px}
 .cell-tl{margin-top:4px;padding-top:4px;gap:2px}
+
+/* Task pop-ups: Description and Material are text areas that can be pulled longer (user 2026-12-16) */
+.modal textarea.input.grow{resize:vertical;min-height:84px!important;line-height:1.45}
+.ftk-mat{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--muted)}
+.ftk-mat b{font-weight:600;color:var(--text)}

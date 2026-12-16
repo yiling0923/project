@@ -182,7 +182,7 @@ class CampaignTest extends TestCase
         $p = Livewire::test(CampaignPage::class, ['campaign' => $c, 'tab' => 'grid'])->call('openFeatureTasks', $r->campaign_feature_id, $r->id);
         $who = (string) $p->instance()->featureTaskPeople()->first()->id;
         $p->set('f.name', 'Wire the API')->set('f.desc', 'Hook up')->set('f.who', $who)->set('f.d', '2027-01-05')
-            ->set('f.link', 'not a link')->call('addFeatureTask')->assertSet('err', 'Check the API / staging link: it must start with http:// or https://.')
+            ->set('f.link', str_repeat('x', 1001))->call('addFeatureTask')->assertSet('err', 'Use at most 1000 characters for the material.')
             ->set('f.link', 'https://staging.example.com/api')->call('addFeatureTask')->assertSet('err', null);
         $this->assertSame('https://staging.example.com/api', \App\Models\FeatureTask::where('name', 'Wire the API')->value('ref_link'));
         $p->set('f.name', 'No link task')->set('f.desc', 'x')->set('f.who', $who)->set('f.d', '2027-01-05')->set('f.link', '')->call('addFeatureTask')->assertSet('err', null);

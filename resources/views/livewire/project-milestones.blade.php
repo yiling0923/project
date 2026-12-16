@@ -136,8 +136,8 @@
             <div class="modal-h"><span class="modal-ico"><x-ic name="list-plus" /></span><div style="flex:1;min-width:0"><h3 id="ms-title" style="padding-top:0">Add a task</h3><div class="small muted">{{ $p->name }} · {{ $m?->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
             <div class="fgrid">
                 <div class="full"><label for="t-n">Task name {!! $req !!}</label><input class="input" id="t-n" maxlength="200" wire:model="f.name" autofocus></div>
-                <div class="full"><label for="t-d">Description</label><textarea class="input" id="t-d" rows="3" maxlength="2000" wire:model="f.desc" placeholder="What needs to be done? Add any details the person should know."></textarea></div>
-                <div class="full"><label for="t-lk">API / Staging Link (optional)</label><input class="input" id="t-lk" type="url" maxlength="500" placeholder="https://staging.example.com/api" wire:model="f.link"></div>
+                <div class="full"><label for="t-d">Description</label><textarea class="input grow" id="t-d" rows="5" maxlength="2000" wire:model="f.desc" placeholder="What needs to be done? Add any details the person should know."></textarea></div>
+                <div class="full"><label for="t-lk">Material (Optional)</label><textarea class="input grow" id="t-lk" rows="3" maxlength="1000" placeholder="API or staging link, Figma, files, notes (one per line)" wire:model="f.link"></textarea></div>
                 <div><label for="t-due">Due date {!! $req !!}</label><input class="input" id="t-due" type="date" min="{{ today()->toDateString() }}" @if ($m) max="{{ $m->due_date->toDateString() }}" @endif wire:model="f.due"><div class="xs muted" style="margin-top:4px">No later than the milestone ({{ $fmt($m?->due_date) }}).</div></div>
                 <div><label for="t-pri">Priority {!! $req !!}</label><select class="input" id="t-pri" wire:model="f.pri">@foreach (\App\Livewire\WorkList::PRIORITIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select></div>
                 @php $pics = $this->picOptions(); @endphp

@@ -1162,7 +1162,7 @@ class CampaignPage extends Component
         $d = (string) ($this->f['d'] ?? '');
         $link = trim((string) ($this->f['link'] ?? ''));
         $this->err = match (true) {
-            $link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link)) => 'Check the API / staging link: it must start with http:// or https://.',
+            mb_strlen($link) > 1000 => 'Use at most 1000 characters for the material.',
             $name === '' => 'Fill in "Task name".',
             mb_strlen($name) > 200 => 'Use at most 200 characters for the task name.',
             $desc === '' => 'Fill in "Description".',
@@ -1251,7 +1251,7 @@ class CampaignPage extends Component
         }
         $link = trim((string) ($this->f['link'] ?? ''));
         if ($link !== (string) $t->ref_link) {
-            $ch[] = 'API / staging link changed';
+            $ch[] = 'material changed';
         }
         $old = $t->assignee_id;
         $names = fn ($i) => $i ? (User::find($i)?->name ?? '—') : 'Not assigned';

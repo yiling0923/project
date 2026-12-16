@@ -948,13 +948,13 @@ class TaskList extends Component
             return 'Use at most 2000 characters for the description.';
         }
         $link = trim((string) ($this->f['link'] ?? ''));
-        if ($link !== '' && (mb_strlen($link) > 500 || ! preg_match('~^https?://\S+$~i', $link))) {
-            return 'Check the API / staging link: it must start with http:// or https://.';
+        if (mb_strlen($link) > 1000) {
+            return 'Use at most 1000 characters for the material.';
         }
 
         $ch = [];
         if ($link !== (string) $t->ref_link) {
-            $ch[] = 'API / staging link changed';
+            $ch[] = 'material changed';
         }
         if ($desc !== (string) $t->description) {
             $ch[] = 'description updated';
