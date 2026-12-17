@@ -1185,3 +1185,9 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Milestones toolbar restyled (option B)
 - Same positions. View and zoom buttons sit in a soft grey track with a white raised selected item; filter chips are soft grey (All solid blue, Overdue soft red); Expand All and full screen are soft grey. CSS only. Not checked in a browser.
+
+## 2026-12-17 — Brand tasks grid only, tighter filters, task pop-up badge, New Project row
+- Brand tasks (campaign and client): the Grid/List switch and the Select button are removed; the grid is the only view.
+- Filters: less space under the search box.
+- Brand task pop-up: the stage badge is now on the right of the title.
+- New Project step 1: the first row uses the same three columns as the dates row, so Project Name ends where Deadline ends and Company lines up with Duration. Not checked in a browser.

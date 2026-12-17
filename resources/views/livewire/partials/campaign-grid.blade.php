@@ -24,8 +24,6 @@
             <button type="button" class="qx" @if ($q === '') hidden @endif data-tip="Clear search" aria-label="Clear search" wire:click="$set('q', '')"><x-ic name="x" /></button></div>
         <button type="button" class="btn sec {{ $showF ? 'on' : '' }}" aria-expanded="{{ $showF ? 'true' : 'false' }}" wire:click="$toggle('showF')"><x-ic name="sliders-horizontal" />Filters @if ($active->count())<span class="badge-n">{{ $active->count() }}</span>@endif</button>
         <span class="cg-sp"></span>
-        <div class="kseg" role="group" aria-label="View">@foreach ([['grid', 'layout-grid', 'Grid'], ['list', 'list', 'List']] as [$k, $i, $l])<button type="button" class="{{ $mode === $k ? 'on' : '' }}" aria-pressed="{{ $mode === $k ? 'true' : 'false' }}" wire:click="$set('mode', '{{ $k }}')"><x-ic :name="$i" />{{ $l }}</button>@endforeach</div>
-        @if ($canSelect)<button type="button" class="btn sec {{ $selecting ? 'on' : '' }}" wire:click="toggleSelecting"><x-ic :name="$selecting ? 'x' : 'square-check'" />{{ $selecting ? 'Done selecting' : 'Select' }}</button>@endif
         @if ($mg)<button type="button" class="btn sec" wire:click="openAddFeature"><x-ic name="plus" />Feature</button><button type="button" class="btn" wire:click="openAddBrands"><x-ic name="plus" />Brand</button>@endif
     </div>
     @if ($showF)

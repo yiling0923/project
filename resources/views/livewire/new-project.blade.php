@@ -28,8 +28,8 @@
             </ol>
             <div class="np-body">
                 @if ($step === 1)
-                <div class="fgrid">
-                    <div><label for="np-n">Project Name {!! $req !!}</label><input class="input" id="np-n" maxlength="150" placeholder="e.g. Clinic Booking Platform" autocomplete="off" wire:model="f.name" autofocus></div>
+                <div class="fgrid g3">
+                    <div style="grid-column:span 2"><label for="np-n">Project Name {!! $req !!}</label><input class="input" id="np-n" maxlength="150" placeholder="e.g. Clinic Booking Platform" autocomplete="off" wire:model="f.name" autofocus></div>
                     <div><label for="np-c">Company</label>
                         <div class="cs cs-combo" x-data="combo(@js(array_values(array_merge(['Internal'], $this->clients->all()))), $wire.entangle('f.client'))">
                             <div class="cs-b" x-ref="btn" :aria-expanded="open">

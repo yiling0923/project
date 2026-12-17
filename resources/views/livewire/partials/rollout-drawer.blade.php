@@ -16,7 +16,7 @@
 @endphp
 <div class="overlay dr" id="overlay" wire:key="dr-roll-{{ $r->id }}" x-data x-on:mousedown.self="$wire.closeDrawer()" x-on:keydown.escape.window="if (! $wire.modal) $wire.closeDrawer()">
     <aside class="drawer dr-pop" role="dialog" aria-modal="true" aria-labelledby="dr-title">
-        <div class="modal-h">{!! $stageChip($r->stage) !!}<div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $r->title }}</h3><div class="xs muted"><span class="idtag">{{ $r->code() }}</span> {{ $r->brand?->label() }} · {{ $r->feature?->name }} · {{ $c->name }}</div></div><x-ib icon="x" tip="Close" wire:click="closeDrawer" /></div>
+        <div class="modal-h"><div style="flex:1;min-width:0"><h3 id="dr-title" style="padding-top:0">{{ $r->title }}</h3><div class="xs muted"><span class="idtag">{{ $r->code() }}</span> {{ $r->brand?->label() }} · {{ $r->feature?->name }} · {{ $c->name }}</div></div>{!! $stageChip($r->stage) !!}<x-ib icon="x" tip="Close" wire:click="closeDrawer" /></div>
         <div class="dr-body">
             <div class="dr-top">
             @if ($r->stage !== 'On hold')

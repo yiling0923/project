@@ -3859,3 +3859,7 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .gt-chip.red.on{background:#d94a4a!important;color:#fff!important}
 .gt-ctl .btn.sec,.gt-ctl .icon-btn{background:#eef1f6!important;border-color:transparent!important;color:#33466a!important}
 .gt-ctl .btn.sec:hover,.gt-ctl .icon-btn:hover{background:#e2e8f1!important}
+
+/* Brand tasks filters: less space under the search (user 2026-12-17) */
+.cg-filters{padding:4px 12px 10px!important;gap:6px 10px!important;border-top:0!important}
+.cg-filters .flt{gap:2px}

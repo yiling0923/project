@@ -130,7 +130,6 @@
                     </select>
                 @endforeach
                 <span class="cg-sp"></span>
-                <div class="kseg" role="group" aria-label="View">@foreach ([['grid', 'layout-grid', 'Grid'], ['list', 'list', 'List']] as [$k, $i, $l])<button type="button" class="{{ $mode === $k ? 'on' : '' }}" aria-pressed="{{ $mode === $k ? 'true' : 'false' }}" wire:click="setMode('{{ $k }}')"><x-ic :name="$i" />{{ $l }}</button>@endforeach</div>
             </div>
             @if ($this->filtered())
                 <div class="fchips">@foreach ($active as [$k, $label, $opts])<button type="button" class="fchip" wire:click="setFilter('{{ $k }}', '')">{{ $label }}: {{ collect($opts)->firstWhere(0, $flt[$k])[1] ?? $flt[$k] }}<x-ic name="x" /></button>@endforeach
