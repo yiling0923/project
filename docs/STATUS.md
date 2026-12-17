@@ -1174,3 +1174,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Audit pop-up: title with the badge beside it; tighter bottom
 - The result badge now sits right beside the title, with the date under it. Less space between the details, "What Changed", the change text and the "cannot be edited" line. Not checked in a browser.
+
+## 2026-12-17 — Audit pop-up: spacing again
+- The pop-up body no longer has a gap between its parts, so "What Changed", the details text and the lock line sit close together. CSS only. Not checked in a browser.
