@@ -3811,3 +3811,6 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 
 /* New Campaign step 3: Deadline box text sits on the same left line as the brands above (user 2026-12-17) */
 .wz-bd{padding:10px 0 0!important;border:0!important;border-top:1px solid var(--line2)!important;border-radius:0!important;background:transparent!important}
+
+/* People & Roles: the blue department list fills the full height of the pane (user 2026-12-17) */
+@media(min-width:641px){.rp-tabs{max-height:none!important;height:0;min-height:100%}}

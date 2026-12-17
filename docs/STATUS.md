@@ -1165,3 +1165,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — New Campaign step 3: Deadline for each brand on the same left line
 - The Deadline box no longer has side padding, border or fill, so its text lines up with the brand names above. A thin line above it separates it. CSS only. Not checked in a browser.
+
+## 2026-12-17 — People & Roles: department list fills the pane height
+- The list had a fixed 340px height, so a white strip showed under it. It now follows the height of the people list and scrolls inside. CSS only. Not checked in a browser.
