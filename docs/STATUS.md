@@ -1195,3 +1195,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-17 — Brand task pop-up: badge beside the title; smaller task rows
 - The stage badge now sits right beside the title (date line under both). The task rows in the pop-up have less padding. Not checked in a browser.
 - Fix: the title had `flex:1` and pushed the badge to the far right. The title now only takes its own width, so the badge sits beside it (brand task pop-up and audit pop-up).
+
+## 2026-12-17 — Dashboard New Project / New Campaign buttons smaller
+- Both buttons are now 32px high with 12.5px text, the same as "+ Feature" and "+ Brand" on the campaign page. CSS only. Not checked in a browser.

@@ -3867,3 +3867,7 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 /* Rollout pop-up task rows: smaller padding (user 2026-12-17) */
 .dr-tk{padding:3px 8px!important;margin-bottom:3px!important;gap:6px!important}
 .dr-tk .icon-btn{width:22px!important;height:22px!important}
+
+/* Dashboard New Project / New Campaign: same size as the "+ Brand" / "+ Feature" buttons (user 2026-12-17) */
+.ov-hb .btn{height:32px!important;padding:0 12px!important;font-size:12.5px!important;gap:6px}
+.ov-hb .btn svg.lucide{width:14px;height:14px}
