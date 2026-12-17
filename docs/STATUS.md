@@ -1182,3 +1182,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-17 — Milestones timeline: no Jump to today, sharper Week/Month, scroll bar starts at the timeline
 - Removed the "Jump To Today" button (the timeline still opens at Today). Week / Month / Whole project now sit in a darker blue track with the chosen one solid blue.
 - The horizontal scroll bar is now our own bar that starts where the timeline starts (right of the Milestone column), so it cannot be dragged under that column. Full screen keeps the normal bar. Not checked in a browser.
+
+## 2026-12-17 — Milestones toolbar restyled (option B)
+- Same positions. View and zoom buttons sit in a soft grey track with a white raised selected item; filter chips are soft grey (All solid blue, Overdue soft red); Expand All and full screen are soft grey. CSS only. Not checked in a browser.

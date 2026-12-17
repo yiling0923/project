@@ -3846,3 +3846,16 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .gt-sb i:hover{background:#6f88ad}
 .gt-wrap.full .gt-sb{display:none}
 .gt-wrap.full .gt-w .scroll{scrollbar-width:auto}
+
+/* Milestones toolbar, option B (user 2026-12-17): soft grey track, white raised selected; positions unchanged */
+.kseg{background:#eef1f6!important;border:0!important;padding:2px!important;border-radius:8px!important}
+.kseg button{color:#5b6b86!important;font-weight:500!important;border-radius:6px!important;padding:5px 14px!important}
+.kseg button:not(.on):hover{background:#e2e8f1!important;color:#1b2b4a!important}
+.kseg button.on{background:#fff!important;color:#1b2b4a!important;font-weight:600!important;box-shadow:0 1px 2px rgba(20,35,63,.18)!important}
+.gt-chip{background:#eef1f6!important;border-color:transparent!important;color:#4a5b78!important;font-weight:500!important}
+.gt-chip:hover{background:#e2e8f1!important}
+.gt-chip.on{background:var(--blue)!important;color:#fff!important;font-weight:600!important}
+.gt-chip.red{background:#fdecec!important;color:#b42318!important}
+.gt-chip.red.on{background:#d94a4a!important;color:#fff!important}
+.gt-ctl .btn.sec,.gt-ctl .icon-btn{background:#eef1f6!important;border-color:transparent!important;color:#33466a!important}
+.gt-ctl .btn.sec:hover,.gt-ctl .icon-btn:hover{background:#e2e8f1!important}
