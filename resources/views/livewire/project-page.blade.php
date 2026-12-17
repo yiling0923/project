@@ -96,7 +96,7 @@
             <section class="card pad"><div class="sh"><div><h3>Tasks</h3></div></div>
                 <div class="alert gray"><x-ic name="archive" /><div><b>This project is archived.</b> Its tasks are hidden and come back when the project is restored from the Archive.</div></div></section>
         @else
-            <livewire:task-list scope="project" :project-id="$p->id" heading="Tasks" :key="'pt-'.$p->id" />
+            <livewire:task-list scope="project" :project-id="$p->id"  :key="'pt-'.$p->id" />
         @endif
     @else
         <livewire:work-activity type="project" :wid="$p->id" :key="'pa-'.$p->id" />

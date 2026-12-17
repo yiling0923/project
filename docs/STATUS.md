@@ -1198,3 +1198,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Dashboard New Project / New Campaign buttons smaller
 - Both buttons are now 32px high with 12.5px text, the same as "+ Feature" and "+ Brand" on the campaign page. CSS only. Not checked in a browser.
+
+## 2026-12-17 — Project Tasks tab: heading removed
+- The word "Tasks" above the filter tabs is removed (the tab above already says it). Not checked in a browser.
