@@ -3818,3 +3818,10 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 /* Audit entry pop-up: the "What happened" line has a light blue box again (user 2026-12-17) */
 .au-pop .howto{background:#eaf2ff!important;border-radius:10px!important;padding:8px 12px!important}
 .au-pop .howto.bad{background:#fdecec!important}
+
+/* Audit pop-up: tighter space under the details (user 2026-12-17) */
+.au-pop .dl{margin-bottom:0!important}
+.au-pop .sec-h{margin:4px 0 2px!important;padding-top:4px!important}
+.au-pop .au-ch{margin:0!important}
+.au-pop .au-ch li{padding:0!important}
+.au-pop .dr-body>p{margin:4px 0 0!important}

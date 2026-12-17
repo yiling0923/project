@@ -110,7 +110,7 @@
         @endphp
         <div class="overlay dr" id="overlay" wire:key="au-dr-{{ $e['key'] }}" x-data x-on:mousedown.self="$wire.closeModal()" x-on:keydown.escape.window="$wire.closeModal()">
             <aside class="drawer dr-pop au-pop" role="dialog" aria-modal="true" aria-labelledby="au-title">
-                <div class="modal-h">{!! $chip($e) !!}<div style="flex:1;min-width:0"><h3 id="au-title" style="padding-top:0">{{ $e['action'] }}</h3><div class="xs muted">{{ $e['at']?->format('d/m/y H:i') }}</div></div><x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
+                <div class="modal-h"><div style="flex:1;min-width:0"><h3 id="au-title" style="padding-top:0">{{ $e['action'] }}</h3><div class="xs muted">{{ $e['at']?->format('d/m/y H:i') }}</div></div>{!! $chip($e) !!}<x-ib icon="x" tip="Close" wire:click="closeModal" /></div>
                 <div class="dr-body">
                     <div class="howto {{ $e['result'] === 'Failed' ? 'bad' : '' }}" style="margin-bottom:12px"><x-ic name="message-circle-question" /><span><b>What happened:</b> {{ $e['story'] }}</span></div>
                     <dl class="dl"><dt>Item</dt><dd><span class="chip sm ty-{{ \Illuminate\Support\Str::slug($e['type']) }}">{{ $e['type'] }}</span> {{ $e['item'] !== '' ? $e['item'] : '—' }}</dd>
