@@ -1168,3 +1168,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — People & Roles: department list fills the pane height
 - The list had a fixed 340px height, so a white strip showed under it. It now follows the height of the people list and scrolls inside. CSS only. Not checked in a browser.
+
+## 2026-12-17 — Audit pop-up: "What happened" has a background
+- The "What happened" line in the audit entry pop-up now sits in a light blue box (light red for a failed action). CSS only. Not checked in a browser.
