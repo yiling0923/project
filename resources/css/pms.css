@@ -3790,3 +3790,15 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .cs-b .cs-in::placeholder{color:#7a8aa8}
 .cs-b:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(31,111,224,.18)}
 .cs-b .cs-c{cursor:pointer}
+
+/* People & Roles: the department list has colour (user 2026-12-17) */
+@media(min-width:641px){
+.rp-tabs{background:#eaf2ff!important}
+.rp-tab{background:transparent!important;color:#3d5a8a!important;border-bottom:1px solid #d9e6fb!important}
+.rp-tab span{background:#fff!important;color:#4a6fa8!important}
+.rp-tab:hover{background:#dbe9ff!important;color:var(--blue-t)!important}
+.rp-tab[aria-pressed=true]{background:var(--blue)!important;color:#fff!important;box-shadow:none!important;font-weight:600}
+.rp-tab[aria-pressed=true] span{background:rgba(255,255,255,.25)!important;color:#fff!important}
+.rp-tab[aria-pressed=true] .rp-dot{background:#fff!important}
+.rp-dot{background:var(--blue)!important}
+}

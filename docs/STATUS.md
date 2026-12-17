@@ -1156,3 +1156,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-16 — New Project: Company Box Looks Like The Other Drop-downs
 - New Project › Company: it was the browser's own list (a text box with a small black arrow). It now looks and works like the other drop-downs (same box, chevron, and list with a tick on the chosen one, Internal first), and you can still type a company that is not in the list. Keys: ↑ ↓ Enter, Esc closes only the list. Needs `npm run build`. No migration.
+
+## 2026-12-17 — People & Roles department list has colour
+- The left department list (All, Picked, departments) now has a light blue background; the chosen item is solid blue with white text. CSS only (`pms.css`). Not checked in a browser.
