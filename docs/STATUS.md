@@ -1172,5 +1172,5 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-17 — Audit pop-up: "What happened" has a background
 - The "What happened" line in the audit entry pop-up now sits in a light blue box (light red for a failed action). CSS only. Not checked in a browser.
 
-## 2026-12-17 — Audit pop-up: title first, badge after; tighter bottom
-- The title and date are now on the left and the result badge sits on the right, next to Close. Less space between the details, "What Changed", the change text and the "cannot be edited" line. Not checked in a browser.
+## 2026-12-17 — Audit pop-up: title with the badge beside it; tighter bottom
+- The result badge now sits right beside the title, with the date under it. Less space between the details, "What Changed", the change text and the "cannot be edited" line. Not checked in a browser.
