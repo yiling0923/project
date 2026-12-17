@@ -3808,3 +3808,6 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .tbl.au tr.mrow:not(.zb):not(.fail),.tbl.trt tr.trp:not(.zb){background:#e6eefb}
 .tbl.au tr.mrow:not(.zb):not(.fail):hover,.tbl.au tr.mrow:not(.zb):not(.fail):hover td,.tbl.trt tr.trp:not(.zb):hover,.tbl.trt tr.trp:not(.zb):hover td{background:#dbe7f9}
 }
+
+/* New Campaign step 3: Deadline box text sits on the same left line as the brands above (user 2026-12-17) */
+.wz-bd{padding:10px 0 0!important;border:0!important;border-top:1px solid var(--line2)!important;border-radius:0!important;background:transparent!important}

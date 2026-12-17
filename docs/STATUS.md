@@ -1162,3 +1162,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Audit log and Time report: even rows have their own colour
 - Even rows in both tables are now a visible light blue (`#e6eefb`); odd rows keep the colour they had. CSS only. Not checked in a browser.
+
+## 2026-12-17 — New Campaign step 3: Deadline for each brand on the same left line
+- The Deadline box no longer has side padding, border or fill, so its text lines up with the brand names above. A thin line above it separates it. CSS only. Not checked in a browser.
