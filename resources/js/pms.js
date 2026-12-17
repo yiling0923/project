@@ -357,6 +357,46 @@ window.wlMenuPos = det => {
 document.addEventListener('scroll', () => document.querySelectorAll('details.wl-dd[open]').forEach(d => d.open = false), true);
 document.addEventListener('click', e => { if (!e.target.closest('details.wl-dd')) document.querySelectorAll('details.wl-dd[open]').forEach(d => d.open = false); });
 
+/* ---------- Timeline scroll bar: starts where the timeline starts, not under the Milestone column (user 2026-12-17) ---------- */
+document.addEventListener('alpine:init', () => {
+    window.Alpine.data('gtbar', () => ({
+        sc: null, th: null, lw: 0, max: 0, tw: 0, track: 0,
+        init() {
+            this.sc = this.$el.previousElementSibling; this.th = this.$el.firstElementChild;
+            if (!this.sc) return;
+            const upd = () => this.upd();
+            this.sc.addEventListener('scroll', upd, { passive: true });
+            addEventListener('resize', upd);
+            if (window.ResizeObserver) { const ro = new ResizeObserver(upd); ro.observe(this.sc); const g = this.sc.firstElementChild; if (g) ro.observe(g); }
+            this.$nextTick(upd); setTimeout(upd, 300);
+        },
+        upd() {
+            const sc = this.sc, el = this.$el, l = sc.querySelector('.gt-l');
+            this.lw = l ? l.offsetWidth : 0;
+            el.style.marginLeft = this.lw + 'px';
+            const vis = sc.clientWidth - this.lw, tot = sc.scrollWidth - this.lw;
+            this.max = sc.scrollWidth - sc.clientWidth;
+            if (this.max <= 1 || tot <= vis) { el.hidden = true; return; }
+            el.hidden = false;
+            this.track = el.clientWidth; this.tw = Math.max(40, this.track * vis / tot);
+            this.th.style.width = this.tw + 'px';
+            this.th.style.left = (this.track - this.tw) * (sc.scrollLeft / this.max) + 'px';
+        },
+        down(e) {
+            e.preventDefault();
+            const x0 = e.clientX, s0 = this.sc.scrollLeft, k = this.max / Math.max(1, this.track - this.tw);
+            const mv = ev => { this.sc.scrollLeft = s0 + (ev.clientX - x0) * k; };
+            const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+            addEventListener('pointermove', mv); addEventListener('pointerup', up);
+        },
+        jump(e) {
+            if (e.target === this.th) return;
+            const r = this.$el.getBoundingClientRect();
+            this.sc.scrollLeft = (e.clientX - r.left - this.tw / 2) / Math.max(1, this.track - this.tw) * this.max;
+        },
+    }));
+});
+
 /* ---------- Project › Milestones › Timeline: scroll so "Today" is in view (mock tlJump) ---------- */
 window.tlJump = () => {
     const sc = document.getElementById('gt-scroll'), td = sc && sc.querySelector('.gt-today');

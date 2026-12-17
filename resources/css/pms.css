@@ -3832,3 +3832,17 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .au-pop .sec-h{margin:4px 0 2px!important}
 .au-pop .dr-body>p.small{margin:2px 0 0!important}
 .au-pop .dr-body>p.xs{margin:4px 0 0!important}
+
+/* Milestones timeline (user 2026-12-17): Week / Month / Whole project look clickable; scroll bar starts at the timeline */
+.kseg{background:#dbe8fb!important;padding:3px!important;border:1px solid #b9cdea}
+.kseg button{color:#2a4470!important;font-weight:600!important;cursor:pointer}
+.kseg button:not(.on):hover{background:#c9dcf7!important;color:var(--blue-t)!important}
+.kseg button.on{background:var(--blue)!important;color:#fff!important;box-shadow:none!important}
+.gt-w .scroll{scrollbar-width:none}
+.gt-w .scroll::-webkit-scrollbar{display:none}
+.gt-sb{position:relative;height:12px;background:#eef3fa;border-top:1px solid var(--line2);cursor:pointer}
+.gt-sb[hidden]{display:none}
+.gt-sb i{position:absolute;top:2px;bottom:2px;left:0;border-radius:99px;background:#8da2c0;cursor:grab}
+.gt-sb i:hover{background:#6f88ad}
+.gt-wrap.full .gt-sb{display:none}
+.gt-wrap.full .gt-w .scroll{scrollbar-width:auto}

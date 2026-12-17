@@ -65,7 +65,7 @@
             <button type="button" class="gt-chip red {{ $F === 'late' ? 'on' : '' }}" wire:click="setFilter('late')">Overdue · {{ $nLate }}</button>
             <button type="button" class="gt-chip {{ $F === 'mine' ? 'on' : '' }}" wire:click="setFilter('mine')">Mine · {{ $nMine }}</button></div>
         <div class="kseg" role="group" aria-label="Zoom">@foreach ([['week', 'Week'], ['month', 'Month'], ['fit', 'Whole project']] as [$k, $l])<button type="button" class="{{ $zoom === $k ? 'on' : '' }}" aria-pressed="{{ $zoom === $k ? 'true' : 'false' }}" wire:click="setZoom('{{ $k }}')">{{ $l }}</button>@endforeach</div>
-        <button type="button" class="btn sm sec" x-on:click="@if ($zoom === 'fit') $wire.setZoom('month').then(() => tlJump()) @else tlJump() @endif"><x-ic name="locate" />Jump to today</button><span class="sp"></span>
+        <span class="sp"></span>
         <button type="button" class="btn sm sec" wire:click="expandAll({{ $allOpen ? 'false' : 'true' }}, @js($shown->map(fn ($z) => $z['m']->id)->all()))"><x-ic :name="$allOpen ? 'chevrons-down-up' : 'chevrons-up-down'" />{{ $allOpen ? 'Collapse all' : 'Expand all' }}</button>
         <x-ib :icon="$full ? 'minimize-2' : 'maximize-2'" :tip="$full ? 'Close full screen' : 'Full screen'" tone="bd" wire:click="$toggle('full')" /></div>
     <div class="gt-w"><div class="scroll drag" id="gt-scroll" x-init="$nextTick(() => tlJump())"><div class="gt{{ $W ? '' : ' fit' }}" style="{{ $W ? '--w:'.$W.'px' : '' }}">
@@ -96,5 +96,6 @@
             <div class="ms-none" style="text-align:center">{{ $F === 'late' ? 'Nothing is overdue.' : 'Nothing assigned to you in this project.' }}</div>
         @endforelse
         </div></div></div>
+        <div class="gt-sb" wire:ignore x-data="gtbar" x-on:pointerdown="jump($event)" hidden><i x-on:pointerdown.stop="down($event)"></i></div>
         <div class="gt-lg"><span><i class="lg done"></i>Done</span><span><i class="lg now"></i>In progress</span><span><i class="lg rev"></i>In review</span><span><i class="lg blk"></i>Blocked</span><span><i class="lg next"></i>Not started</span><span><i class="lg late"></i>Overdue (the red hatched part is the days late)</span><span><i class="lg td"></i>Today</span></div></div>
 </div>
