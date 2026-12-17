@@ -1159,3 +1159,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — People & Roles department list has colour
 - The left department list (All, Picked, departments) now has a light blue background; the chosen item is solid blue with white text. CSS only (`pms.css`). Not checked in a browser.
+
+## 2026-12-17 — Audit log and Time report: even rows have their own colour
+- Even rows in both tables are now a visible light blue (`#e6eefb`); odd rows keep the colour they had. CSS only. Not checked in a browser.

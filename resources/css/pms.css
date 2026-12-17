@@ -3802,3 +3802,9 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 .rp-tab[aria-pressed=true] .rp-dot{background:#fff!important}
 .rp-dot{background:var(--blue)!important}
 }
+
+/* Audit log + Time report: even rows get their own colour, odd rows keep theirs (user 2026-12-17) */
+@media(min-width:861px){
+.tbl.au tr.mrow:not(.zb):not(.fail),.tbl.trt tr.trp:not(.zb){background:#e6eefb}
+.tbl.au tr.mrow:not(.zb):not(.fail):hover,.tbl.au tr.mrow:not(.zb):not(.fail):hover td,.tbl.trt tr.trp:not(.zb):hover,.tbl.trt tr.trp:not(.zb):hover td{background:#dbe7f9}
+}
