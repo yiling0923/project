@@ -3828,7 +3828,7 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 
 /* Audit pop-up: the body's flex gap was the remaining space (user 2026-12-17) */
 .au-pop .dr-body{gap:0!important}
-.au-pop .howto{margin:0 0 6px!important}
-.au-pop .sec-h{margin:2px 0 0!important}
-.au-pop .dr-body>p.small{margin:0!important}
-.au-pop .dr-body>p.xs{margin:2px 0 0!important}
+.au-pop .howto{margin:0 0 8px!important}
+.au-pop .sec-h{margin:4px 0 2px!important}
+.au-pop .dr-body>p.small{margin:2px 0 0!important}
+.au-pop .dr-body>p.xs{margin:4px 0 0!important}

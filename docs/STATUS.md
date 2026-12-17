@@ -1177,3 +1177,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Audit pop-up: spacing again
 - The pop-up body no longer has a gap between its parts, so "What Changed", the details text and the lock line sit close together. CSS only. Not checked in a browser.
+- Audit pop-up spacing raised by 2px at each of those places (user asked). Not checked in a browser.
