@@ -3863,3 +3863,7 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 /* Brand tasks filters: less space under the search (user 2026-12-17) */
 .cg-filters{padding:4px 12px 10px!important;gap:6px 10px!important;border-top:0!important}
 .cg-filters .flt{gap:2px}
+
+/* Rollout pop-up task rows: smaller padding (user 2026-12-17) */
+.dr-tk{padding:3px 8px!important;margin-bottom:3px!important;gap:6px!important}
+.dr-tk .icon-btn{width:22px!important;height:22px!important}

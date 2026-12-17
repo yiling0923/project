@@ -1191,3 +1191,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 - Filters: less space under the search box.
 - Brand task pop-up: the stage badge is now on the right of the title.
 - New Project step 1: the first row uses the same three columns as the dates row, so Project Name ends where Deadline ends and Company lines up with Duration. Not checked in a browser.
+
+## 2026-12-17 — Brand task pop-up: badge beside the title; smaller task rows
+- The stage badge now sits right beside the title (date line under both). The task rows in the pop-up have less padding. Not checked in a browser.
