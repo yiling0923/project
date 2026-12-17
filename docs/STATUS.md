@@ -1204,3 +1204,4 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Extension Request pop-up: Close button removed
 - The bottom Close button is gone (the X at the top closes it). Reject and Approve stay. Not checked in a browser.
+- Project Tasks tab: the empty heading box above the filter tabs is no longer drawn, so the space is gone. Not checked in a browser.
