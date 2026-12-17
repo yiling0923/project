@@ -1201,3 +1201,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 
 ## 2026-12-17 — Project Tasks tab: heading removed
 - The word "Tasks" above the filter tabs is removed (the tab above already says it). Not checked in a browser.
+
+## 2026-12-17 — Extension Request pop-up: Close button removed
+- The bottom Close button is gone (the X at the top closes it). Reject and Approve stay. Not checked in a browser.

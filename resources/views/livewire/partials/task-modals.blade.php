@@ -216,7 +216,7 @@
         @endif
 
         <div class="modal-f">
-            <button type="button" class="btn sec" wire:click="closeModal">Close</button>
+            @if ($M !== 'extDecide')<button type="button" class="btn sec" wire:click="closeModal">Close</button>@endif
             @if ($M === 'extDecide')
                 <button type="button" class="btn danger-o" wire:click="save('reject')" wire:loading.attr="disabled"><x-ic name="x" />Reject</button>
             @endif
