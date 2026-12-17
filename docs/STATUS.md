@@ -1205,3 +1205,6 @@ Owner could see the Edit Task strip colour and asked for the same on the others.
 ## 2026-12-17 — Extension Request pop-up: Close button removed
 - The bottom Close button is gone (the X at the top closes it). Reject and Approve stay. Not checked in a browser.
 - Project Tasks tab: the empty heading box above the filter tabs is no longer drawn, so the space is gone. Not checked in a browser.
+
+## 2026-12-17 — Versioning: version 2.0.0
+- New `VERSION` file (single source), `config('app.version')`, `CHANGELOG.md` with the rules. The version shows under Sign out in the menu (hidden when the menu is collapsed) and on the sign-in page. AGENTS.md now says each finished change bumps the version. Git tag `v2.0.0` on this commit.

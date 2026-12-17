@@ -24,6 +24,7 @@
         <div class="feat"><b class="n">1</b><div><b>Open and assign</b><div class="small muted">Open a project or a campaign, pick the managers and the PIC, and list what must be prepared first.</div></div></div>
         <div class="feat"><b class="n">2</b><div><b>Confirm, plan, track</b><div class="small muted">Managers and PIC confirm, then plan milestones and tasks. Staff write a short update and submit their work.</div></div></div>
         <div class="feat"><b class="n">3</b><div><b>Full history</b><div class="small muted">Every action is recorded in the audit log.</div></div></div>
+        <div class="xs muted" style="margin-top:18px">Version {{ config('app.version') }}</div>
     </div>
 </section>
 </div>

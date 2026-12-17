@@ -67,4 +67,5 @@ php artisan serve         # local; the author uses port 8001
 ## When you finish a change
 1. `php artisan test` passes (add tests for new behaviour).
 2. Add a dated entry to `docs/STATUS.md` (what changed, why, any migration, test count); update `docs/HANDOVER.md` if setup changed.
-3. Commit with a message that says what and why. Push only when the owner asks.
+3. **Version**: change `VERSION` (small fix = patch 2.0.1, new feature or visible change = minor 2.1.0, big redesign = major 3.0.0) and add a line to `CHANGELOG.md`. Several small changes in one push can share one bump.
+4. Commit with a message that says what and why. Push only when the owner asks.

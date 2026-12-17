@@ -3871,3 +3871,7 @@ form.modal.ftk:not(.one)>.ftk-list+.ftk-add{margin-top:-8px!important}
 /* Dashboard New Project / New Campaign: same size as the "+ Brand" / "+ Feature" buttons (user 2026-12-17) */
 .ov-hb .btn{height:32px!important;padding:0 12px!important;font-size:12.5px!important;gap:6px}
 .ov-hb .btn svg.lucide{width:14px;height:14px}
+
+/* System version under Sign out (user 2026-12-17) */
+.sb-ver{padding:6px 14px 10px;font-size:11px;color:#8a97ad;text-align:center;letter-spacing:.02em}
+html[data-sb="rail"] .sb-ver{display:none}

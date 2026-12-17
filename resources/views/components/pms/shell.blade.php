@@ -75,6 +75,7 @@
         </nav>
         <div class="sb-grow"></div>
         <button type="button" class="out" onclick="askLogout()" data-tip="Sign out" data-rail-tip><x-ic name="log-out" /><span class="nav-label">Sign out</span></button>
+        <div class="sb-ver" title="System version">Version {{ config('app.version') }}</div>
     </aside>
     <main class="main">
         {{-- Top bar (layout of the HR system, owner 2026-12-09): menu button, search, bell, who is signed in --}}

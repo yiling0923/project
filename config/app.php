@@ -16,6 +16,12 @@ return [
     'name' => env('APP_NAME', 'Laravel'),
 
     /*
+    | Version of the system. The single source is the VERSION file in the project root
+    | (MAJOR.MINOR.PATCH, see CHANGELOG.md). Shown at the bottom of the menu and on the sign-in page.
+    */
+    'version' => trim((string) @file_get_contents(base_path('VERSION'))) ?: '0.0.0',
+
+    /*
     |--------------------------------------------------------------------------
     | Application Environment
     |--------------------------------------------------------------------------
